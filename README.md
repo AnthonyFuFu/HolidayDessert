@@ -2,7 +2,7 @@
 
 # 🍰 HolidayDessert（假日甜點）
 
-以 Spring Boot 3 打造的甜點電商暨會員票券管理系統，包含前台購物網站與後台管理系統，並整合訊息佇列，並整合 Redis、Kafka、WebSocket、全文搜尋、AI 與 OCR 等周邊服務。
+以 Spring Boot 3 打造的甜點電商暨會員票券管理系統，包含前台購物網站與後台管理系統，並整合 Redis、Kafka、WebSocket、全文搜尋、AI 與 OCR 等周邊服務。
 
 [![Java](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
@@ -14,24 +14,17 @@
 
 🔗 前台 Vue 3 版本：[holiday_dessert_vue](https://github.com/AnthonyFuFu/holiday_dessert_vue)
 
+[專案簡介](#-專案簡介) ・
+[技術棧](#-技術棧) ・
+[功能模組](#-功能模組) ・
+[搶票系統](#-搶票系統) ・
+[客服聊天室](#-即時客服聊天室) ・
+[專案結構](#-專案結構) ・
+[啟動方式](#-啟動方式) ・
+[Docker 與 CI](#-docker-部署與-ci) ・
+[API 文件](#-api-文件)
+
 </div>
-
----
-
-## 📑 目錄
-
-- 📖 專案簡介
-- 🛠 技術棧
-- 🧩 功能模組
-- 🎫 搶票系統
-- 💬 即時客服聊天室
-- 📂 專案結構
-- ✅ 環境需求
-- ⚙️ 設定檔
-- 🚀 啟動方式
-- 🐳 Docker 部署與 CI
-- 📘 API 文件
-- 🔗 測試網址
 
 ---
 
@@ -95,6 +88,7 @@ HolidayDessert 是一套以甜點電商為情境的全端練習／實戰專案�
 - PDF 產生／下載（`PdfController`，iTextPDF）
 - Azure OpenAI 聊天與圖像分析（`OpenAIController`）
 - OpenSearch 查詢（`OpenSearchController`）
+- Kafka 訊息發送測試（`kafka/ProducerController`，kafka profile 啟用）
 - JWT 簽發與驗證（`TokenController`）
 - Jasypt 加解密工具（`JasyptController`）
 - 高併發練習端點（`HighConcurrencyController`）
