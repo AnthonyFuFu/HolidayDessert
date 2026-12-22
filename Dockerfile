@@ -16,9 +16,13 @@ COPY .mvn .mvn
 RUN chmod +x mvnw && ./mvnw -B -q dependency:go-offline
 
 COPY src src
-# 測試由 GitHub Actions 執行，建置 Image 時略過
-RUN ./mvnw -B -q package -DskipTests \
- && cp target/*.jar /src/app.jar
+# 測試由 GitHub Actions 執行，建置 Image 時略過。
+# pom.xml 的 maven-source-plugin 會另外產生 *-sources.jar，
+# 建置 Image 時略過它，並只複製可執行的 Spring Boot jar。
+RUN ./mvnw -B -q package -DskipTests -Dmaven.source.skip=true \
+ && jar_file="$(find target -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' ! -name '*-plain.jar' | head -n 1)" \
+ && test -n "$jar_file" \
+ && cp "$jar_file" /src/app.jar
 
 # ---- 執行 ----
 # 使用 Ubuntu 22.04（jammy）：其 Tesseract 為 4.1，與 Tess4J 4.5.x 相容
