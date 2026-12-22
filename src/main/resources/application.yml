@@ -10,7 +10,7 @@ server:
 
 spring:
   profiles:
-    active: local
+    active: mac
     #active: prod,kafka
 
   # Spring Web config
