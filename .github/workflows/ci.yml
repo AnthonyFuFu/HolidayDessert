@@ -65,6 +65,10 @@ jobs:
         run: mysql -h127.0.0.1 -P3306 -uroot -p123456 < "holiday_dessert分大小寫.sql"
 
       - name: Run tests
+        # 固定使用 local profile（資料庫密碼與上方 CI 的 MySQL 一致），
+        # 不受 application.yml 預設 profile（各開發機切換用）影響
+        env:
+          SPRING_PROFILES_ACTIVE: local
         run: ./mvnw -B test -Dtest='!TicketSeckillIntegrationTest'
 
       - name: Package application
