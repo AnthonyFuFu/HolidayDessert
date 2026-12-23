@@ -1,7 +1,6 @@
 package com.holidaydessert.config;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 import javax.crypto.SecretKey;
@@ -43,8 +42,7 @@ import com.holidaydessert.model.ApiReturnObject;
 import com.holidaydessert.model.Member;
 import com.holidaydessert.service.MemberService;
 import com.holidaydessert.utils.CommonUtil;
-
-import io.jsonwebtoken.security.Keys;
+import com.holidaydessert.utils.JWTUtil;
 
 import static com.holidaydessert.constant.BuildPath.*;
 
@@ -177,13 +175,12 @@ public class SecurityConfig {
 	
 	
 	// JWT 驗證
-	private static final String JWT_SECRET = "holiday-dessert-jwt-secret-key-very-secure";
 	private static final String JWT_ISSUER = "holidaydesserAPIKey";
 	@Autowired
 	private ObjectMapper objectMapper;
 	@Bean
 	SecretKey jwtSecretKey() {
-		return Keys.hmacShaKeyFor(JWT_SECRET.getBytes(StandardCharsets.UTF_8));
+		return JWTUtil.getSigningKey();
 	}
 
 	@Bean

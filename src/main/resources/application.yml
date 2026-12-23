@@ -60,8 +60,8 @@ spring:
       client:
         registration:
           google:
-            client-id: 730279248455-vb75s57ap9ptonvvmvgh3t95iqg5bjav.apps.googleusercontent.com
-            client-secret: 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
+            client-id: ${SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENTID:not-configured}
+            client-secret: ${SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENTSECRET:not-configured}
 
             # official machine
             # redirect-uri: https://www.holidaydessert.com.tw/holidayDessert/login/oauth2/code/{registrationId}
@@ -105,8 +105,8 @@ azure:
   openai:
     model: gpt-3.5-turbo-16k
     # model: data-team-test
-    key: c27f170c6ab241798fbe2ac5db0e8e61
-    endpoint: https://data-team-test-0222.openai.azure.com/
+    key: ${AZURE_OPENAI_KEY:not-configured}
+    endpoint: ${AZURE_OPENAI_ENDPOINT:https://not-configured.openai.azure.com/}
     deployment: data-team-test
 
 # Custom
@@ -119,10 +119,6 @@ static:
 
 mail:
   fromname: 假日甜點
-
-# jwt
-jwt:
-  secret: holidayDessert
 
 
 logging:
@@ -149,16 +145,16 @@ logging:
 opensearch:
   ip: localhost
   port: 9200
-  username: admin
-  password: admin
+  username: ${OPENSEARCH_USERNAME:admin}
+  password: ${OPENSEARCH_PASSWORD:not-configured}
   index-member: index_member
 
 aws:
   s3:
     region: ap-southeast-1
     bucket-name: holiday-dessert
-    access-key: xxxxxxx
-    secret-key: xxxxxxx
+    access-key: ${AWS_S3_ACCESSKEY:not-configured}
+    secret-key: ${AWS_S3_SECRETKEY:not-configured}
 
 # ------------------------------
 # github

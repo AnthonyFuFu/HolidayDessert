@@ -12,20 +12,33 @@ import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public final class JWTUtil {
 
 	private JWTUtil() {
 	}
 
 	/*
-	 * HS256 至少需要 32 bytes 的 key。
+	 * HS256 至少需要 32 bytes 的 key，由環境變數 JWT_SECRET 提供，不可寫死在程式裡。
 	 *
-	 * 正式環境不要把 secret 寫死在程式裡， 建議改放 application.properties 或環境變數。
+	 * 沒有設定時（本機開發）改用每次啟動隨機產生的 key，重啟後先前發出的 token 會失效。
 	 */
-	private static final String SECRET = "holiday-dessert-jwt-secret-key-very-secure";
+	private static final SecretKey SIGNING_KEY = createSigningKey(System.getenv("JWT_SECRET"));
 
-	private static final SecretKey SIGNING_KEY = Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
+	private static SecretKey createSigningKey(String secret) {
+		if (secret == null || secret.isBlank()) {
+			log.warn("未設定環境變數 JWT_SECRET，改用隨機產生的 key，重啟後 token 會失效");
+			return Jwts.SIG.HS256.key().build();
+		}
+		return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+	}
+
+	// 簽發與驗證 token 共用同一把 key
+	public static SecretKey getSigningKey() {
+		return SIGNING_KEY;
+	}
 
 	// 建立 JWT
 	public static String createJWT(String subject, String issuer, long ttlMillis) {
@@ -33,7 +46,7 @@ public final class JWTUtil {
 		Date now = new Date();
 		Date expiration = new Date(now.getTime() + ttlMillis);
 
-		return Jwts.builder().subject(subject).issuer(issuer).issuedAt(now).expiration(expiration).signWith(SIGNING_KEY)
+		return Jwts.builder().subject(subject).issuer(issuer).issuedAt(now).expiration(expiration).signWith(SIGNING_KEY, Jwts.SIG.HS256)
 				.compact();
 	}
 
