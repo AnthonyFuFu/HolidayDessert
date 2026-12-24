@@ -342,7 +342,7 @@ function issueDailyCoupon(){
 	check = confirm("【提醒您，發放後無法修改，您確定要發放這些優惠券嗎？】");
 
 	if (check == true) {
-		var link = "/holidayDessert/admin/coupon/issueDailyCouponSubmit";
+		var link = "/admin/coupon/issueDailyCouponSubmit";
 		$("#issueCoupon").attr("action", link);
 		$("#issueCoupon").submit();
 	}
@@ -370,7 +370,7 @@ function issueWeeklyCoupon(){
 	check = confirm("【提醒您，發放後無法修改，您確定要發放這些優惠券嗎？】");
 
 	if (check == true) {
-		var link = "/holidayDessert/admin/coupon/issueWeeklyCouponSubmit";
+		var link = "/admin/coupon/issueWeeklyCouponSubmit";
 		$("#issueCoupon").attr("action", link);
 		$("#issueCoupon").submit();
 	}

@@ -123,7 +123,7 @@ $(function() {
 				banId:banId
 			},
 			success : function(result) {
-				let url = window.location.origin + "/holidayDessert/admin/news/" + result;
+				let url = window.location.origin + "/admin/news/" + result;
 				window.location.href = url;
 			},
 			error : function(err, tst, xhr) {

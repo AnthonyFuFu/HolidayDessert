@@ -63,11 +63,11 @@ $(function() {
 		});
 
 		$("#ticket-table").on("click", ".btn-update", function() {
-			window.location.href = "/holidayDessert/admin/ticket/updateTicket?ticketId=" + $(this).data('id');
+			window.location.href = "/admin/ticket/updateTicket?ticketId=" + $(this).data('id');
 		});
 
 		$("#ticket-table").on("click", ".btn-seat", function() {
-			window.location.href = "/holidayDessert/admin/ticket/seatMap?ticketId=" + $(this).data('id');
+			window.location.href = "/admin/ticket/seatMap?ticketId=" + $(this).data('id');
 		});
 	}
 

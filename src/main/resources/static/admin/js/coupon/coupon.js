@@ -120,7 +120,7 @@ $(function() {
     
     $("#coupon-table").on("click", ".btn-update", function() {
 		let cpId = $(this).data('id');
-		let action = "/holidayDessert/admin/coupon/updateCoupon";
+		let action = "/admin/coupon/updateCoupon";
 		let url = window.location.origin + action + "?cpId=" + cpId;
 		window.location.href = url;
 	});

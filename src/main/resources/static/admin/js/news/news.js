@@ -123,7 +123,7 @@ $(function() {
     
     $("#news-table").on("click", ".btn-update", function() {
 		let newsId = $(this).data('id');
-		let action = "/holidayDessert/admin/news/updateNews";
+		let action = "/admin/news/updateNews";
 		let url = window.location.origin + action + "?newsId=" + newsId;
 		window.location.href = url;
 	});

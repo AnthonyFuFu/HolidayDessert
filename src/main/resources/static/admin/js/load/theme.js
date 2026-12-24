@@ -49,7 +49,7 @@ function skinChanger() {
 
 function updateTheme(loginEmpId, empTheme) {
 	$.ajax({
-		url: "/holidayDessert/admin/updateTheme",
+		url: "/admin/updateTheme",
 		cache: false,
 		async: false,
 		type: "POST",

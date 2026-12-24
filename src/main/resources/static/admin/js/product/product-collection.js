@@ -93,7 +93,7 @@ $(function() {
     
     $("#product-collection-table").on("click", ".btn-update", function() {
 		let pdcId = $(this).data('id');
-		let action = "/holidayDessert/admin/product/updateProductCollection";
+		let action = "/admin/product/updateProductCollection";
 		let url = window.location.origin + action + "?pdcId=" + pdcId;
 		window.location.href = url;
 	});

@@ -13,7 +13,7 @@ $(function() {
 		processing: true,
 		ordering: true,
 		ajax: {
-			url: "/holidayDessert/admin/ticket/orderTables",
+			url: "/admin/ticket/orderTables",
 			data: function(params) {
 				params.ticketId = ticketId;
 			}

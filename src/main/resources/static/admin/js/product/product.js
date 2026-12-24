@@ -123,7 +123,7 @@ $(function() {
     
     $("#product-table").on("click", ".btn-update", function() {
 		let pdId = $(this).data('id');
-		let action = "/holidayDessert/admin/product/updateProduct";
+		let action = "/admin/product/updateProduct";
 		let url = window.location.origin + action + "?pdId=" + pdId;
 		window.location.href = url;
 	});

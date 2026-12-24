@@ -68,16 +68,16 @@ public class LogInterceptor implements HandlerInterceptor {
 //		if ("OPTIONS".equals(request.getMethod().toUpperCase())) {
 //			return true;
 //		}
-////		// 檢查請求路徑是否以 "/holidayDessert/front" 開頭，如果是，則直接放行
-////		if (request.getRequestURI().startsWith("/holidayDessert/front")) {
+////		// 檢查請求路徑是否以 "/front" 開頭，如果是，則直接放行
+////		if (request.getRequestURI().startsWith("/front")) {
 ////			return true;
 ////		}
-////		// 檢查請求路徑是否為 "/holidayDessert/index"，如果是，則直接放行
-////		if ("/holidayDessert/index".equals(request.getRequestURI())) {
+////		// 檢查請求路徑是否為 "/index"，如果是，則直接放行
+////		if ("/index".equals(request.getRequestURI())) {
 ////			return true;
 ////		}
-//		// 檢查請求路徑是否以 "/holidayDessert/admin" 開頭，如果是，則進行 JWT 驗證
-//		if (request.getRequestURI().startsWith("/holidayDessert/adminx")) {
+//		// 檢查請求路徑是否以 "/admin" 開頭，如果是，則進行 JWT 驗證
+//		if (request.getRequestURI().startsWith("/adminx")) {
 //			Map<String, Object> map = new HashMap<>();
 //			log.info("preHandle");
 //			try {

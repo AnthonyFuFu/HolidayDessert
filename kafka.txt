@@ -32,7 +32,7 @@ spring.profiles.active=local
 #spring.profiles.active=prod,kafka
 
 // 測試用 web path
-// http://localhost:8080/holidayDessert/kafka/publish/傅勝宏/FU830917/830917/m/0999000000/s9017611@gmail.com/台北市中正區博愛路36號/1994-09-17/pic1/img1
+// http://localhost:8080/kafka/publish/傅勝宏/FU830917/830917/m/0999000000/s9017611@gmail.com/台北市中正區博愛路36號/1994-09-17/pic1/img1
 
 // 測試用 json postman
 {

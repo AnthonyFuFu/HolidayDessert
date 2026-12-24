@@ -107,7 +107,7 @@ $(function() {
     
     $("#emp-function-table").on("click", ".btn-update", function() {
 		let funcId = $(this).data('id');
-		let action = "/holidayDessert/admin/employee/updateEmpFunction";
+		let action = "/admin/employee/updateEmpFunction";
 		let url = window.location.origin + action + "?funcId=" + funcId;
 		window.location.href = url;
 	});

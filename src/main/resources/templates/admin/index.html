@@ -43,7 +43,7 @@
                     <h2>[[${greeting}]]，[[${employeeSession.empName}]]</h2>
                     <p>[[${today}]]｜資料更新於 [[${updatedAt}]]</p>
                 </div>
-                <a href="/holidayDessert/admin/index" class="btn btn-default waves-effect"><i class="material-icons">refresh</i><span>重新整理</span></a>
+                <a href="/admin/index" class="btn btn-default waves-effect"><i class="material-icons">refresh</i><span>重新整理</span></a>
             </div>
 
             <!-- 關鍵指標 -->
@@ -109,7 +109,7 @@
                         <div class="header">
                             <h2>訂單狀態 <small>全部甜點訂單</small></h2>
                             <ul class="header-dropdown m-r--5">
-                                <li><a href="/holidayDessert/admin/order/list" class="dash-link">訂單管理</a></li>
+                                <li><a href="/admin/order/list" class="dash-link">訂單管理</a></li>
                             </ul>
                         </div>
                         <div class="body">
@@ -137,7 +137,7 @@
                         <div class="header">
                             <h2>票務活動 <small>預熱中的活動以 Redis 即時剩餘數計算；售完、售票結束或活動結束後會自動關閉預熱</small></h2>
                             <ul class="header-dropdown m-r--5">
-                                <li><a href="/holidayDessert/admin/ticket/list" class="dash-link">票務管理</a></li>
+                                <li><a href="/admin/ticket/list" class="dash-link">票務管理</a></li>
                             </ul>
                         </div>
                         <div class="body">
@@ -217,7 +217,7 @@
                         <div class="header">
                             <h2>今明排班</h2>
                             <ul class="header-dropdown m-r--5">
-                                <li><a href="/holidayDessert/admin/calendar/list" class="dash-link">排班管理</a></li>
+                                <li><a href="/admin/calendar/list" class="dash-link">排班管理</a></li>
                             </ul>
                         </div>
                         <div class="body">
@@ -239,7 +239,7 @@
                         <div class="header">
                             <h2>最近訂單</h2>
                             <ul class="header-dropdown m-r--5">
-                                <li><a href="/holidayDessert/admin/order/list" class="dash-link">全部</a></li>
+                                <li><a href="/admin/order/list" class="dash-link">全部</a></li>
                             </ul>
                         </div>
                         <div class="body">
@@ -268,16 +268,16 @@
                         </div>
                         <div class="body">
                             <div class="dash-mini-grid">
-                                <a href="/holidayDessert/admin/product/list" class="dash-mini">
+                                <a href="/admin/product/list" class="dash-mini">
                                     <span>上架商品</span><b th:text="${content.PRODUCTS_ON ?: 0}"></b><small class="col-grey" th:text="'共 ' + ${content.PRODUCTS ?: 0} + ' 項'"></small>
                                 </a>
-                                <a href="/holidayDessert/admin/promotion/list" class="dash-mini">
+                                <a href="/admin/promotion/list" class="dash-mini">
                                     <span>進行中優惠</span><b th:text="${content.PROMOTIONS_ON ?: 0}"></b><small class="col-grey">優惠活動</small>
                                 </a>
-                                <a href="/holidayDessert/admin/news/list" class="dash-mini">
+                                <a href="/admin/news/list" class="dash-mini">
                                     <span>顯示中消息</span><b th:text="${content.NEWS_ON ?: 0}"></b><small class="col-grey">最新消息</small>
                                 </a>
-                                <a href="/holidayDessert/admin/coupon/list" class="dash-mini">
+                                <a href="/admin/coupon/list" class="dash-mini">
                                     <span>上架優惠券</span><b th:text="${content.COUPONS_ON ?: 0}"></b><small class="col-grey">優惠券種類</small>
                                 </a>
                             </div>
@@ -330,7 +330,7 @@
                                 <li th:each="action : ${recentActions}">
                                     <span class="label bg-blue-grey" th:text="${action.LOG_CREATE_BY}"></span>
                                     <div class="dash-list-main">
-                                        <code class="dash-url" th:text="${#strings.replace(action.LOG_URL, '/holidayDessert', '')}"></code>
+                                        <code class="dash-url" th:text="${action.LOG_URL}"></code>
                                         <div class="col-grey dash-small" th:text="${action.LOG_TIME} + (${action.LOG_HTTP_STATUS_CODE != null} ? '｜' + ${action.LOG_HTTP_STATUS_CODE} : '')"></div>
                                     </div>
                                 </li>

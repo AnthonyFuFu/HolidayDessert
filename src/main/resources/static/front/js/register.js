@@ -27,7 +27,7 @@
 		methods: {
 			checkEmailExist() {
 				return new Promise((resolve, reject) => {
-					axios.post('/holidayDessert/member/checkMemberAccountEmail', {
+					axios.post('/member/checkMemberAccountEmail', {
 						memEmail: this.memEmail
 					})
 					.then(response => {
@@ -110,7 +110,7 @@
 				this.checkEmailExist().then(result => {
 					if (result.status === "T") {
 						if (this.checkForm()) {
-							axios.post('/holidayDessert/member/register', {
+							axios.post('/member/register', {
 								memName: this.memName,
 								memPhone: this.memPhone,
 								memEmail: this.memEmail,
@@ -120,7 +120,7 @@
 								if (response.data.STATUS == "F") {
 									this.warning(response.data.MSG);
 								} else {
-									$(location).attr("href", "/holidayDessert/member/verification.html");
+									$(location).attr("href", "/member/verification.html");
 								}
 							})
 							.catch(error => {
@@ -143,7 +143,7 @@
 			},
 			googleLogin() {
 				return new Promise((resolve, reject) => {
-					axios.post('/holidayDessert/front/google/login')
+					axios.post('/front/google/login')
 						.then(response => {
 							if (response.data.STATUS == "N") {
 								resolve({ status: "N", memberSession: '' });
@@ -154,7 +154,7 @@
 								localStorage.setItem('memberSession', JSON.stringify(memberSession));
 								this.updateSession(memberSession);
 								resolve({ status: "GLY", memberSession: memberSession });
-								$(location).attr("href", "/holidayDessert/index.html");
+								$(location).attr("href", "/index.html");
 							}
 						})
 						.catch(error => {

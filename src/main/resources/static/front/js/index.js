@@ -11,7 +11,7 @@
 		},
 		methods: {
 			getMainProductList() {
-				axios.post('/holidayDessert/getMainProductList')
+				axios.post('/getMainProductList')
 				.then(response => {
 					this.mainProductList = response.data.result;
 				})
@@ -42,7 +42,7 @@
 		},
 		methods: {
 			getNewArrivalList() {
-				axios.post('/holidayDessert/getNewArrivalList')
+				axios.post('/getNewArrivalList')
 				.then(response => {
 					this.newArrivalList = response.data.result;
 				})
@@ -64,7 +64,7 @@
 		},
 		methods: {
 			getPopularList() {
-				axios.post('/holidayDessert/getPopularList')
+				axios.post('/getPopularList')
 				.then(response => {
 					this.popularList = response.data.result;
 					this.$nextTick(() => {
@@ -121,7 +121,7 @@
 		},
 		methods: {
 			getCommentList() {
-				axios.post('/holidayDessert/getCommentList')
+				axios.post('/getCommentList')
 				.then(response => {
 					this.commentList = response.data.result;
 					this.$nextTick(() => {

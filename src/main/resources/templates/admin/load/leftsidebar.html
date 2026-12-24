@@ -20,7 +20,7 @@
                             <li><a href="javascript:void(0);"><i class="material-icons">shopping_cart</i>Sales</a></li>
                             <li><a href="javascript:void(0);"><i class="material-icons">favorite</i>Likes</a></li>
                             <li role="seperator" class="divider"></li>
-                            <li><a href="/holidayDessert/admin/logout"><i class="material-icons">input</i>登出</a></li>
+                            <li><a href="/admin/logout"><i class="material-icons">input</i>登出</a></li>
                         </ul>
                     </div>
                 </div>
@@ -31,7 +31,7 @@
                 <ul class="list">
                     <li class="header">功能列表</li>
 					<li class="active">
-                        <a href="/holidayDessert/admin/index"><i class="material-icons">home</i><span>首頁</span></a>
+                        <a href="/admin/index"><i class="material-icons">home</i><span>首頁</span></a>
                     </li>
                     <li th:each="authority:${authorityList}">
 						<a th:href="${authority.FUNC_LINK}"><i class="material-icons">[[${authority.FUNC_ICON}]]</i><span>[[${authority.FUNC_NAME}]]</span></a>

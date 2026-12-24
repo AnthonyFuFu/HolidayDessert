@@ -103,7 +103,7 @@ $(function() {
     
     $("#company-table").on("click", ".btn-update", function() {
 		let comId = $(this).data('id');
-		let action = "/holidayDessert/admin/company/updateCompany";
+		let action = "/admin/company/updateCompany";
 		let url = window.location.origin + action + "?comId=" + comId;
 		window.location.href = url;
 	});

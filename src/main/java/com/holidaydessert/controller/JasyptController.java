@@ -27,7 +27,7 @@ public class JasyptController {
     // =============================================
     // 加密
     // POST /jasypt/encrypt
-    // http://localhost:8080/holidayDessert/jasypt/encrypt?text=123456
+    // http://localhost:8080/jasypt/encrypt?text=123456
     // =============================================
     @PostMapping("/encrypt")
     public ApiReturnObject encrypt(@RequestParam String text) {
@@ -52,7 +52,7 @@ public class JasyptController {
     // =============================================
     // 解密
     // POST /jasypt/decrypt
-    // http://localhost:8080/holidayDessert/jasypt/decrypt?text=ENC(8gMl7xHuEg8s/7RKMaikaA==)
+    // http://localhost:8080/jasypt/decrypt?text=ENC(8gMl7xHuEg8s/7RKMaikaA==)
     // =============================================
     @PostMapping("/decrypt")
     public ApiReturnObject decrypt(@RequestParam String text) {

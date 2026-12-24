@@ -6,8 +6,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.view.RedirectView;
 
 import com.holidaydessert.model.ApiReturnObject;
@@ -36,6 +38,13 @@ public class IndexController {
 //	private BannerService bannerService;
 	
 //	private static String subject = "holidaydessertAPI";
+
+    // 直接輸入網域（GET /）時顯示首頁，網址維持在根目錄
+    @Hidden
+    @GetMapping("/")
+    public ModelAndView home() {
+		return new ModelAndView("forward:" + FRONT_INDEX_HTML);
+    }
 
     @Hidden
     @PostMapping(value =  {"/", "/index"})

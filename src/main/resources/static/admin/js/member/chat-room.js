@@ -71,7 +71,7 @@ function connectChatRoom(roomUrl) {
         stompClient = null;
     }
     stompClient = new StompJs.Client({
-		webSocketFactory: () => new SockJS('/holidayDessert/ws-chat'),
+		webSocketFactory: () => new SockJS('/ws-chat'),
         reconnectDelay: 5000,
 		// debug: (msg) => console.log(msg)
     });
@@ -141,7 +141,7 @@ function scrollToBottom() {
 }
 function claimAndOpenChatRoom() {
 	$.ajax({
-		url: "/holidayDessert/claimChatRoom",
+		url: "/claimChatRoom",
 		method: 'POST',
 		contentType: 'application/json',
 		data: JSON.stringify({ roomId: roomId, empId: empId }),
@@ -155,7 +155,7 @@ function claimAndOpenChatRoom() {
 function getMessageByEmp() {
 	$('#chatMessages').empty();
 	$.ajax({
-	    url: "/holidayDessert/getMessageByEmp",
+	    url: "/getMessageByEmp",
 	    method: 'POST',
 		contentType: 'application/json',
 		data: JSON.stringify({

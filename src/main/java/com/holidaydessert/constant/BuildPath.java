@@ -33,12 +33,9 @@ public class BuildPath {
     // =============================================
     // 基礎片段
     // =============================================
-    // 需與 application.yml 的 server.servlet.context-path 一致
-    private static final String CONTEXT     = "holidayDessert";
-    public static final String CONTEXT_PATH = "/" + CONTEXT;
-
-    private static final String ADMIN_BASE = CONTEXT_PATH + "/admin/";
-    private static final String WEB_BASE   = CONTEXT + "/admin/upload/";
+    // 網站部署在網域根目錄（沒有 context path），路徑直接從 / 開始
+    private static final String ADMIN_BASE = "/admin/";
+    private static final String WEB_BASE   = "admin/upload/";
     private static final String HTML       = ".html";
     private static final String LIST       = "list";
 
@@ -98,7 +95,7 @@ public class BuildPath {
     // 前台導向路徑
     // FRONT_INDEX 不含 .html：由 SecurityConfig.resolveRedirectPath 依來源決定加 .html（8080）或導向 Vue（8081）
     // =============================================
-    public static final String FRONT_INDEX      = CONTEXT_PATH + "/index";
+    public static final String FRONT_INDEX      = "/index";
     public static final String FRONT_INDEX_HTML = FRONT_INDEX + HTML;
 
     public static final String FRONT_MEMBER_UPDATE                    = frontPath(MEMBER, "update");
@@ -108,7 +105,7 @@ public class BuildPath {
     // =============================================
     // 組合方法
     // =============================================
-    // adminPath(COMPANY, "list") → /holidayDessert/admin/company/list
+    // adminPath(COMPANY, "list") → /admin/company/list
     public static String adminPath(String module, String page) {
         return ADMIN_BASE + module + "/" + page;
     }
@@ -125,9 +122,9 @@ public class BuildPath {
         return adminPath(TICKET, "updateTicket") + "?ticketId=" + ticketId;
     }
 
-    // frontPath(MEMBER, "update") → /holidayDessert/member/update
+    // frontPath(MEMBER, "update") → /member/update
     public static String frontPath(String module, String page) {
-        return CONTEXT_PATH + "/" + module + "/" + page;
+        return "/" + module + "/" + page;
     }
 
     // 組合完整上傳路徑，Paths 會自動處理各作業系統的分隔符

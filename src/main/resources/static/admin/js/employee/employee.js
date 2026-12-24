@@ -190,7 +190,7 @@ $(function() {
     
     $("#employee-table").on("click", ".btn-update", function() {
 		let empId = $(this).data('id');
-		let action = "/holidayDessert/admin/employee/updateEmployee";
+		let action = "/admin/employee/updateEmployee";
 		let url = window.location.origin + action + "?empId=" + empId;
 		window.location.href = url;
 	});

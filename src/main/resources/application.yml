@@ -2,10 +2,6 @@
 server:
   port: 8080
 
-  # Spring Web config
-  servlet:
-    context-path: /holidayDessert
-
   max-http-request-header-size: "16KB"
 
 spring:
@@ -64,7 +60,7 @@ spring:
             client-secret: ${SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENTSECRET:not-configured}
 
             # official machine
-            # redirect-uri: https://www.holidaydessert.com.tw/holidayDessert/login/oauth2/code/{registrationId}
+            # redirect-uri: https://www.holidaydessert.com.tw/login/oauth2/code/{registrationId}
 
             # local machine
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
@@ -164,7 +160,7 @@ aws:
 # ------------------------------
 # swagger-ui
 # ------------------------------
-# http://localhost:8080/holidayDessert/swagger-ui.html
+# http://localhost:8080/swagger-ui.html
 
 
 # ------------------------------
@@ -188,15 +184,15 @@ web:
   #path: https://www.anthonyFu.com.tw/
 
 user:
-  web-base: 'C:\Users\wits.AnthonyFu\git\holidayDessert'
+  web-base: 'C:\Users\wits.AnthonyFu\git\HolidayDessert'
 
 admin:
   upload:
     file:
-      path: 'C:\Users\wits.AnthonyFu\git\holidayDessert\src\main\resources\static\admin\upload\'
+      path: 'C:\Users\wits.AnthonyFu\git\HolidayDessert\src\main\resources\static\admin\upload\'
 
 logback:
-  logdir: 'C:\Users\wits.AnthonyFu\git\holidayDessert\logs'
+  logdir: 'C:\Users\wits.AnthonyFu\git\HolidayDessert\logs'
 
 # ------------------------------
 # R5-2600 windows Environment
@@ -218,15 +214,15 @@ web:
   path: http://localhost:8080/
 
 user:
-  web-base: 'C:\Users\User\git\holidayDessert'
+  web-base: 'C:\Users\User\git\HolidayDessert'
 
 admin:
   upload:
     file:
-      path: 'C:\Users\User\git\holidayDessert\src\main\resources\static\admin\upload\'
+      path: 'C:\Users\User\git\HolidayDessert\src\main\resources\static\admin\upload\'
 
 logback:
-  logdir: 'C:\Users\User\git\holidayDessert\logs'
+  logdir: 'C:\Users\User\git\HolidayDessert\logs'
 
 
 # ------------------------------
@@ -245,15 +241,15 @@ web:
   path: http://localhost:8080/
 
 user:
-  web-base: /home/s9017688/Desktop/work/holidayDessert
+  web-base: /home/s9017688/Desktop/work/HolidayDessert
 
 admin:
   upload:
     file:
-      path: /home/s9017688/Desktop/work/holidayDessert/src/main/resources/static/admin/upload/
+      path: /home/s9017688/Desktop/work/HolidayDessert/src/main/resources/static/admin/upload/
 
 logback:
-  logdir: /home/s9017688/Desktop/work/holidayDessert/logs
+  logdir: /home/s9017688/Desktop/work/HolidayDessert/logs
 
 
 # ------------------------------
@@ -278,7 +274,7 @@ web:
 admin:
   upload:
     file:
-      path: 'C:\Users\User\git\holidayDessert\src\main\resources\static\admin\upload\'
+      path: 'C:\Users\User\git\HolidayDessert\src\main\resources\static\admin\upload\'
 
 # ------------------------------
 # HX370 windows Environment
@@ -302,7 +298,7 @@ web:
 admin:
   upload:
     file:
-      path: 'C:\Users\傅勝宏\git\holidayDessert\src\main\resources\static\admin\upload\'
+      path: 'C:\Users\傅勝宏\git\HolidayDessert\src\main\resources\static\admin\upload\'
 # ------------------------------
 # Mac Environment
 # ------------------------------
@@ -323,12 +319,12 @@ web:
   path: http://localhost:8080/
 
 user:
-  web-base: /Users/shenghungfu/git/holidayDessert
+  web-base: /Users/shenghungfu/git/HolidayDessert
 
 admin:
   upload:
     file:
-      path: /Users/shenghungfu/git/holidayDessert/src/main/resources/static/admin/upload/
+      path: /Users/shenghungfu/git/HolidayDessert/src/main/resources/static/admin/upload/
 
 logback:
-  logdir: /Users/shenghungfu/git/holidayDessert/logs
+  logdir: /Users/shenghungfu/git/HolidayDessert/logs

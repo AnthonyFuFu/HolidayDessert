@@ -116,7 +116,7 @@ public class SecurityConfig {
                 )
                 //這是真正的google登出方法
 //              .logout(logout -> logout
-//                      .logoutSuccessUrl("/holidayDessert/index.html") // 登出成功後跳轉的頁面
+//                      .logoutSuccessUrl("/index.html") // 登出成功後跳轉的頁面
 //                      .logoutUrl("/front/google/logout") // 配置登出端點
 //                      .addLogoutHandler((request, response, auth) -> {
 //                          // 清理 HttpSession

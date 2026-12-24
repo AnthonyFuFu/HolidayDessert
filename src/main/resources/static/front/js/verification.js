@@ -25,7 +25,7 @@
 			}
 			,reSendEmail() {
 				if (this.checkForm()) {
-					axios.post('/holidayDessert/member/reSendEmail', {
+					axios.post('/member/reSendEmail', {
 						memEmail: this.memEmail
 					})
 					.then(response => {

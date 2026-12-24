@@ -102,9 +102,9 @@ CONSTRAINT employee_department_fk FOREIGN KEY (DEPT_ID) REFERENCES department(DE
 CONSTRAINT employee_manager_fk FOREIGN KEY (EMP_MANAGER_ID) REFERENCES employee(EMP_ID) ON DELETE SET NULL
 ) COMMENT='管理員';
 INSERT INTO employee(EMP_NAME, DEPT_ID, EMP_PHONE, EMP_JOB, EMP_SALARY, EMP_PICTURE, EMP_IMAGE, EMP_ACCOUNT, EMP_PASSWORD, EMP_EMAIL, EMP_LEVEL, EMP_STATUS,EMP_MANAGER_ID) 
-VALUES  ('傅勝宏', '1', '0912345678', '軟體工程師', '46250','holidayDessert/admin/upload/images/employee/user.jpg','user.jpg','holidaydessert101', 'emppassword1','s9017688@yahoo.com.tw','0','1',null),
-		('AnthonyFu', '2', '0987654321', '行銷+美編', '31500','holidayDessert/admin/upload/images/employee/user.jpg','user.jpg','holidaydessert102', 'emppassword2','s9017611@gmail.com','0','1',1),
-		('AnthonyFu2', '2', '0987654321', '行銷+美編', '31500','holidayDessert/admin/upload/images/employee/user.jpg','user.jpg','holidaydessert103', 'emppassword3','s9017622@gmail.com','0','1',1);
+VALUES  ('傅勝宏', '1', '0912345678', '軟體工程師', '46250','admin/upload/images/employee/user.jpg','user.jpg','holidaydessert101', 'emppassword1','s9017688@yahoo.com.tw','0','1',null),
+		('AnthonyFu', '2', '0987654321', '行銷+美編', '31500','admin/upload/images/employee/user.jpg','user.jpg','holidaydessert102', 'emppassword2','s9017611@gmail.com','0','1',1),
+		('AnthonyFu2', '2', '0987654321', '行銷+美編', '31500','admin/upload/images/employee/user.jpg','user.jpg','holidaydessert103', 'emppassword3','s9017622@gmail.com','0','1',1);
         
 -- 功能-- 
 CREATE TABLE emp_function(
@@ -117,16 +117,16 @@ FUNC_STATUS INT(1) NOT NULL DEFAULT '1' COMMENT '功能狀態',
 FUNC_ICON VARCHAR(50) COMMENT 'ICON'
 ) COMMENT='功能';
 INSERT INTO emp_function(FUNC_NAME,FUNC_LAYER,FUNC_PARENT_ID,FUNC_LINK,FUNC_STATUS,FUNC_ICON)
-VALUES ('公司管理','1','0','/holidayDessert/admin/company/list',1,'business'),
-	('員工管理','1','0','/holidayDessert/admin/employee/list',1,'group_add'),
-	('排班管理','1','0','/holidayDessert/admin/calendar/list',1,'date_range'),
-	('會員管理','1','0','/holidayDessert/admin/member/list',1,'people'),
-	('訂單管理','1','0','/holidayDessert/admin/order/list',1,'payment'),
-	('商品管理','1','0','/holidayDessert/admin/product/list',1,'shop'),
-	('優惠活動管理','1','0','/holidayDessert/admin/promotion/list',1,'event'),
-	('優惠券管理','1','0','/holidayDessert/admin/coupon/list',1,'card_giftcard'),
-	('最新消息管理','1','0','/holidayDessert/admin/news/list',1,'fiber_new'),
-	('票務管理','1','0','/holidayDessert/admin/ticket/list',1,'confirmation_number');
+VALUES ('公司管理','1','0','/admin/company/list',1,'business'),
+	('員工管理','1','0','/admin/employee/list',1,'group_add'),
+	('排班管理','1','0','/admin/calendar/list',1,'date_range'),
+	('會員管理','1','0','/admin/member/list',1,'people'),
+	('訂單管理','1','0','/admin/order/list',1,'payment'),
+	('商品管理','1','0','/admin/product/list',1,'shop'),
+	('優惠活動管理','1','0','/admin/promotion/list',1,'event'),
+	('優惠券管理','1','0','/admin/coupon/list',1,'card_giftcard'),
+	('最新消息管理','1','0','/admin/news/list',1,'fiber_new'),
+	('票務管理','1','0','/admin/ticket/list',1,'confirmation_number');
 
 -- 管理員權限 --
 CREATE TABLE authority(
@@ -245,12 +245,12 @@ CREATE TABLE product_pic (
     CONSTRAINT product_pic_product_fk FOREIGN KEY (PD_ID) REFERENCES product(PD_ID)
 ) COMMENT='商品圖片';
 INSERT INTO product_pic(PD_ID, PD_PIC_SORT, PD_PICTURE, PD_IMAGE)
-VALUES (1, 1, 'holidayDessert/admin/upload/images/productPic/20240731093732.jpg', '20240731093732.jpg'),
-	   (1, 2, 'holidayDessert/admin/upload/images/productPic/20240731093732.jpg', '20240731093732.jpg'),
-	   (1, 3, 'holidayDessert/admin/upload/images/productPic/20240731093732.jpg', '20240731093732.jpg'),
-	   (2, 1, 'holidayDessert/admin/upload/images/productPic/20240731093746.jpg', '20240731093746.jpg'),
-	   (2, 3, 'holidayDessert/admin/upload/images/productPic/20240731093746.jpg', '20240731093746.jpg'),
-	   (2, 2, 'holidayDessert/admin/upload/images/productPic/20240731093746.jpg', '20240731093746.jpg');
+VALUES (1, 1, 'admin/upload/images/productPic/20240731093732.jpg', '20240731093732.jpg'),
+	   (1, 2, 'admin/upload/images/productPic/20240731093732.jpg', '20240731093732.jpg'),
+	   (1, 3, 'admin/upload/images/productPic/20240731093732.jpg', '20240731093732.jpg'),
+	   (2, 1, 'admin/upload/images/productPic/20240731093746.jpg', '20240731093746.jpg'),
+	   (2, 3, 'admin/upload/images/productPic/20240731093746.jpg', '20240731093746.jpg'),
+	   (2, 2, 'admin/upload/images/productPic/20240731093746.jpg', '20240731093746.jpg');
 
 -- ================== CREATE TABLE(優惠相關）================== --
 

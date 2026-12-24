@@ -161,7 +161,7 @@ $(function() {
     
     $("#promotion-table").on("click", ".btn-update", function() {
 		let pmId = $(this).data('id');
-		let action = "/holidayDessert/admin/promotion/updatePromotion";
+		let action = "/admin/promotion/updatePromotion";
 		let url = window.location.origin + action + "?pmId=" + pmId;
 		window.location.href = url;
 	});

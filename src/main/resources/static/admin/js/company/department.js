@@ -83,7 +83,7 @@ $(function() {
     
     $("#department-table").on("click", ".btn-update", function() {
 		let deptId = $(this).data('id');
-		let action = "/holidayDessert/admin/company/updateDepartment";
+		let action = "/admin/company/updateDepartment";
 		let url = window.location.origin + action + "?deptId=" + deptId;
 		window.location.href = url;
 	});

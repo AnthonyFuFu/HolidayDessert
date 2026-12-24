@@ -126,7 +126,7 @@ $(function() {
 				pdPicId:pdPicId
 			},
 			success : function(result) {
-				let url = window.location.origin + "/holidayDessert/admin/product/" + result;
+				let url = window.location.origin + "/admin/product/" + result;
 				window.location.href = url;
 			},
 			error : function(err, tst, xhr) {

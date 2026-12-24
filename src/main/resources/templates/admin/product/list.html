@@ -49,9 +49,9 @@
                                         <i class="material-icons">more_vert</i>
                                     </a>
                                     <ul class="dropdown-menu pull-right">
-                            			<li><a href="/holidayDessert/admin/product/addProduct">新增商品</a></li>
-                            			<li><a href="/holidayDessert/admin/product/addProductCollection">新增商品分類</a></li>
-                            			<li><a href="/holidayDessert/admin/product/addProductPic">新增商品圖片</a></li>
+                            			<li><a href="/admin/product/addProduct">新增商品</a></li>
+                            			<li><a href="/admin/product/addProductCollection">新增商品分類</a></li>
+                            			<li><a href="/admin/product/addProductPic">新增商品圖片</a></li>
                                     </ul>
                                 </li>
                             </ul>
@@ -124,7 +124,7 @@
 																		<img src="http://placehold.it/500x300" class="img-responsive">
 																	</div>
 																</div>
-																<a class="btn btn-default waves-effect btn-block" th:href="'/holidayDessert/admin/product/editProductPic?pdId='+${product.PD_ID}">修改</a>
+																<a class="btn btn-default waves-effect btn-block" th:href="'/admin/product/editProductPic?pdId='+${product.PD_ID}">修改</a>
 																<!-- Controls -->
 																<a class="left carousel-control" th:href="'#productPic_'+${product.PD_ID}" role="button" data-slide="prev">
 																	<span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span>

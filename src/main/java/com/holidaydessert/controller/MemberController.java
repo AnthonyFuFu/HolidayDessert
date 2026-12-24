@@ -50,7 +50,7 @@ public class MemberController {
 	private String getEmailContents(String code) {
 		return "<div>歡迎您註冊假日甜點</div><br><br>"
 			 + "<div>請點擊下列網址以驗證Email信箱:</div><br>" + WEB_PATH
-			 + "holidayDessert/member/verificationEmail?code=" + code;
+			 + "member/verificationEmail?code=" + code;
 	}
 	
 	@Autowired

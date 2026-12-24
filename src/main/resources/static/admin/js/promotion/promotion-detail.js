@@ -206,7 +206,7 @@ $(function() {
     
     $("#promotion-detail-table").on("click", ".btn-update", function() {
 		let pmdId = $(this).data('id');
-		let action = "/holidayDessert/admin/promotion/updateOneProductPromotion";
+		let action = "/admin/promotion/updateOneProductPromotion";
 		let url = window.location.origin + action + "?pmdId=" + pmdId;
 		window.location.href = url;
 	});
@@ -357,7 +357,7 @@ function issueDailyPromotion(){
 	check = confirm("【提醒您，發放後無法修改，您確定要安排這些優惠活動嗎？】");
 
 	if (check == true) {
-		var link = "/holidayDessert/admin/promotion/issueDailyPromotionSubmit";
+		var link = "/admin/promotion/issueDailyPromotionSubmit";
 		$("#issuePromotion").attr("action", link);
 		$("#issuePromotion").submit();
 	}
@@ -385,7 +385,7 @@ function issueWeeklyPromotion(){
 	check = confirm("【提醒您，發放後無法修改，您確定要安排這些優惠活動嗎？】");
 
 	if (check == true) {
-		var link = "/holidayDessert/admin/promotion/issueWeeklyPromotionSubmit";
+		var link = "/admin/promotion/issueWeeklyPromotionSubmit";
 		$("#issuePromotion").attr("action", link);
 		$("#issuePromotion").submit();
 	}

@@ -1,6 +1,5 @@
-package com.holidayDessert;
+package com.holidaydessert;
 
-import com.holidaydessert.HolidayDessertApplication;
 import com.holidaydessert.constant.TicketConstant;
 import com.holidaydessert.model.Member;
 import com.holidaydessert.repository.MemberRepository;

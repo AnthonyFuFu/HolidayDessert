@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# holidayDessert 正式環境 Image（Spring Boot 3 / Java 17）
+# HolidayDessert 正式環境 Image（Spring Boot 3 / Java 17）
 #
 #   docker build -t holiday-dessert-backend .
 #

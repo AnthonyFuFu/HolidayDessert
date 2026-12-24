@@ -1,11 +1,11 @@
 version: '3'
 services:
-  holidayDessert-server:
+  holiday-dessert-server:
     image: ghcr.io/anthonyfufu/holidaydessert:latest
     ports:
       - 8080:8080
     networks:
-      - holidayDessert-bridge
+      - holiday-dessert-bridge
     environment:
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysqldbcompose:3306/holiday_dessert?serverTimezone=Asia/Taipei
       - SPRING_DATASOURCE_USERNAME=root
@@ -26,14 +26,14 @@ services:
       - mysql-data:/var/lib/mysql
       - ./holiday_dessert分大小寫.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
-      - holidayDessert-bridge
+      - holiday-dessert-bridge
   redisdbcompose:
     image: redis:7
     ports:
       - '6379:6379'
     networks:
-      - holidayDessert-bridge
+      - holiday-dessert-bridge
 networks:
-  holidayDessert-bridge:
+  holiday-dessert-bridge:
 volumes:
   mysql-data:

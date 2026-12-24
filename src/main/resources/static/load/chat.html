@@ -118,7 +118,7 @@ new Vue({
 		    });
 		},
 		getChatRoom() {
-			axios.post('/holidayDessert/getChatRoom',{
+			axios.post('/getChatRoom',{
 				memId: this.memId
 			})
 			.then(response => {
@@ -139,7 +139,7 @@ new Vue({
 			$('#chatMessages').empty();
 		    axios({
 		        method: 'post',
-		        url: '/holidayDessert/getMessageByMem',
+		        url: '/getMessageByMem',
 		        headers: { 'Content-Type': 'application/json' },
 		        data: {
 		            memId: this.memId,
@@ -166,7 +166,7 @@ new Vue({
 		connectChatRoom() {
 		    if (!this.roomUrl) return;
 		    // 建立連線
-		    this.socket = new SockJS('/holidayDessert/ws-chat');
+		    this.socket = new SockJS('/ws-chat');
 		    this.stompClient = Stomp.over(this.socket);
 		    // 關閉 debug 訊息
 		    this.stompClient.debug = () => {};

@@ -1,6 +1,5 @@
-package com.holidayDessert;
+package com.holidaydessert;
 
-import com.holidaydessert.HolidayDessertApplication;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 

@@ -248,7 +248,7 @@ spring:
 ./mvnw.cmd spring-boot:run
 ```
 
-應用程式預設監聽 `8080` 埠，Context Path 為 `/holidayDessert`。
+應用程式預設監聽 `8080` 埠，沒有 Context Path，網址直接從網域根目錄開始。
 
 ---
 
@@ -273,7 +273,7 @@ docker-compose up -d
 整合 springdoc-openapi，啟動後可透過以下網址查看 Swagger UI：
 
 ```
-http://localhost:8080/holidayDessert/swagger-ui.html
+http://localhost:8080/swagger-ui.html
 ```
 
 ---
@@ -282,6 +282,6 @@ http://localhost:8080/holidayDessert/swagger-ui.html
 
 | 頁面 | 網址 |
 | --- | --- |
-| 🛍️ 前台（Thymeleaf / Vue 2） | http://localhost:8080/holidayDessert/index.html |
-| 🗂️ 後台 | http://localhost:8080/holidayDessert/admin/index |
-| 🌱 前台（Vue 3，需另啟動 [holiday-dessert](https://github.com/AnthonyFuFu/holiday-dessert)） | http://localhost:8081/holidayDessert/index |
+| 🛍️ 前台（Thymeleaf / Vue 2） | http://localhost:8080/index.html |
+| 🗂️ 後台 | http://localhost:8080/admin/index |
+| 🌱 前台（Vue 3，需另啟動 [holiday-dessert](https://github.com/AnthonyFuFu/holiday-dessert)） | http://localhost:8081/index |

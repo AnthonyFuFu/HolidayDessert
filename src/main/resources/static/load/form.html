@@ -75,13 +75,13 @@ new Vue({
 		},
 		sendForm() {
 			if (this.checkForm()) {
-				axios.post('/holidayDessert/form/sendForm',{
+				axios.post('/form/sendForm',{
 					formPhone: this.formPhone,
 					formEmail: this.formEmail,
 					formContent: this.formContent,
 					formCreateBy: this.formCreateBy
 				})
-// 				axios.get('/holidayDessert/form/sendForm', null,{
+// 				axios.get('/form/sendForm', null,{
 // 					params:{
 // 						formPhone: this.formPhone,
 // 						formEmail: this.formEmail,
