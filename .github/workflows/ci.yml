@@ -141,10 +141,9 @@ jobs:
           images: ghcr.io/${{ github.repository }}
           flavor: |
             latest=false
+          # 只產生自定義版本 tag（與 Git tag 一致），不產生 sha / latest tag，避免 CD 抓錯 image
           tags: |
             type=raw,value=${{ steps.version.outputs.tag }},enable=${{ github.event_name == 'push' }}
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=sha
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
