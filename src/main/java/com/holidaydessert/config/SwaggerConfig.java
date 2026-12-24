@@ -27,7 +27,7 @@ public class SwaggerConfig {
 				.info(new Info().title("HolidayDessert API 服務")
 						.description("\"HolidayDessert API 服務\"\n")
 						.version("springboot")
-						.license(new License().name("holidayDessert").url("")))
+						.license(new License().name("HolidayDessert").url("")))
 				.components(new Components().addSecuritySchemes("apiKey",
 						new SecurityScheme().type(SecurityScheme.Type.APIKEY)
 								.in(SecurityScheme.In.HEADER).name("Authorization")))

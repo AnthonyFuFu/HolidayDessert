@@ -12,7 +12,7 @@
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![CI](https://img.shields.io/badge/GitHub%20Actions-CI-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
 
-🔗 前台 Vue 3 版本：[holiday_dessert_vue](https://github.com/AnthonyFuFu/holiday_dessert_vue)
+🔗 前台 Vue 3 版本：[holiday-dessert](https://github.com/AnthonyFuFu/holiday-dessert)
 
 [專案簡介](#-專案簡介) ・
 [技術棧](#-技術棧) ・
@@ -284,4 +284,4 @@ http://localhost:8080/holidayDessert/swagger-ui.html
 | --- | --- |
 | 🛍️ 前台（Thymeleaf / Vue 2） | http://localhost:8080/holidayDessert/index.html |
 | 🗂️ 後台 | http://localhost:8080/holidayDessert/admin/index |
-| 🌱 前台（Vue 3，需另啟動 [holiday_dessert_vue](https://github.com/AnthonyFuFu/holiday_dessert_vue)） | http://localhost:8081/holidayDessert/index |
+| 🌱 前台（Vue 3，需另啟動 [holiday-dessert](https://github.com/AnthonyFuFu/holiday-dessert)） | http://localhost:8081/holidayDessert/index |
