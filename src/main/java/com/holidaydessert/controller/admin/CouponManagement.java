@@ -12,9 +12,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.SessionAttributes;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.holidaydessert.dto.CouponForm;
 import com.holidaydessert.model.Coupon;
 import com.holidaydessert.service.CommonService;
 import com.holidaydessert.service.CouponService;
@@ -27,7 +27,6 @@ import static com.holidaydessert.utils.ControllerUtil.*;
 
 @Controller
 @RequestMapping("/admin/coupon")
-@SessionAttributes("employeeSession")
 @Hidden
 @RequiredArgsConstructor
 public class CouponManagement {
@@ -72,16 +71,17 @@ public class CouponManagement {
 	}
 	
 	@RequestMapping(value = "/updateCoupon" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateCoupon(@ModelAttribute Coupon coupon, Model model) {
+	public String updateCoupon(@RequestParam String cpId, Model model) {
 
-		model.addAttribute("coupon", couponService.getData(coupon));
+		model.addAttribute("coupon", couponService.getData(cpId));
 		return "admin/coupon/couponForm";
 	}
 	
 	@PostMapping("/couponAddSubmit")
-	public String couponAddSubmit(@ModelAttribute Coupon coupon,
+	public String couponAddSubmit(@ModelAttribute CouponForm form,
 			@RequestParam MultipartFile imageFile, Model model) {
 
+		Coupon coupon = form.toEntity();
 		return addSubmit(model, ADMIN_COUPON_LIST, () -> {
 			String uploadPath = buildUploadPath(COUPON_IMAGE_FOLDER);
 			coupon.setCpImage(commonService.saveByDateNameUploadedFiles(imageFile, uploadPath));
@@ -91,10 +91,11 @@ public class CouponManagement {
 	}
 	
 	@PostMapping("/couponUpdateSubmit")
-	public String couponUpdateSubmit(@ModelAttribute Coupon coupon,
+	public String couponUpdateSubmit(@ModelAttribute CouponForm form,
 			@RequestParam MultipartFile imageFile,
 			@RequestParam(required = false) String originalImage, Model model) {
 
+		Coupon coupon = form.toEntity();
 		return updateSubmit(model, ADMIN_COUPON_LIST, () -> {
 			// 若原image_url 不為空且無新檔案名稱，則image_url 設為原始image_url
 			if (originalImage != null && imageFile.getOriginalFilename().equals("")) {

@@ -37,9 +37,9 @@ public class BannerService {
 		bannerDao.delete(banner);
 	}
 
-	public Banner getData(Banner banner) {
+	public Banner getData(String banId) {
 		// 查無資料時回傳空的 Banner（Controller 會直接取用欄位）
-		Banner data = bannerRepository.findDataById(banner.getBanId()).orElseGet(Banner::new);
+		Banner data = bannerRepository.findDataById(banId).orElseGet(Banner::new);
 		// newsName 為 @Transient，由關聯的最新消息帶出
 		if (data.getNews() != null) {
 			data.setNewsName(data.getNews().getNewsName());

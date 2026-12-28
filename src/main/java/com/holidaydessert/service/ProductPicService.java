@@ -40,9 +40,9 @@ public class ProductPicService {
 		productPicDao.delete(productPic);
 	}
 	
-	public ProductPic getData(ProductPic productPic) {
+	public ProductPic getData(String pdPicId) {
 		// 查無資料時回傳空的 ProductPic（Controller 會直接取用欄位）
-		ProductPic data = productPicRepository.findDataById(productPic.getPdPicId()).orElseGet(ProductPic::new);
+		ProductPic data = productPicRepository.findDataById(pdPicId).orElseGet(ProductPic::new);
 		// pdName 為 @Transient，由關聯的商品帶出
 		if (data.getProduct() != null) {
 			data.setPdName(data.getProduct().getPdName());

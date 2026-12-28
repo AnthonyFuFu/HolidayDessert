@@ -50,6 +50,14 @@ public interface EmployeeRepository extends JpaRepository<Employee, String> {
            nativeQuery = true)
     Page<Map<String, Object>> backList(@Param("keyword") String keyword, Pageable pageable);
 	
+    // =============================================
+    // findReportingLines：每位員工的直屬主管（含離職員工，用來往上找主管）
+    // =============================================
+    @Query(value = "SELECT CAST(EMP_ID AS CHAR) EMP_ID, EMP_NAME, CAST(EMP_MANAGER_ID AS CHAR) EMP_MANAGER_ID, EMP_STATUS " +
+                   "FROM holiday_dessert.employee ORDER BY EMP_ID ",
+           nativeQuery = true)
+    List<Map<String, Object>> findReportingLines();
+
     @Query("SELECT e FROM Employee e INNER JOIN FETCH e.department")
     List<Employee> findAllWithDepartment();
     

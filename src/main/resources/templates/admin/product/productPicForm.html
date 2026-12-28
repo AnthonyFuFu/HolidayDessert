@@ -75,10 +75,10 @@
 								
 								<div th:unless="*{pdId}" class="row clearfix">
 									<div class="col-lg-2 col-md-2 col-sm-4 col-xs-5 form-control-label">
-                                        <label for="pdName">請選擇商品</label>
+                                        <label for="pdSelect">請選擇商品</label>
                                     </div>
                                 	<div class="col-lg-10 col-md-10 col-sm-8 col-xs-7" style="padding-left:0;padding-right:30px">
-                                    	<select id="pdName" class="form-control show-tick" th:field="*{pdId}">
+                                    	<select id="pdSelect" class="form-control show-tick" th:field="*{pdId}">
                                         	<option value="0">-- 請選擇 --</option>
                                         	<option th:each="product:${productList}" th:value="${product.PD_ID}" th:text="${product.PD_NAME}"></option>
                                     	</select>

@@ -11,8 +11,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.SessionAttributes;
 
+import com.holidaydessert.dto.CompanyForm;
+import com.holidaydessert.dto.DepartmentForm;
 import com.holidaydessert.model.CompanyInformation;
 import com.holidaydessert.model.Department;
 import com.holidaydessert.service.CompanyInformationService;
@@ -25,7 +26,6 @@ import static com.holidaydessert.utils.ControllerUtil.*;
 
 @Controller
 @RequestMapping("/admin/company")
-@SessionAttributes("employeeSession")
 @Hidden
 @RequiredArgsConstructor
 public class CompanyManagement {
@@ -60,22 +60,22 @@ public class CompanyManagement {
 	}
 	
 	@RequestMapping(value = "/updateCompany" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateCompany(@ModelAttribute CompanyInformation companyInformation, Model model) {
+	public String updateCompany(@RequestParam String comId, Model model) {
 
-		model.addAttribute("companyInformation", companyInformationService.getData(companyInformation));
+		model.addAttribute("companyInformation", companyInformationService.getData(comId));
 		return "admin/company/companyForm";
 	}
 
 	@PostMapping("/companyAddSubmit")
-	public String companyAddSubmit(@ModelAttribute CompanyInformation companyInformation, Model model) {
+	public String companyAddSubmit(@ModelAttribute CompanyForm form, Model model) {
 
-		return addSubmit(model, ADMIN_COMPANY_LIST, () -> companyInformationService.add(companyInformation));
+		return addSubmit(model, ADMIN_COMPANY_LIST, () -> companyInformationService.add(form.toEntity()));
 	}
 	
 	@PostMapping("/companyUpdateSubmit")
-	public String companyUpdateSubmit(@ModelAttribute CompanyInformation companyInformation, Model model) {
+	public String companyUpdateSubmit(@ModelAttribute CompanyForm form, Model model) {
 
-		return updateSubmit(model, ADMIN_COMPANY_LIST, () -> companyInformationService.update(companyInformation));
+		return updateSubmit(model, ADMIN_COMPANY_LIST, () -> companyInformationService.update(form.toEntity()));
 	}
 	
 	@RequestMapping(value = "/addDepartment" , method = {RequestMethod.GET, RequestMethod.POST})
@@ -86,22 +86,22 @@ public class CompanyManagement {
 	}
 	
 	@RequestMapping(value = "/updateDepartment" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateDepartment(@ModelAttribute Department department, Model model) {
+	public String updateDepartment(@RequestParam String deptId, Model model) {
 
-		model.addAttribute("department", departmentService.getData(department));
+		model.addAttribute("department", departmentService.getData(deptId));
 		return "admin/company/departmentForm";
 	}
 
 	@PostMapping("/departmentAddSubmit")
-	public String departmentAddSubmit(@ModelAttribute Department department, Model model) {
+	public String departmentAddSubmit(@ModelAttribute DepartmentForm form, Model model) {
 
-		return addSubmit(model, ADMIN_COMPANY_LIST, () -> departmentService.add(department));
+		return addSubmit(model, ADMIN_COMPANY_LIST, () -> departmentService.add(form.toEntity()));
 	}
 	
 	@PostMapping("/departmentUpdateSubmit")
-	public String departmentUpdateSubmit(@ModelAttribute Department department, Model model) {
+	public String departmentUpdateSubmit(@ModelAttribute DepartmentForm form, Model model) {
 
-		return updateSubmit(model, ADMIN_COMPANY_LIST, () -> departmentService.update(department));
+		return updateSubmit(model, ADMIN_COMPANY_LIST, () -> departmentService.update(form.toEntity()));
 	}
 	
 }

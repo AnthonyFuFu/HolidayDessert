@@ -75,10 +75,10 @@
 								
 								<div th:unless="*{newsId}" class="row clearfix">
 									<div class="col-lg-2 col-md-2 col-sm-4 col-xs-5 form-control-label">
-                                        <label for="newsName">請選擇最新消息</label>
+                                        <label for="newsSelect">請選擇最新消息</label>
                                     </div>
                                 	<div class="col-lg-10 col-md-10 col-sm-8 col-xs-7" style="padding-left:0;padding-right:30px">
-                                    	<select id="newsName" class="form-control show-tick" th:field="*{newsId}">
+                                    	<select id="newsSelect" class="form-control show-tick" th:field="*{newsId}">
                                         	<option value="0">-- 請選擇 --</option>
                                         	<option th:each="news:${newsList}" th:value="${news.NEWS_ID}" th:text="${news.NEWS_NAME}"></option>
                                     	</select>

@@ -14,9 +14,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.SessionAttributes;
 
 import com.holidaydessert.constant.TicketVenue;
+import com.holidaydessert.dto.TicketForm;
+import com.holidaydessert.dto.TicketZoneForm;
 import com.holidaydessert.model.ApiReturnObject;
 import com.holidaydessert.model.Ticket;
 import com.holidaydessert.model.TicketType;
@@ -34,7 +35,6 @@ import static com.holidaydessert.constant.BuildPath.*;
 @Slf4j
 @Controller
 @RequestMapping("/admin/ticket")
-@SessionAttributes("employeeSession")
 @Hidden
 @RequiredArgsConstructor
 public class TicketManagement {
@@ -94,18 +94,18 @@ public class TicketManagement {
 	}
 
 	@PostMapping("/ticketAddSubmit")
-	public String ticketAddSubmit(@ModelAttribute Ticket ticket, Model model) {
-		String error = ticketService.add(ticket);
+	public String ticketAddSubmit(@ModelAttribute TicketForm form, Model model) {
+		String error = ticketService.add(form.toEntity());
 		model.addAttribute("MESSAGE", error != null ? error : "資料新增成功，已依場地自動配置座位與票數");
 		model.addAttribute("PATH", error != null ? ADMIN_TICKET_ADD : ADMIN_TICKET_LIST);
 		return "admin/toPath";
 	}
 
 	@PostMapping("/ticketUpdateSubmit")
-	public String ticketUpdateSubmit(@ModelAttribute Ticket ticket, Model model) {
-		String error = ticketService.update(ticket);
+	public String ticketUpdateSubmit(@ModelAttribute TicketForm form, Model model) {
+		String error = ticketService.update(form.toEntity());
 		model.addAttribute("MESSAGE", error != null ? error : "資料修改成功");
-		model.addAttribute("PATH", error != null ? adminTicketUpdatePath(ticket.getTicketId()) : ADMIN_TICKET_LIST);
+		model.addAttribute("PATH", error != null ? adminTicketUpdatePath(form.ticketId()) : ADMIN_TICKET_LIST);
 		return "admin/toPath";
 	}
 
@@ -140,14 +140,14 @@ public class TicketManagement {
 
 	@ResponseBody
 	@PostMapping("/zoneSave")
-	public ApiReturnObject zoneSave(@RequestParam Integer ticketId, @ModelAttribute TicketType type) {
+	public ApiReturnObject zoneSave(@RequestParam Integer ticketId, @ModelAttribute TicketZoneForm form) {
 		Ticket ticket = ticketService.getData(ticketId);
 		if (ticket == null) return ApiReturnObject.notFound("查無此活動");
 
-		String error = ticketTypeService.saveZone(type, ticket);
+		String error = ticketTypeService.saveZone(form.toEntity(), ticket);
 		if (error != null) return ApiReturnObject.badRequest(error);
-		if (type.getTypeId() != null) {
-			ticketService.evictType(type.getTypeId()); // 分區異動後清除快取，需重新預熱
+		if (form.typeId() != null) {
+			ticketService.evictType(form.typeId()); // 分區異動後清除快取，需重新預熱
 		}
 		ticketService.refreshQuantity(ticketId);
 		return ApiReturnObject.success("儲存成功，請重新預熱後再進行搶票", null);

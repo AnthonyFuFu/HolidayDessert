@@ -153,6 +153,18 @@
                                     </div>
                                 </div>
                                 
+                                <div class="row clearfix">
+                                    <div class="col-lg-2 col-md-2 col-sm-4 col-xs-5 form-control-label">
+                                        <label for="empManagerId">直屬主管</label>
+                                    </div>
+                                    <div class="col-lg-10 col-md-10 col-sm-8 col-xs-7" style="padding-left:0;padding-right:30px">
+                                    	<select id="empManagerId" class="form-control show-tick" th:field="*{empManagerId}">
+                                        	<option value="">沒有主管</option>
+                                        	<option th:each="manager:${managerList}" th:value="${manager.EMP_ID}" th:text="${manager.EMP_NAME + (#strings.toString(manager.EMP_STATUS) == '1' ? '' : '（已離職）')}"></option>
+                                    	</select>
+                                    </div>
+                                </div>
+                                
                                  <div class="row clearfix">
                                     <div class="col-lg-2 col-md-2 col-sm-4 col-xs-5 form-control-label"> 
                                         <label for="empSalary">薪水</label>

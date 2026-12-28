@@ -76,7 +76,7 @@ class ProductServiceTest {
 	void getData_notFound_returnsEmptyProduct() {
 		when(productRepository.findDataById("1")).thenReturn(Optional.empty());
 
-		assertThat(productService.getData(product)).isNotNull().extracting(Product::getPdId).isNull();
+		assertThat(productService.getData("1")).isNotNull().extracting(Product::getPdId).isNull();
 	}
 
 	@Test

@@ -58,9 +58,9 @@ public class NewsService {
 		newsRepository.offlineById(news.getNewsId());
 	}
 
-	public News getData(News news) {
+	public News getData(String newsId) {
 		// 查無資料時回傳空的 News（Controller 會直接取用欄位）
-		return newsRepository.findDataById(news.getNewsId()).orElseGet(News::new);
+		return newsRepository.findDataById(newsId).orElseGet(News::new);
 	}
 
 	public List<Map<String, Object>> getList() {

@@ -69,7 +69,7 @@ class NewsServiceTest {
 	void getData_notFound_returnsEmptyNews() {
 		when(newsRepository.findDataById("1")).thenReturn(Optional.empty());
 
-		assertThat(newsService.getData(news)).isNotNull().extracting(News::getNewsId).isNull();
+		assertThat(newsService.getData("1")).isNotNull().extracting(News::getNewsId).isNull();
 	}
 
 	@Test

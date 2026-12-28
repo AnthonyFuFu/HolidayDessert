@@ -67,8 +67,8 @@ public class PromotionService {
 	    return list.isEmpty() ? null : list;
 	}
 	
-	public Promotion getData(Promotion promotion) {
-	    return promotionRepository.getData(promotion.getPmId()).orElse(null);
+	public Promotion getData(String pmId) {
+	    return promotionRepository.getData(pmId).orElse(null);
 	}
 	
 }

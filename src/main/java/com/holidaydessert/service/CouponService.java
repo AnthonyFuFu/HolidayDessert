@@ -55,9 +55,9 @@ public class CouponService {
 		couponDao.takeDown(coupon);
 	}
 
-	public Coupon getData(Coupon coupon) {
+	public Coupon getData(String cpId) {
 		// 查無資料時回傳空的 Coupon（Controller 會直接取用欄位）
-		return couponRepository.findDataById(coupon.getCpId()).orElseGet(Coupon::new);
+		return couponRepository.findDataById(cpId).orElseGet(Coupon::new);
 	}
 
 	public List<Map<String, Object>> getList() {

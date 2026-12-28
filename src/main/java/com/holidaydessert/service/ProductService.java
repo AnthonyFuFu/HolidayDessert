@@ -47,9 +47,9 @@ public class ProductService {
 		productDao.delete(product);
 	}
 	
-	public Product getData(Product product) {
+	public Product getData(String pdId) {
 		// 查無資料時回傳空的 Product（Controller 會直接取用欄位）
-		return productRepository.findDataById(product.getPdId()).orElseGet(Product::new);
+		return productRepository.findDataById(pdId).orElseGet(Product::new);
 	}
 	
 	public List<Map<String, Object>> getList() {

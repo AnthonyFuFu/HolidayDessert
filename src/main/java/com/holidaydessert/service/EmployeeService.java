@@ -1,7 +1,10 @@
 package com.holidaydessert.service;
 
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -87,11 +90,43 @@ public class EmployeeService {
 		employeeDao.resign(employee);
 	}
 
-	public Employee getData(Employee employee) {
+	public Employee getData(String empId) {
 		// 查無資料時回傳空的 Employee（Controller 會直接取用欄位）
-		return employeeRepository.findDataById(employee.getEmpId()).orElseGet(Employee::new);
+		return employeeRepository.findDataById(empId).orElseGet(Employee::new);
 	}
 	
+	/** 可以選為直屬主管的員工：在職，且不是自己或自己的下屬；目前的主管即使已離職也保留 */
+	public List<Map<String, Object>> managerOptions(String empId) {
+		List<Map<String, Object>> employees = employeeRepository.findReportingLines();
+		Map<Object, Object> managers = new HashMap<>();
+		employees.forEach(employee -> managers.put(employee.get("EMP_ID"), employee.get("EMP_MANAGER_ID")));
+		Object currentManager = managers.get(empId);
+		return employees.stream()
+				.filter(employee -> isActive(employee) || employee.get("EMP_ID").equals(currentManager))
+				.filter(employee -> !reportsTo(employee.get("EMP_ID"), empId, managers))
+				.toList();
+	}
+
+	/** 沒有主管，或主管在可以選的名單內 */
+	public boolean canReportTo(String empId, String managerId) {
+		return managerId == null || managerOptions(empId).stream().anyMatch(option -> managerId.equals(option.get("EMP_ID")));
+	}
+
+	private static boolean isActive(Map<String, Object> employee) {
+		return "1".equals(String.valueOf(employee.get("EMP_STATUS")));
+	}
+
+	/** 從 employeeId 一路往上找主管，途中有沒有遇到 empId（自己也算） */
+	private static boolean reportsTo(Object employeeId, String empId, Map<Object, Object> managers) {
+		Set<Object> visited = new HashSet<>();
+		for (Object id = employeeId; id != null && visited.add(id); id = managers.get(id)) {
+			if (id.equals(empId)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public Employee login(Employee employee) {
 		return employeeDao.login(employee);
 	}

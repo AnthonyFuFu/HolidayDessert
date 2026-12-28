@@ -49,9 +49,7 @@ public class PromotionDetailDao {
 		
 		if(productId.length > 0) {
 			for(int i=0; i<productId.length; i++) {
-				Product product = new Product();
-				product.setPdId(productId[i]);
-				product = productService.getData(product);
+				Product product = productService.getData(productId[i]);
 				if(i == 0) {
 					sql += " VALUES(?, ?, CONCAT(?, ' 00:00:00'), CONCAT(?, ' 23:59:59'), ?) ";
 				} else {
@@ -76,9 +74,7 @@ public class PromotionDetailDao {
 		
 		if(productId.length > 0) {
 			for(int i=0; i<productId.length; i++) {
-				Product product = new Product();
-				product.setPdId(productId[i]);
-				product = productService.getData(product);
+				Product product = productService.getData(productId[i]);
 				if(i == 0) {
 					sql += " VALUES(?, ?, CONCAT(CURDATE(), ' 00:00:00'), CONCAT(DATE_ADD(CURDATE(), INTERVAL 1 DAY), ' 23:59:59'), ?) ";
 				} else {
@@ -101,9 +97,7 @@ public class PromotionDetailDao {
 		
 		if(productId.length > 0) {
 			for(int i=0; i<productId.length; i++) {
-				Product product = new Product();
-				product.setPdId(productId[i]);
-				product = productService.getData(product);
+				Product product = productService.getData(productId[i]);
 				if(i == 0) {
 					sql += " VALUES(?, ?, CONCAT(CURDATE(), ' 00:00:00'), CONCAT(DATE_ADD(CURDATE(), INTERVAL 1 WEEK), ' 23:59:59'), ?) ";
 				} else {

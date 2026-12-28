@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.holidaydessert.dto.MemberMessage;
 import com.holidaydessert.model.Member;
 
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +29,8 @@ public class ProducerController {
 	private KafkaTemplate<String, Member> kafkaTemplate;
 
 	@PostMapping("/publish")
-	public String publish(@RequestBody Member member) {
+	public String publish(@RequestBody MemberMessage message) {
+	    Member member = message.toEntity();
 	    try {
 	    	if (kafkaTemplate == null) {
 	    	    return "Kafka is disabled";

@@ -12,8 +12,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.SessionAttributes;
 
+import com.holidaydessert.dto.PromotionDetailForm;
+import com.holidaydessert.dto.PromotionForm;
 import com.holidaydessert.model.Promotion;
 import com.holidaydessert.model.PromotionDetail;
 import com.holidaydessert.service.ProductService;
@@ -27,7 +28,6 @@ import static com.holidaydessert.utils.ControllerUtil.*;
 
 @Controller
 @RequestMapping("/admin/promotion")
-@SessionAttributes("employeeSession")
 @Hidden
 @RequiredArgsConstructor
 public class PromotionManagement {
@@ -70,22 +70,22 @@ public class PromotionManagement {
 	}
 	
 	@RequestMapping(value = "/updatePromotion" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updatePromotion(@ModelAttribute Promotion promotion, Model model) {
+	public String updatePromotion(@RequestParam String pmId, Model model) {
 
-		model.addAttribute("promotion", promotionService.getData(promotion));
+		model.addAttribute("promotion", promotionService.getData(pmId));
 		return "admin/promotion/promotionForm";
 	}
 	
 	@PostMapping("/promotionAddSubmit")
-	public String promotionAddSubmit(@ModelAttribute Promotion promotion, Model model) {
+	public String promotionAddSubmit(@ModelAttribute PromotionForm form, Model model) {
 
-		return addSubmit(model, ADMIN_PROMOTION_LIST, () -> promotionService.add(promotion));
+		return addSubmit(model, ADMIN_PROMOTION_LIST, () -> promotionService.add(form.toEntity()));
 	}
 	
 	@PostMapping("/promotionUpdateSubmit")
-	public String promotionUpdateSubmit(@ModelAttribute Promotion promotion, Model model) {
+	public String promotionUpdateSubmit(@ModelAttribute PromotionForm form, Model model) {
 
-		return updateSubmit(model, ADMIN_PROMOTION_LIST, () -> promotionService.update(promotion));
+		return updateSubmit(model, ADMIN_PROMOTION_LIST, () -> promotionService.update(form.toEntity()));
 	}
 	
 	@RequestMapping(value = "/issuePromotion" , method = {RequestMethod.GET, RequestMethod.POST})
@@ -100,9 +100,7 @@ public class PromotionManagement {
 			@RequestParam(required = false) String promotionId, Model model) {
 
 		return addSubmit(model, ADMIN_PROMOTION_LIST, () -> {
-			Promotion promotion = new Promotion();
-			promotion.setPmId(promotionId);
-			promotionDetailService.batchAddOneDayPromotion(promotionService.getData(promotion), products != null ? products.split(",") : null);
+			promotionDetailService.batchAddOneDayPromotion(promotionService.getData(promotionId), products != null ? products.split(",") : null);
 		});
 	}
 
@@ -111,9 +109,7 @@ public class PromotionManagement {
 			@RequestParam(required = false) String promotionId, Model model) {
 
 		return addSubmit(model, ADMIN_PROMOTION_LIST, () -> {
-			Promotion promotion = new Promotion();
-			promotion.setPmId(promotionId);
-			promotionDetailService.batchAddOneWeekPromotion(promotionService.getData(promotion), products != null ? products.split(",") : null);
+			promotionDetailService.batchAddOneWeekPromotion(promotionService.getData(promotionId), products != null ? products.split(",") : null);
 		});
 	}
 	
@@ -127,24 +123,24 @@ public class PromotionManagement {
 	}
 	
 	@RequestMapping(value = "/updateOneProductPromotion" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateOneProductPromotion(@ModelAttribute PromotionDetail promotionDetail, Model model) {
+	public String updateOneProductPromotion(@RequestParam String pmdId, Model model) {
 
 		model.addAttribute("productList", safe("productList", productService::getList, Collections.emptyList()));
 		model.addAttribute("promotionList", safe("promotionList", promotionService::getList, Collections.emptyList()));
-		model.addAttribute("promotionDetail", promotionDetailService.getData(promotionDetail));
+		model.addAttribute("promotionDetail", promotionDetailService.getData(pmdId));
 		return "admin/promotion/oneProductPromotionForm";
 	}
 
 	@PostMapping("/oneProductPromotionAddSubmit")
-	public String oneProductPromotionAddSubmit(@ModelAttribute PromotionDetail promotionDetail, Model model) {
+	public String oneProductPromotionAddSubmit(@ModelAttribute PromotionDetailForm form, Model model) {
 
-		return addSubmit(model, ADMIN_PROMOTION_LIST, () -> promotionDetailService.addOne(promotionDetail));
+		return addSubmit(model, ADMIN_PROMOTION_LIST, () -> promotionDetailService.addOne(form.toEntity()));
 	}
 
 	@PostMapping("/oneProductPromotionUpdateSubmit")
-	public String oneProductPromotionUpdateSubmit(@ModelAttribute PromotionDetail promotionDetail, Model model) {
+	public String oneProductPromotionUpdateSubmit(@ModelAttribute PromotionDetailForm form, Model model) {
 
-		return updateSubmit(model, ADMIN_PROMOTION_LIST, () -> promotionDetailService.update(promotionDetail));
+		return updateSubmit(model, ADMIN_PROMOTION_LIST, () -> promotionDetailService.update(form.toEntity()));
 	}
 	
 }

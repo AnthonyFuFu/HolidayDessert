@@ -64,9 +64,9 @@ public class PromotionDetailService {
 		promotionDetailDao.update(promotionDetail);
 	}
 	
-	public PromotionDetail getData(PromotionDetail promotionDetail) {
+	public PromotionDetail getData(String pmdId) {
 		// 查無資料時回傳空的 PromotionDetail（Controller 會直接取用欄位）
-		return promotionDetailRepository.findDataById(promotionDetail.getPmdId()).orElseGet(PromotionDetail::new);
+		return promotionDetailRepository.findDataById(pmdId).orElseGet(PromotionDetail::new);
 	}
 
 	// =============================================

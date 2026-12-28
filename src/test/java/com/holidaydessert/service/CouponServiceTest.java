@@ -42,8 +42,8 @@ class CouponServiceTest {
 	void getData_returnsCouponOrEmpty() {
 		when(couponRepository.findDataById("1")).thenReturn(Optional.of(coupon), Optional.empty());
 
-		assertThat(couponService.getData(coupon)).isSameAs(coupon);
-		assertThat(couponService.getData(coupon).getCpId()).isNull();
+		assertThat(couponService.getData("1")).isSameAs(coupon);
+		assertThat(couponService.getData("1").getCpId()).isNull();
 	}
 
 	@Test

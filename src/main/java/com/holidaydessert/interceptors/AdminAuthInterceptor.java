@@ -8,13 +8,13 @@ import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.holidaydessert.constant.AdminSession;
 import com.holidaydessert.model.ApiReturnObject;
 import com.holidaydessert.model.Employee;
 import com.holidaydessert.service.AuthorityService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -39,8 +39,8 @@ public class AdminAuthInterceptor implements HandlerInterceptor {
 		if (!(handler instanceof HandlerMethod) || PUBLIC_PATHS.contains(path)) {
 			return true;
 		}
-		HttpSession session = request.getSession(false);
-		if (session == null || !(session.getAttribute("employeeSession") instanceof Employee employee)) {
+		Employee employee = AdminSession.employee(request);
+		if (employee == null) {
 			return reject(request, response, ApiReturnObject.unauthorized("登入已過期，請重新登入"), HttpServletResponse.SC_UNAUTHORIZED, "/admin/login");
 		}
 		if (!allowed(employee, path)) {

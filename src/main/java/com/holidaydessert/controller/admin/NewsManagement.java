@@ -13,9 +13,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.SessionAttributes;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.holidaydessert.dto.BannerForm;
+import com.holidaydessert.dto.NewsForm;
 import com.holidaydessert.model.Banner;
 import com.holidaydessert.model.News;
 import com.holidaydessert.service.BannerService;
@@ -30,7 +31,6 @@ import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequestMapping("/admin/news")
-@SessionAttributes("employeeSession")
 @Hidden
 @RequiredArgsConstructor
 public class NewsManagement {
@@ -75,38 +75,37 @@ public class NewsManagement {
 	}
 	
 	@RequestMapping(value = "/updateNews" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateNews(@ModelAttribute News news, Model model) {
+	public String updateNews(@RequestParam String newsId, Model model) {
 
 		model.addAttribute("promotionList", safe("promotionList", promotionService::getList, Collections.emptyList()));
-		model.addAttribute("news", newsService.getData(news));
+		model.addAttribute("news", newsService.getData(newsId));
 		return "admin/news/newsForm";
 	}
 	
 	@PostMapping("/newsAddSubmit")
-	public String newsAddSubmit(@ModelAttribute News news, Model model) {
+	public String newsAddSubmit(@ModelAttribute NewsForm form, Model model) {
 
-		return addSubmit(model, ADMIN_NEWS_LIST, () -> newsService.add(news));
+		return addSubmit(model, ADMIN_NEWS_LIST, () -> newsService.add(form.toEntity()));
 	}
 	
 	@PostMapping("/newsUpdateSubmit")
-	public String newsUpdateSubmit(@ModelAttribute News news, Model model) {
+	public String newsUpdateSubmit(@ModelAttribute NewsForm form, Model model) {
 
-		return updateSubmit(model, ADMIN_NEWS_LIST, () -> newsService.update(news));
+		return updateSubmit(model, ADMIN_NEWS_LIST, () -> newsService.update(form.toEntity()));
 	}
 
 	@RequestMapping(value = "/editBanner" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String editBanner(@ModelAttribute News news, @ModelAttribute Banner banner, Model model) {
+	public String editBanner(@RequestParam String newsId, Model model) {
 
-		banner.setNewsId(news.getNewsId());
-		model.addAttribute("news", newsService.getData(news));
-		model.addAttribute("bannerList", bannerService.list(banner));
+		model.addAttribute("news", newsService.getData(newsId));
+		model.addAttribute("bannerList", bannerService.list(Banner.builder().newsId(newsId).build()));
 		return "admin/news/editBanner";
 	}
 
 	@RequestMapping(value = "/addBanner" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String addBanner(@ModelAttribute News news, Model model) {
+	public String addBanner(@RequestParam(required = false) String newsId, Model model) {
 
-		News newsData = newsService.getData(news);
+		News newsData = newsService.getData(newsId);
 		Banner banner = new Banner();
 		banner.setNewsId(newsData.getNewsId());
 		banner.setNewsName(newsData.getNewsName());
@@ -116,17 +115,18 @@ public class NewsManagement {
 	}
 	
 	@RequestMapping(value = "/updateBanner" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateBanner(@ModelAttribute Banner banner, Model model) {
+	public String updateBanner(@RequestParam String banId, Model model) {
 
-		model.addAttribute("banner", bannerService.getData(banner));
+		model.addAttribute("banner", bannerService.getData(banId));
 		return "admin/news/bannerForm";
 	}
 	
 
 	@PostMapping("/bannerAddSubmit")
-	public String bannerAddSubmit(@ModelAttribute Banner banner,
+	public String bannerAddSubmit(@ModelAttribute BannerForm form,
 			@RequestParam MultipartFile imageFile, Model model) {
 
+		Banner banner = form.toEntity();
 		return addSubmit(model, adminBannerPath(banner.getNewsId()), () -> {
 			String uploadPath = buildUploadPath(BANNER_IMAGE_FOLDER);
 			banner.setBanImage(commonService.saveByDateNameUploadedFiles(imageFile, uploadPath));
@@ -136,10 +136,11 @@ public class NewsManagement {
 	}
 
 	@PostMapping("/bannerUpdateSubmit")
-	public String bannerUpdateSubmit(@ModelAttribute Banner banner,
+	public String bannerUpdateSubmit(@ModelAttribute BannerForm form,
 			@RequestParam MultipartFile imageFile,
 			@RequestParam(required = false) String originalImage, Model model) {
 
+		Banner banner = form.toEntity();
 		return updateSubmit(model, adminBannerPath(banner.getNewsId()), () -> {
 			// 若原image_url 不為空且無新檔案名稱，則image_url 設為原始image_url
 			if (originalImage != null && imageFile.getOriginalFilename().equals("")) {
@@ -156,9 +157,9 @@ public class NewsManagement {
 
 	@ResponseBody
 	@PostMapping("/bannerDelete")
-	public String bannerDelete(@ModelAttribute Banner banner) {
+	public String bannerDelete(@RequestParam String banId) {
 		
-		banner = bannerService.getData(banner);
+		Banner banner = bannerService.getData(banId);
 		bannerService.delete(banner);
 		
 		return "editBanner?newsId="+banner.getNewsId();

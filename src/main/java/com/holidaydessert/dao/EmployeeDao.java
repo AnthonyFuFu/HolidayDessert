@@ -37,8 +37,8 @@ public class EmployeeDao {
 		List<Object> args = new ArrayList<>();
 		
 		String sql = " INSERT INTO holiday_dessert.employee "
-				   + " (EMP_NAME, DEPT_ID, EMP_PHONE, EMP_JOB, EMP_SALARY, EMP_PICTURE, EMP_IMAGE, EMP_ACCOUNT, EMP_PASSWORD, EMP_EMAIL, EMP_LEVEL, EMP_STATUS, EMP_HIREDATE) "
-				   + " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW()) ";
+				   + " (EMP_NAME, DEPT_ID, EMP_PHONE, EMP_JOB, EMP_SALARY, EMP_PICTURE, EMP_IMAGE, EMP_ACCOUNT, EMP_PASSWORD, EMP_EMAIL, EMP_LEVEL, EMP_MANAGER_ID, EMP_STATUS, EMP_HIREDATE) "
+				   + " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW()) ";
 
 		args.add(employee.getEmpName());
 		args.add(employee.getDeptId());
@@ -51,6 +51,7 @@ public class EmployeeDao {
 		args.add(employee.getEmpPassword());
 		args.add(employee.getEmpEmail());
 		args.add(employee.getEmpLevel());
+		args.add(employee.getEmpManagerId());
 
 		jdbcTemplate.update(sql, args.toArray());
 		
@@ -61,7 +62,7 @@ public class EmployeeDao {
 		List<Object> args = new ArrayList<>();
 		
 		String sql = " UPDATE holiday_dessert.employee "
-				   + " SET EMP_NAME = ?, DEPT_ID = ?, EMP_PHONE = ?, EMP_JOB = ?, EMP_SALARY = ?, EMP_PICTURE = ?, EMP_IMAGE = ?, EMP_ACCOUNT = ?, EMP_PASSWORD = ?, EMP_EMAIL = ?, EMP_LEVEL = ? "
+				   + " SET EMP_NAME = ?, DEPT_ID = ?, EMP_PHONE = ?, EMP_JOB = ?, EMP_SALARY = ?, EMP_PICTURE = ?, EMP_IMAGE = ?, EMP_ACCOUNT = ?, EMP_PASSWORD = ?, EMP_EMAIL = ?, EMP_LEVEL = ?, EMP_MANAGER_ID = ? "
 				   + " WHERE EMP_ID = ? ";
 		
 		args.add(employee.getEmpName());
@@ -75,6 +76,7 @@ public class EmployeeDao {
 		args.add(employee.getEmpPassword());
 		args.add(employee.getEmpEmail());
 		args.add(employee.getEmpLevel());
+		args.add(employee.getEmpManagerId());
 		args.add(employee.getEmpId());
 		
 		jdbcTemplate.update(sql, args.toArray());

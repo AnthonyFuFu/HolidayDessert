@@ -55,9 +55,9 @@ public class DepartmentService {
 		departmentDao.delete(department);
 	}
 
-	public Department getData(Department department) {
+	public Department getData(String deptId) {
 		// 查無資料時回傳空的 Department（Controller 會直接取用欄位）
-		return departmentRepository.findDataById(department.getDeptId()).orElseGet(Department::new);
+		return departmentRepository.findDataById(deptId).orElseGet(Department::new);
 	}
 	
 	public List<Map<String, Object>> getList() {

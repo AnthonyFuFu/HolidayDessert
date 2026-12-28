@@ -5,7 +5,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.Locale;
 
-import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,9 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.SessionAttribute;
-import org.springframework.web.bind.annotation.SessionAttributes;
 
+import com.holidaydessert.constant.AdminSession;
 import com.holidaydessert.model.Employee;
 import com.holidaydessert.service.DashboardService;
 import com.holidaydessert.service.EmployeeService;
@@ -30,7 +29,6 @@ import static com.holidaydessert.utils.ControllerUtil.*;
 @Slf4j
 @Controller
 @RequestMapping("/admin")
-@SessionAttributes("employeeSession")
 @Hidden
 @RequiredArgsConstructor
 public class IndexManagement {
@@ -68,15 +66,16 @@ public class IndexManagement {
 
 	@ResponseBody
 	@PostMapping("/updateTheme")
-	public void updateTheme(@SessionAttribute Employee employeeSession, @RequestParam(defaultValue = "") String empTheme, HttpSession session) {
+	public void updateTheme(@RequestParam(defaultValue = "") String empTheme, HttpServletRequest request) {
 		
+		Employee employeeSession = AdminSession.requireEmployee(request);
 		Employee employee = new Employee();
 		employee.setEmpId(employeeSession.getEmpId()); // 只能改自己的主題
 		employee.setEmpTheme(empTheme);
 		employeeService.updateTheme(employee);
 		
 		employeeSession.setEmpTheme(empTheme);
-		session.setAttribute("employeeSession", employeeSession);
+		request.getSession().setAttribute(AdminSession.EMPLOYEE, employeeSession);
 	}
 	
 }

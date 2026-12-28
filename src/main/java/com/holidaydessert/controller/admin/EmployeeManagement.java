@@ -13,9 +13,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.SessionAttributes;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.holidaydessert.dto.EmpFunctionForm;
+import com.holidaydessert.dto.EmployeeForm;
 import com.holidaydessert.model.Authority;
 import com.holidaydessert.model.EmpFunction;
 import com.holidaydessert.model.Employee;
@@ -31,7 +32,6 @@ import static com.holidaydessert.utils.ControllerUtil.*;
 
 @Controller
 @RequestMapping("/admin/employee")
-@SessionAttributes("employeeSession")
 @Hidden
 @RequiredArgsConstructor
 public class EmployeeManagement {
@@ -74,22 +74,28 @@ public class EmployeeManagement {
 	public String addEmployee(Model model) {
 
 		model.addAttribute("departmentList", safe("departmentList", departmentService::getList, Collections.emptyList()));
+		model.addAttribute("managerList", employeeService.managerOptions(null));
 		model.addAttribute("employee", new Employee());
 		return "admin/employee/employeeForm";
 	}
 	
 	@RequestMapping(value = "/updateEmployee" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateEmployee(@ModelAttribute Employee employee, Model model) {
+	public String updateEmployee(@RequestParam String empId, Model model) {
 
 		model.addAttribute("departmentList", safe("departmentList", departmentService::getList, Collections.emptyList()));
-		model.addAttribute("employee", employeeService.getData(employee));
+		model.addAttribute("managerList", employeeService.managerOptions(empId));
+		model.addAttribute("employee", employeeService.getData(empId));
 		return "admin/employee/employeeForm";
 	}
 	
 	@PostMapping("/employeeAddSubmit")
-	public String employeeAddSubmit(@ModelAttribute Employee employee,
+	public String employeeAddSubmit(@ModelAttribute EmployeeForm form,
 			@RequestParam MultipartFile imageFile, Model model) {
 
+		Employee employee = form.toEntity();
+		if (!employeeService.canReportTo(employee.getEmpId(), employee.getEmpManagerId())) {
+			return invalidManager(model);
+		}
 		return addSubmit(model, ADMIN_EMPLOYEE_LIST, () -> {
 			String uploadPath = buildUploadPath(EMPLOYEE_IMAGE_FOLDER);
 			employee.setEmpImage(commonService.saveByDateNameUploadedFiles(imageFile, uploadPath));
@@ -108,10 +114,14 @@ public class EmployeeManagement {
 	}
 	
 	@PostMapping("/employeeUpdateSubmit")
-	public String employeeUpdateSubmit(@ModelAttribute Employee employee,
+	public String employeeUpdateSubmit(@ModelAttribute EmployeeForm form,
 			@RequestParam MultipartFile imageFile,
 			@RequestParam(required = false) String originalImage, Model model) {
 
+		Employee employee = form.toEntity();
+		if (!employeeService.canReportTo(employee.getEmpId(), employee.getEmpManagerId())) {
+			return invalidManager(model);
+		}
 		return updateSubmit(model, ADMIN_EMPLOYEE_LIST, () -> {
 			// 若原image_url 不為空且無新檔案名稱，則image_url 設為原始image_url
 			if (originalImage != null && imageFile.getOriginalFilename().equals("")) {
@@ -126,10 +136,16 @@ public class EmployeeManagement {
 		});
 	}
 	
+	private static String invalidManager(Model model) {
+		model.addAttribute("MESSAGE", "直屬主管不能是自己、自己的下屬或已離職的員工，資料沒有儲存");
+		model.addAttribute("PATH", ADMIN_EMPLOYEE_LIST);
+		return TO_PATH;
+	}
+	
 	@PostMapping("/resignEmployee")
-	public String resignEmployee(@ModelAttribute Employee employee, Model model) {
+	public String resignEmployee(@RequestParam String empId, Model model) {
 
-		return updateSubmit(model, ADMIN_EMPLOYEE_LIST, () -> employeeService.resign(employee));
+		return updateSubmit(model, ADMIN_EMPLOYEE_LIST, () -> employeeService.resign(Employee.builder().empId(empId).build()));
 	}
 	
 	@RequestMapping(value = "/addEmpFunction" , method = {RequestMethod.GET, RequestMethod.POST})
@@ -140,22 +156,22 @@ public class EmployeeManagement {
 	}
 	
 	@RequestMapping(value = "/updateEmpFunction" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateEmpFunction(@ModelAttribute EmpFunction empFunction, Model model) {
+	public String updateEmpFunction(@RequestParam String funcId, Model model) {
 
-		model.addAttribute("empFunction", empFunctionService.getData(empFunction));
+		model.addAttribute("empFunction", empFunctionService.getData(funcId));
 		return "admin/employee/empFunctionForm";
 	}
 	
 	@PostMapping("/empFunctionAddSubmit")
-	public String empFunctionAddSubmit(@ModelAttribute EmpFunction empFunction, Model model) {
+	public String empFunctionAddSubmit(@ModelAttribute EmpFunctionForm form, Model model) {
 
-		return addSubmit(model, ADMIN_EMPLOYEE_LIST, () -> empFunctionService.add(empFunction));
+		return addSubmit(model, ADMIN_EMPLOYEE_LIST, () -> empFunctionService.add(form.toEntity()));
 	}
 	
 	@PostMapping("/empFunctionUpdateSubmit")
-	public String empFunctionUpdateSubmit(@ModelAttribute EmpFunction empFunction, Model model) {
+	public String empFunctionUpdateSubmit(@ModelAttribute EmpFunctionForm form, Model model) {
 
-		return updateSubmit(model, ADMIN_EMPLOYEE_LIST, () -> empFunctionService.update(empFunction));
+		return updateSubmit(model, ADMIN_EMPLOYEE_LIST, () -> empFunctionService.update(form.toEntity()));
 	}
 	
 	@ResponseBody

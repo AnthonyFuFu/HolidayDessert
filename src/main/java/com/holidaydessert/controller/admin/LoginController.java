@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.holidaydessert.constant.AdminSession;
 import com.holidaydessert.model.Employee;
 import com.holidaydessert.service.EmployeeService;
 
@@ -54,7 +55,7 @@ public class LoginController {
 					return "admin/login";
 				}
 				pRequest.changeSessionId(); // 登入後換新的 session ID，避免登入前的 ID 被沿用
-				session.setAttribute("employeeSession", login);
+				session.setAttribute(AdminSession.EMPLOYEE, login);
 				session.setMaxInactiveInterval(60* 60);
 				model.addAttribute("PATH", "index");
 				return "admin/toPath";
@@ -65,7 +66,7 @@ public class LoginController {
 				employee.setEmpLevel("0");
 				employee.setEmpPicture("admin/upload/images/employee/user.jpg");
 				pRequest.changeSessionId(); // 登入後換新的 session ID，避免登入前的 ID 被沿用
-				session.setAttribute("employeeSession", employee);
+				session.setAttribute(AdminSession.EMPLOYEE, employee);
 				session.setMaxInactiveInterval(60* 600);
 				model.addAttribute("PATH", "index");
 				return "admin/toPath";
@@ -84,8 +85,8 @@ public class LoginController {
 	@GetMapping("/logout")
 	public String logout(HttpSession session){
 		
-		if(session.getAttribute("employeeSession") != null){
-			session.removeAttribute("employeeSession");
+		if(session.getAttribute(AdminSession.EMPLOYEE) != null){
+			session.removeAttribute(AdminSession.EMPLOYEE);
 		}
 		
 		return "admin/login";

@@ -13,11 +13,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.SessionAttribute;
-import org.springframework.web.bind.annotation.SessionAttributes;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.holidaydessert.model.Employee;
+import com.holidaydessert.constant.AdminSession;
+import com.holidaydessert.dto.ProductCollectionForm;
+import com.holidaydessert.dto.ProductForm;
+import com.holidaydessert.dto.ProductPicForm;
 import com.holidaydessert.model.Product;
 import com.holidaydessert.model.ProductCollection;
 import com.holidaydessert.model.ProductPic;
@@ -29,12 +30,12 @@ import static com.holidaydessert.constant.BuildPath.*;
 import static com.holidaydessert.utils.ControllerUtil.*;
 
 import io.swagger.v3.oas.annotations.Hidden;
+import jakarta.servlet.http.HttpServletRequest;
 
 import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequestMapping("/admin/product")
-@SessionAttributes("employeeSession")
 @Hidden
 @RequiredArgsConstructor
 public class ProductManagement {
@@ -83,27 +84,28 @@ public class ProductManagement {
 	}
 	
 	@RequestMapping(value = "/updateProduct" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateProduct(@ModelAttribute Product product, Model model) {
+	public String updateProduct(@RequestParam String pdId, Model model) {
 
 		model.addAttribute("productCollectionList", safe("productCollectionList", productCollectionService::getList, Collections.emptyList()));
-		model.addAttribute("product", productService.getData(product));
+		model.addAttribute("product", productService.getData(pdId));
 		return "admin/product/productForm";
 	}
 	
 	@PostMapping("/productAddSubmit")
-	public String productAddSubmit(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Product product, Model model) {
+	public String productAddSubmit(@ModelAttribute ProductForm form, HttpServletRequest request, Model model) {
 
-		product.setPdCreateBy(employeeSession.getEmpName());
-		product.setPdUpdateBy(employeeSession.getEmpName());
+		Product product = form.toEntity();
+		String empName = AdminSession.requireEmployee(request).getEmpName();
+		product.setPdCreateBy(empName);
+		product.setPdUpdateBy(empName);
 		return addSubmit(model, ADMIN_PRODUCT_LIST, () -> productService.add(product));
 	}
 	
 	@PostMapping("/productUpdateSubmit")
-	public String productUpdateSubmit(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Product product, Model model) {
+	public String productUpdateSubmit(@ModelAttribute ProductForm form, HttpServletRequest request, Model model) {
 
-		product.setPdUpdateBy(employeeSession.getEmpName());
+		Product product = form.toEntity();
+		product.setPdUpdateBy(AdminSession.requireEmployee(request).getEmpName());
 		return updateSubmit(model, ADMIN_PRODUCT_LIST, () -> productService.update(product));
 	}
 	
@@ -115,37 +117,36 @@ public class ProductManagement {
 	}
 	
 	@RequestMapping(value = "/updateProductCollection" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateProductCollection(@ModelAttribute ProductCollection productCollection, Model model) {
+	public String updateProductCollection(@RequestParam String pdcId, Model model) {
 
-		model.addAttribute("productCollection", productCollectionService.getData(productCollection));
+		model.addAttribute("productCollection", productCollectionService.getData(pdcId));
 		return "admin/product/productCollectionForm";
 	}
 	
 	@PostMapping("/productCollectionAddSubmit")
-	public String productCollectionAddSubmit(@ModelAttribute ProductCollection productCollection, Model model) {
+	public String productCollectionAddSubmit(@ModelAttribute ProductCollectionForm form, Model model) {
 
-		return addSubmit(model, ADMIN_PRODUCT_LIST, () -> productCollectionService.add(productCollection));
+		return addSubmit(model, ADMIN_PRODUCT_LIST, () -> productCollectionService.add(form.toEntity()));
 	}
 	
 	@PostMapping("/productCollectionUpdateSubmit")
-	public String productCollectionUpdateSubmit(@ModelAttribute ProductCollection productCollection, Model model) {
+	public String productCollectionUpdateSubmit(@ModelAttribute ProductCollectionForm form, Model model) {
 
-		return updateSubmit(model, ADMIN_PRODUCT_LIST, () -> productCollectionService.update(productCollection));
+		return updateSubmit(model, ADMIN_PRODUCT_LIST, () -> productCollectionService.update(form.toEntity()));
 	}
 	
 	@RequestMapping(value = "/editProductPic" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String editProductPic(@ModelAttribute Product product, @ModelAttribute ProductPic productPic, Model model) {
+	public String editProductPic(@RequestParam String pdId, Model model) {
 
-		productPic.setPdId(product.getPdId());
-		model.addAttribute("product", productService.getData(product));
-		model.addAttribute("productPicList", productPicService.list(productPic));
+		model.addAttribute("product", productService.getData(pdId));
+		model.addAttribute("productPicList", productPicService.list(ProductPic.builder().pdId(pdId).build()));
 		return "admin/product/editProductPic";
 	}
 	
 	@RequestMapping(value = "/addProductPic" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String addProductPic(@ModelAttribute Product product, Model model) {
+	public String addProductPic(@RequestParam(required = false) String pdId, Model model) {
 
-		Product productData = productService.getData(product);
+		Product productData = productService.getData(pdId);
 		ProductPic productPic = new ProductPic();
 		productPic.setPdId(productData.getPdId());
 		productPic.setPdName(productData.getPdName());
@@ -155,17 +156,18 @@ public class ProductManagement {
 	}
 	
 	@RequestMapping(value = "/updateProductPic" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateProductPic(@ModelAttribute ProductPic productPic, Model model) {
+	public String updateProductPic(@RequestParam String pdPicId, Model model) {
 
-		model.addAttribute("productPic", productPicService.getData(productPic));
+		model.addAttribute("productPic", productPicService.getData(pdPicId));
 		return "admin/product/productPicForm";
 	}
 	
 
 	@PostMapping("/productPicAddSubmit")
-	public String productPicAddSubmit(@ModelAttribute ProductPic productPic,
+	public String productPicAddSubmit(@ModelAttribute ProductPicForm form,
 			@RequestParam MultipartFile imageFile, Model model) {
 
+		ProductPic productPic = form.toEntity();
 		return addSubmit(model, adminProductPicPath(productPic.getPdId()), () -> {
 			String uploadPath = buildUploadPath(PRODUCTPIC_IMAGE_FOLDER);
 			productPic.setPdImage(commonService.saveByDateNameUploadedFiles(imageFile, uploadPath));
@@ -175,10 +177,11 @@ public class ProductManagement {
 	}
 
 	@PostMapping("/productPicUpdateSubmit")
-	public String productPicUpdateSubmit(@ModelAttribute ProductPic productPic,
+	public String productPicUpdateSubmit(@ModelAttribute ProductPicForm form,
 			@RequestParam MultipartFile imageFile,
 			@RequestParam(required = false) String originalImage, Model model) {
 
+		ProductPic productPic = form.toEntity();
 		return updateSubmit(model, adminProductPicPath(productPic.getPdId()), () -> {
 			// 若原image_url 不為空且無新檔案名稱，則image_url 設為原始image_url
 			if (originalImage != null && imageFile.getOriginalFilename().equals("")) {
@@ -195,9 +198,9 @@ public class ProductManagement {
 
 	@ResponseBody
 	@PostMapping("/productPicDelete")
-	public String productPicDelete(@ModelAttribute ProductPic productPic) {
+	public String productPicDelete(@RequestParam String pdPicId) {
 		
-		productPic = productPicService.getData(productPic);
+		ProductPic productPic = productPicService.getData(pdPicId);
 		productPicService.delete(productPic);
 		
 		return "editProductPic?pdId="+productPic.getPdId();

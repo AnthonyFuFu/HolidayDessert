@@ -65,7 +65,7 @@ $(function() {
 	
 	function checkValue() {
 		let checkValue = true;
-		if ($("#newsName").val() == '0') {
+		if ($("#newsSelect").val() == '0') {
 			warning("請選擇最新消息");
 			checkValue = false;
 		} else if (checkImage() == false) {

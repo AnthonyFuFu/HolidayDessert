@@ -11,10 +11,10 @@ import org.springframework.messaging.handler.annotation.SendTo;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.annotation.SendToUser;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import com.holidaydessert.constant.AdminSession;
 import com.holidaydessert.constant.FrontSession;
 import com.holidaydessert.dto.RoomQuery;
 import com.holidaydessert.model.ApiReturnObject;
@@ -23,7 +23,6 @@ import com.holidaydessert.model.Message;
 import com.holidaydessert.service.ChatRoomService;
 import com.holidaydessert.service.CurrentMember;
 import com.holidaydessert.service.MessageService;
-import com.holidaydessert.service.ShopException;
 import com.holidaydessert.service.ShopService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -50,9 +49,8 @@ public class ChatRoomController {
 
 	@PostMapping("/claimChatRoom")
 	@Operation(summary = "認領聊天室", description = "誰先點誰負責，將 NULL EMP_ID 更新為當前員工")
-	public ApiReturnObject claimChatRoom(@RequestBody RoomQuery query, @SessionAttribute(required = false) Employee employeeSession) {
-		requireLogin(employeeSession);
-		return chatRoomService.claimChatRoom(query.roomId(), employeeSession.getEmpId());
+	public ApiReturnObject claimChatRoom(@RequestBody RoomQuery query, HttpServletRequest request) {
+		return chatRoomService.claimChatRoom(query.roomId(), AdminSession.requireEmployee(request).getEmpId());
 	}
 
 	@PostMapping("/getChatRoom")
@@ -63,8 +61,8 @@ public class ChatRoomController {
 
 	@PostMapping("/getMessageByEmp")
 	@Operation(summary = "取得客服對會員對話紀錄", description = "取得客服對會員對話紀錄，發送方向(0:客服對會員 1:會員對客服)")
-	public ApiReturnObject getMessageByEmp(@RequestBody RoomQuery query, @SessionAttribute(required = false) Employee employeeSession) {
-		requireLogin(employeeSession);
+	public ApiReturnObject getMessageByEmp(@RequestBody RoomQuery query, HttpServletRequest request) {
+		AdminSession.requireEmployee(request);
 		return messageService.getMessageByEmp(Message.builder().roomId(query.roomId()).memId(query.memId()).empId(query.empId()).build());
 	}
 
@@ -81,13 +79,7 @@ public class ChatRoomController {
 		Map<String, Object> login = headers.getSessionAttributes(); // 連線時的登入狀態
 		Integer memberId = (Integer) login.get(FrontSession.MEMBER_ID);
 		boolean suspended = memberId != null && shopService.member(memberId) == null;
-		return chatRoomService.send(roomUrl, message, suspended ? null : memberId, (Employee) login.get("employeeSession"));
-	}
-
-	private static void requireLogin(Employee employee) {
-		if (employee == null) {
-			throw new ShopException(ApiReturnObject.UNAUTHORIZED, "請先登入後台");
-		}
+		return chatRoomService.send(roomUrl, message, suspended ? null : memberId, (Employee) login.get(AdminSession.EMPLOYEE));
 	}
 
     // 處理 @MessageMapping 方法拋出的例外（例如存訊息失敗），只回傳給發送者本人，避免無聲失敗

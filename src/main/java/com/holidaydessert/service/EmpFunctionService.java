@@ -51,9 +51,9 @@ public class EmpFunctionService {
 		empFunctionDao.update(empFunction);
 	}
 
-	public EmpFunction getData(EmpFunction empFunction) {
+	public EmpFunction getData(String funcId) {
 		// 查無資料時回傳空的 EmpFunction（Controller 會直接取用欄位）
-		return empFunctionRepository.findDataById(empFunction.getFuncId()).orElseGet(EmpFunction::new);
+		return empFunctionRepository.findDataById(funcId).orElseGet(EmpFunction::new);
 	}
 	
 	public List<Map<String, Object>> getAdminListToAuth() {

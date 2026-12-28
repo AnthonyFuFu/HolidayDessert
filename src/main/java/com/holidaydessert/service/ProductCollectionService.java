@@ -43,9 +43,9 @@ public class ProductCollectionService {
 		productCollectionDao.takeDown(productCollection);
 	}
 	
-	public ProductCollection getData(ProductCollection productCollection) {
+	public ProductCollection getData(String pdcId) {
 		// 查無資料時回傳空的 ProductCollection（Controller 會直接取用欄位）
-		return productCollectionRepository.findDataById(productCollection.getPdcId()).orElseGet(ProductCollection::new);
+		return productCollectionRepository.findDataById(pdcId).orElseGet(ProductCollection::new);
 	}
 	
 	public List<Map<String, Object>> getList() {

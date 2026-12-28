@@ -68,7 +68,7 @@ $(function() {
 		if (!$("#pdPicSort").val()) {
 			warning("請輸入圖片排序");
 			checkValue = false;
-		} else if ($("#pdName").val() == '0') {
+		} else if ($("#pdSelect").val() == '0') {
 			warning("請選擇商品");
 			checkValue = false;
 		} else if (checkImage() == false) {
