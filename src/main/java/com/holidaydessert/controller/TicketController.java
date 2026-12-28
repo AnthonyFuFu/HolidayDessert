@@ -2,18 +2,16 @@ package com.holidaydessert.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.holidaydessert.model.ApiReturnObject;
-import com.holidaydessert.model.Ticket;
 import com.holidaydessert.service.TicketService;
+import com.holidaydessert.utils.JWTUtil;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -68,7 +66,7 @@ public class TicketController {
 
 	
 //	【Step 1】售票前
-//	POST /api/tickets/init?ticketName=五月天演唱會
+//	後台「票務管理」按「預熱」（預熱只能由後台操作）
 //
 //	DB ticket_type (4筆) → JOIN FETCH ticket
 //	  ↓ typeId=1 (搖滾區)
@@ -82,8 +80,8 @@ public class TicketController {
 //	  ... 以此類推
 //
 //	─────────────────────────────────────────────────────
-//	【Step 2】搶票（以 typeId=1，memId=101，quantity=2 為例）
-//	POST /api/tickets/purchase?typeId=1&memId=101&quantity=2
+//	【Step 2】搶票（以 typeId=1，JWT 內 memId=101，quantity=2 為例）
+//	POST /api/tickets/purchase?typeId=1&quantity=2
 //
 //	Layer 1: Semaphore.tryAcquire()               → 通過（< 200）
 //	Layer 2: LOCAL_REMAINING[1].get() = 100 >= 2  → 通過
@@ -104,40 +102,27 @@ public class TicketController {
     // ─── 搶票核心 API ─────────────────────────────────────────────
 
     /**
-     * 售票前初始化（不需傳 count，從 DB 的 TYPE_REMAINING 讀）
-     * POST /api/tickets/init?ticketName=五月天演唱會
-     */
-    @PostMapping("/init")
-    public ResponseEntity<ApiReturnObject> init(@RequestParam String ticketName) {
-        try {
-            String msg = ticketService.initTickets(ticketName);
-
-            if (msg.contains("預熱完成"))   return ResponseEntity.ok(ApiReturnObject.success(msg, null));
-            if (msg.contains("進行中"))     return ResponseEntity.ok(ApiReturnObject.conflict(msg));
-            if (msg.contains("找不到活動")) return ResponseEntity.ok(ApiReturnObject.notFound(msg));
-
-            return ResponseEntity.ok(ApiReturnObject.serverError(msg));
-
-        } catch (Exception e) {
-            log.error("[Controller] init 異常 ticketName={}", ticketName, e);
-            return ResponseEntity.ok(ApiReturnObject.serverError("初始化失敗，請稍後再試"));
-        }
-    }
-
-    /**
      * 搶票（以票種為單位）
-     * POST /api/tickets/purchase?typeId=1&memId=101&quantity=2
+     * POST /api/tickets/purchase?typeId=1&quantity=2
+     * 會員身分取自 JWT，不接受前端傳入，避免冒用他人名義搶票
      */
     @PostMapping("/purchase")
     public ResponseEntity<ApiReturnObject> purchase(
             @RequestParam Integer typeId,
-            @RequestParam Integer memId,
-            @RequestParam(defaultValue = "1") Integer quantity) {
+            @RequestParam(defaultValue = "1") Integer quantity,
+            JwtAuthenticationToken authentication) {
+        Number memIdClaim = authentication.getToken().getClaim(JWTUtil.CLAIM_MEM_ID);
+        if (memIdClaim == null) {
+            // 改版前簽發的 Token 沒有會員 ID
+            return ResponseEntity.ok(ApiReturnObject.unauthorized("Token 缺少會員資訊，請重新登入"));
+        }
+        Integer memId = memIdClaim.intValue();
         try {
             String msg = ticketService.purchaseTicket(typeId, memId, quantity);
 
             if (msg.contains("搶票成功"))       return ResponseEntity.ok(ApiReturnObject.success(msg, null));
             if (msg.contains("售罄"))           return ResponseEntity.ok(ApiReturnObject.conflict(msg));
+            if (msg.contains("至少 1 張"))      return ResponseEntity.ok(ApiReturnObject.badRequest(msg));
             if (msg.contains("個人購買上限"))   return ResponseEntity.ok(ApiReturnObject.badRequest(msg));
             if (msg.contains("系統繁忙"))       return ResponseEntity.ok(ApiReturnObject.tooManyRequests(msg));
             if (msg.contains("停止售票"))       return ResponseEntity.ok(ApiReturnObject.conflict(msg));
@@ -164,45 +149,5 @@ public class TicketController {
             return ResponseEntity.ok(ApiReturnObject.serverError("查詢失敗，請稍後再試"));
         }
     }
-    // ─── 管理用 CRUD ─────────────────────────────────────────────
 
-    /** POST /api/tickets/cache */
-    @PostMapping("/cache")
-    public ResponseEntity<ApiReturnObject> saveTicket(@RequestBody Ticket ticket) {
-        try {
-            ticketService.saveToRedis(ticket);
-            return ResponseEntity.ok(ApiReturnObject.success("儲存成功", null));
-        } catch (Exception e) {
-            log.error("[Controller] saveTicket 異常 ticketId={}", ticket.getTicketId(), e);
-            return ResponseEntity.ok(ApiReturnObject.serverError("儲存失敗，請稍後再試"));
-        }
-    }
-
-    /** GET /api/tickets/cache/{id} */
-    @GetMapping("/cache/{id}")
-    public ResponseEntity<ApiReturnObject> getTicket(@PathVariable Long id) {
-        try {
-            Ticket ticket = ticketService.getFromRedis(id);
-            if (ticket != null) {
-                return ResponseEntity.ok(ApiReturnObject.success("查詢成功", ticket));
-            }
-            return ResponseEntity.ok(ApiReturnObject.notFound("查無此票券 id=" + id));
-        } catch (Exception e) {
-            log.error("[Controller] getTicket 異常 id={}", id, e);
-            return ResponseEntity.ok(ApiReturnObject.serverError("查詢失敗，請稍後再試"));
-        }
-    }
-
-    /** DELETE /api/tickets/cache/{id} */
-    @DeleteMapping("/cache/{id}")
-    public ResponseEntity<ApiReturnObject> deleteTicket(@PathVariable Long id) {
-        try {
-            ticketService.deleteFromRedis(id);
-            return ResponseEntity.ok(ApiReturnObject.success("刪除成功", null));
-        } catch (Exception e) {
-            log.error("[Controller] deleteTicket 異常 id={}", id, e);
-            return ResponseEntity.ok(ApiReturnObject.serverError("刪除失敗，請稍後再試"));
-        }
-    }
-    
 }

@@ -1,34 +1,40 @@
 package com.holidaydessert.service;
 
 import static com.holidaydessert.constant.CommonConstant.AUTH;
-import static com.holidaydessert.constant.CommonConstant.ENCRYPT_KEY;
 import static com.holidaydessert.constant.CommonConstant.FROMNAME;
 import static com.holidaydessert.constant.CommonConstant.HOST;
-import static com.holidaydessert.constant.CommonConstant.PASSWORD;
 import static com.holidaydessert.constant.CommonConstant.PORT;
-import static com.holidaydessert.constant.CommonConstant.SENDER;
 import static com.holidaydessert.constant.CommonConstant.STARTTLE_ENABLE;
 
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.text.DateFormat;
+import java.security.GeneralSecurityException;
+import java.security.SecureRandom;
 import java.text.SimpleDateFormat;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Arrays;
 import java.util.Base64;
-import java.util.Calendar;
-import java.util.List;
+import java.util.Locale;
 import java.util.Properties;
+import java.util.Set;
 
 import javax.crypto.Cipher;
-import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.Mac;
+import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import javax.imageio.ImageIO;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+
+import com.holidaydessert.utils.JWTUtil;
 
 import jakarta.mail.Message;
 import jakarta.mail.Session;
@@ -42,111 +48,61 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class CommonService {
 
-	/**
-	 * 多個檔案上傳的接口
-	 **/
-//    @PostMapping("/api/upload/multi")
-//    public ResponseEntity<?> uploadFileMulti(
-//            @RequestParam("extraField") String extraField,
-//            @RequestParam("files") MultipartFile[] uploadfiles) {
-//
-//
-//    			  // 取得檔案名稱
-//        String uploadedFileName = Arrays.stream(uploadfiles).map(x -> x.getOriginalFilename())
-//                .filter(x -> !StringUtils.isEmpty(x)).collect(Collectors.joining(" , "));
-//
-//        if (StringUtils.isEmpty(uploadedFileName)) {
-//            return new ResponseEntity("請選擇檔案!", HttpStatus.OK);
-//        }
-//
-//        try {
-//
-//            saveUploadedFiles(Arrays.asList(uploadfiles));
-//
-//        } catch (IOException e) {
-//            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-//        }
-//
-//        return new ResponseEntity("Successfully uploaded - "
-//                + uploadedFileName, HttpStatus.OK);
-//
-//    }
-	/**
-	 * 多個檔案上傳的接口
-	 **/
-//    @PostMapping("/api/upload/multi/model")
-//    public ResponseEntity<?> multiUploadFileModel(@ModelAttribute UploadFileModel model) {
-//
-//        try {
-//
-//            saveUploadedFiles(Arrays.asList(model.getFiles()));
-//
-//        } catch (IOException e) {
-//            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-//        }
-//
-//        return new ResponseEntity("Successfully uploaded!", HttpStatus.OK);
-//
-//    }
-	
-	// 將檔案儲存
-	public void saveUploadedFiles(List<MultipartFile> files, String UPLOADED_FOLDER) throws IOException {
-		for (MultipartFile file : files) {
-			if (file.isEmpty()) {
-				continue; // next pls
-			}
-			byte[] bytes = file.getBytes();
-			Path path = Paths.get(UPLOADED_FOLDER + file.getOriginalFilename());
-			Files.write(path, bytes);
-		}
-	}
-	
-	// 單一檔案上傳存取實體上傳名稱方法
-	public void saveUploadedFiles(MultipartFile files, String UPLOADED_FOLDER) throws IOException {
-		byte[] bytes = files.getBytes();
-		Path path = Paths.get(UPLOADED_FOLDER + files.getOriginalFilename());
-		Files.write(path, bytes);
-	}
-	
-	// 將檔案儲存,檔名用日期後的方式存檔
-	public String saveByDateNameUploadedFiles(MultipartFile files, String UploadedFolder) throws IOException {
+	/** 只接受圖片；網頁、程式等檔案存進公開目錄後會被瀏覽器執行 */
+	private static final Set<String> IMAGE_EXTENSIONS = Set.of("jpg", "jpeg", "png", "gif", "webp");
 
-		byte[] bytes = files.getBytes();
-		String fileName = "";
-		
-		File folder = new File(UploadedFolder);
-		if (!folder.exists()) {
-		    // 如果資料夾不存在，則建立該資料夾
-		    folder.mkdirs();
-		}
-		
+	/** 驗證信連結的有效時間 */
+	private static final Duration TOKEN_LIFETIME = Duration.ofHours(24);
+	private static final int GCM_IV_BYTES = 12;
+	private static final int GCM_TAG_BITS = 128;
+	private static final SecureRandom RANDOM = new SecureRandom();
+
+	/** 寄件帳號與應用程式密碼，由環境變數 APP_MAIL_USERNAME、APP_MAIL_PASSWORD 或 application-secret.yml 提供 */
+	@Value("${app.mail.username:}")
+	private String mailUsername;
+
+	@Value("${app.mail.password:}")
+	private String mailPassword;
+
+	// 將檔案儲存,檔名用日期後的方式存檔
+	public String saveByDateNameUploadedFiles(MultipartFile files, String uploadedFolder) throws IOException {
+
 		// 若上傳檔案為空則回傳原本檔名
 		if (files == null || files.isEmpty()) {
-			return files.getOriginalFilename();
+			return files == null ? "" : files.getOriginalFilename();
 		}
-		// 以"年月日時分秒ID副檔名"來重新命名檔案
-		fileName = new SimpleDateFormat("yyyyMMddHHmmss").format(new java.util.Date()) + "."
-				+ files.getOriginalFilename().substring(files.getOriginalFilename().length() - 3);
-
-		try {
-			Path path = Paths.get(UploadedFolder + fileName);
-			Files.write(path, bytes);
-		} catch (IOException e) {
-			e.printStackTrace();
+		String extension = extension(files.getOriginalFilename());
+		if (!IMAGE_EXTENSIONS.contains(extension)) {
+			throw new IllegalArgumentException("只能上傳圖片（jpg、png、gif、webp）");
 		}
+		Path folder = Paths.get(uploadedFolder);
+		Files.createDirectories(folder);
+		// 以"年月日時分秒.副檔名"來重新命名檔案，不使用上傳者提供的檔名
+		String fileName = new SimpleDateFormat("yyyyMMddHHmmss").format(new java.util.Date()) + "." + extension;
+		Files.write(folder.resolve(fileName), files.getBytes());
 		return fileName;
 
 	}
-	
-	public void deleteUploadedFiles(String fileName, String UPLOADED_FOLDER) throws IOException {
-		try {
-			Path path = Paths.get(UPLOADED_FOLDER + fileName);
-			if (Files.exists(path)) {
-				Files.delete(path);
-			}
 
-		} catch (Exception ex) {
-			ex.printStackTrace();
+	private static String extension(String fileName) {
+		int dot = fileName == null ? -1 : fileName.lastIndexOf('.');
+		return dot < 0 ? "" : fileName.substring(dot + 1).toLowerCase(Locale.ROOT);
+	}
+	
+	/** 刪除舊圖片。檔名來自表單，只允許刪除該資料夾內的檔案 */
+	public void deleteUploadedFiles(String fileName, String uploadedFolder) throws IOException {
+		if (fileName == null || fileName.isBlank()) {
+			return;
+		}
+		Path folder = Paths.get(uploadedFolder).toAbsolutePath().normalize();
+		Path path = folder.resolve(fileName).normalize();
+		if (!folder.equals(path.getParent())) {
+			throw new IllegalArgumentException("檔名不正確");
+		}
+		try {
+			Files.deleteIfExists(path);
+		} catch (IOException e) {
+			log.error("刪除舊圖片失敗 {}", path.getFileName(), e);
 		}
 	}
 	
@@ -175,50 +131,24 @@ public class CommonService {
 	}
 
 	// 寄送信件
-	public void sendEmail(String email, String title, String content) throws IOException {
-		try {
-			Properties properties = System.getProperties();// 獲取系統屬性
-
-			properties.setProperty("mail.transport.protocol", "smtp");
-			properties.setProperty("mail.smtp.host", HOST);// 設置郵件服務器
-			properties.setProperty("mail.smtp.auth", AUTH);// 打開認證
-
-			Session mailSession = Session.getDefaultInstance(properties, null);
-			InternetAddress from = new InternetAddress("s9017611@gmail.com");
-			// 產生整封 email 的主體 message
-			MimeMessage msg = new MimeMessage(mailSession);
-
-			msg.setSubject(title);
-			msg.setFrom(from);
-			msg.setRecipients(Message.RecipientType.TO, email);
-			msg.setText(content);
-
-			Transport transport = mailSession.getTransport("smtp");
-			transport.connect(HOST, SENDER, PASSWORD);
-			transport.sendMessage(msg, msg.getRecipients(Message.RecipientType.TO));
-			transport.close();
-
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-	}
-
-	// 寄送信件
 	public void sendGmail(String email, String title, String content) throws IOException {
 		try {
 			
-			Properties properties = System.getProperties();// 獲取系統屬性
+			if (mailUsername.isBlank() || mailPassword.isBlank()) {
+				log.warn("未設定 APP_MAIL_USERNAME / APP_MAIL_PASSWORD，信件沒有寄出");
+				return;
+			}
+			Properties properties = new Properties();
 
 			properties.put("mail.smtp.starttls.enable", STARTTLE_ENABLE);
+			properties.put("mail.smtp.starttls.required", STARTTLE_ENABLE);
 			properties.put("mail.smtp.host", HOST);// 設置郵件服務器
 			properties.put("mail.smtp.auth", AUTH);// 打開認證
 			properties.put("mail.smtp.port", PORT);
-			properties.put("mail.smtp.user", SENDER);
-			properties.put("mail.smtp.password", PASSWORD);
 
-			Session mailSession = Session.getDefaultInstance(properties);
+			Session mailSession = Session.getInstance(properties);
 
-			InternetAddress from = new InternetAddress(SENDER, MimeUtility.encodeText(FROMNAME, "UTF-8", "b"));
+			InternetAddress from = new InternetAddress(mailUsername, MimeUtility.encodeText(FROMNAME, "UTF-8", "b"));
 			// 產生整封 email 的主體 message
 			MimeMessage msg = new MimeMessage(mailSession);
 			msg.setHeader("Content-Type", "text/html; charset=UTF-8");
@@ -228,81 +158,49 @@ public class CommonService {
 			msg.setContent(content, "text/html; charset=UTF-8");
 
 			Transport transport = mailSession.getTransport("smtp");
-			transport.connect(HOST, SENDER, PASSWORD);
+			transport.connect(HOST, mailUsername, mailPassword);
 			transport.sendMessage(msg, msg.getRecipients(Message.RecipientType.TO));
 			transport.close();
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			log.error("寄信失敗", e);
 		}
 		
 	}
 
-    public String generateEncryptedToken(String identifier) throws Exception {
-        DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
-        String timestamp = dateFormat.format(Calendar.getInstance().getTime());
-        String raw = identifier + "," + timestamp;
-        return encrypt(raw, ENCRYPT_KEY);
-    }
-
-    public String decryptToken(String code) throws Exception {
-        return decrypt(code, ENCRYPT_KEY);
-    }
-
-	public static String encrypt(String sSrc, String sKey) throws Exception {
-		Base64.Encoder encoder = Base64.getEncoder();
-		if (sKey == null) {
-			return null;
-		}
-		// 判断Key是否为16位
-		if (sKey.length() != 16) {
-			return null;
-		}
-		byte[] raw = sKey.getBytes();
-		SecretKeySpec skeySpec = new SecretKeySpec(raw, "AES");
-		Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");// "算法/模式/补码方式"
-		IvParameterSpec iv = new IvParameterSpec("0102030405060708".getBytes());// 使用CBC模式，需要一个向量iv，可增加加密算法的强度
-		cipher.init(Cipher.ENCRYPT_MODE, skeySpec, iv);
-		byte[] encrypted = cipher.doFinal(sSrc.getBytes());
-
-		return encoder.encodeToString(encrypted);
+	/** 產生信箱驗證碼：AES-GCM 加密並防竄改，每次使用隨機 IV，24 小時內有效 */
+	public String generateEncryptedToken(String identifier) throws GeneralSecurityException {
+		byte[] iv = new byte[GCM_IV_BYTES];
+		RANDOM.nextBytes(iv);
+		String raw = identifier + "," + Instant.now().plus(TOKEN_LIFETIME).getEpochSecond();
+		byte[] encrypted = cipher(Cipher.ENCRYPT_MODE, iv).doFinal(raw.getBytes(StandardCharsets.UTF_8));
+		byte[] token = ByteBuffer.allocate(iv.length + encrypted.length).put(iv).put(encrypted).array();
+		return Base64.getUrlEncoder().withoutPadding().encodeToString(token);
 	}
 
-	// 解密
-	public static String decrypt(String sSrc, String sKey) throws Exception {
-		Base64.Decoder decoder = Base64.getDecoder();
-//		new String(decoder.decode(sSrc);
-		try {
-			// 判断Key是否正确
-			if (sKey == null) {
-				log.info("Key为空null");
-				return null;
-			}
-			// 判断Key是否为16位
-			if (sKey.length() != 16) {
-				log.info("Key长度不是16位");
-				return null;
-			}
-			byte[] raw = sKey.getBytes("ASCII");
-			SecretKeySpec skeySpec = new SecretKeySpec(raw, "AES");
-			Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-			IvParameterSpec iv = new IvParameterSpec("0102030405060708".getBytes());
-			cipher.init(Cipher.DECRYPT_MODE, skeySpec, iv);
-//			byte[] encrypted1 = new BASE64Decoder().decodeBuffer(sSrc);//先用base64解密
-			byte[] encrypted1 = decoder.decode(sSrc);// 先用base64解密
-//			log.info("encrypted1: "+encrypted1.toString());
-			try {
-				byte[] original = cipher.doFinal(encrypted1);
-				String originalString = new String(original);
-				return originalString;
-			} catch (Exception e) {
-				log.info(e.toString());
-				return null;
-			}
-		} catch (Exception ex) {
-			log.info(ex.toString());
-			return null;
+	/** 解出驗證碼中的信箱；被竄改、不是本站產生或過期時丟出例外 */
+	public String decryptToken(String code) throws GeneralSecurityException {
+		byte[] token = Base64.getUrlDecoder().decode(code);
+		if (token.length <= GCM_IV_BYTES) {
+			throw new GeneralSecurityException("驗證碼不正確");
 		}
+		byte[] iv = Arrays.copyOf(token, GCM_IV_BYTES);
+		String raw = new String(cipher(Cipher.DECRYPT_MODE, iv).doFinal(token, GCM_IV_BYTES, token.length - GCM_IV_BYTES), StandardCharsets.UTF_8);
+		int comma = raw.lastIndexOf(',');
+		if (Instant.now().getEpochSecond() > Long.parseLong(raw.substring(comma + 1))) {
+			throw new GeneralSecurityException("驗證碼已過期");
+		}
+		return raw.substring(0, comma);
+	}
+
+	private static Cipher cipher(int mode, byte[] iv) throws GeneralSecurityException {
+		// 由 JWT_SECRET 衍生出只給驗證信使用的金鑰，不直接共用同一把
+		Mac mac = Mac.getInstance("HmacSHA256");
+		mac.init(JWTUtil.getSigningKey());
+		SecretKeySpec key = new SecretKeySpec(mac.doFinal("mail-verification".getBytes(StandardCharsets.UTF_8)), "AES");
+		Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+		cipher.init(mode, key, new GCMParameterSpec(GCM_TAG_BITS, iv));
+		return cipher;
 	}
 	
 }

@@ -35,7 +35,7 @@ HolidayDessert 是一套以甜點電商為情境的全端練習／實戰專案�
 - 🛍️ **前台（front）**：商品瀏覽、購物車、下單結帳、會員註冊登入（含 Google OAuth2）、優惠券、行銷活動、即時客服聊天室、最新消息與留言互動。
 - 🗂️ **後台（admin）**：營運儀表板、員工／部門、商品、訂單、會員、優惠券／促銷活動、行事曆、公司資訊、最新消息與票務活動管理。
 - 🎫 **搶票系統**：場地模板自動產生分區與座位、Redis 預熱、四層防護高併發搶票、電腦自動配位、Kafka 非同步建立訂單，並內建後台壓力測試工具。
-- 🔌 **周邊整合**：OpenSearch 全文搜尋、AWS S3 分片上傳、Azure OpenAI（文字生成／圖像辨識）、Tesseract OCR、PDF／Excel 報表產製、Jasypt 敏感資料加解密。
+- 🔌 **周邊整合**：OpenSearch 全文搜尋、AWS S3 分片上傳、Azure OpenAI（文字生成／圖像辨識）、Tesseract OCR、PDF／Excel 報表產製。
 
 ---
 
@@ -103,7 +103,6 @@ HolidayDessert 是一套以甜點電商為情境的全端練習／實戰專案�
 - OpenSearch 查詢（`OpenSearchController`）
 - Kafka 訊息發送測試（`kafka/ProducerController`，kafka profile 啟用）
 - JWT 簽發與驗證（`TokenController`）
-- Jasypt 加解密工具（`JasyptController`）
 - 高併發練習端點（`HighConcurrencyController`）
 - 排程任務（`schedule/RunSchedule`、`schedule/TicketWarmUpSchedule`）
 
@@ -130,7 +129,7 @@ flowchart LR
 | 🪑 座位配置 | 後台座位圖可新增、修改、刪除分區；分區異動後會清除該票種快取，需重新預熱 |
 | 🔥 預熱 | 以 Redis 分散式鎖防止重複初始化，將票種資訊、剩餘票數、座位池寫入 Redis（TTL 24 小時）；已在搶票中的 Key 不會被覆蓋 |
 | ⏹️ 自動關閉 | `TicketWarmUpSchedule` 每分鐘檢查，票種全部售完、超過售票時間、活動結束或取消時自動關閉預熱 |
-| 🧪 測試工具 | 後台可一鍵模擬最多 2,000 名會員同時搶票，回報成功、售罄、超過上限、系統繁忙等各類結果的人數，以及售出張數、耗時與 TPS；也可重置活動（刪訂單 → 還原庫存 → 清 Redis → 重新預熱） |
+| 🧪 測試工具 | 後台可一鍵模擬最多 50,000 名會員同時搶票，回報成功、售罄、超過上限、系統繁忙等各類結果的人數，以及售出張數、耗時與 TPS；也可重置活動（刪訂單 → 還原庫存 → 清 Redis → 重新預熱） |
 
 ### 🛡️ 四層防護
 
@@ -171,8 +170,7 @@ flowchart TD
 
 | Method | Path | 說明 |
 | --- | --- | --- |
-| `POST` | `/api/tickets/init` | 預熱活動 |
-| `POST` | `/api/tickets/purchase` | 搶票 |
+| `POST` | `/api/tickets/purchase` | 搶票（`typeId`、`quantity`；會員身分取自 JWT，張數至少 1） |
 | `GET` | `/api/tickets/remain` | 查詢剩餘票數 |
 | `POST` | `/admin/ticket/init` · `/close` · `/reset` | 後台預熱／關閉預熱／重置活動 |
 | `POST` | `/admin/ticket/simulate` | 後台搶票壓力測試 |
@@ -241,7 +239,15 @@ spring:
     # active: prod,kafka # 加上 kafka 即啟用 Kafka 搶票訂單流程
 ```
 
-依實際環境調整資料庫帳密、Redis 連線、S3、上傳檔案路徑（`admin.upload.file.path`）、log 路徑（`logback.logdir`）與 Google OAuth2 用戶端資訊等欄位。
+**密碼不寫在 `application.yml`**。第一次在本機執行前，先複製範例檔並填入自己的值（這個檔案不會進 git）：
+
+```bash
+cp application-secret.example.yml application-secret.yml
+```
+
+正式環境改用環境變數：`SPRING_DATASOURCE_PASSWORD`、`JWT_SECRET`、`APP_MAIL_USERNAME`、`APP_MAIL_PASSWORD`（寄驗證信用的 Gmail 與應用程式密碼，沒設定就不寄信）。
+
+依實際環境調整 Redis 連線、S3、上傳檔案路徑（`admin.upload.file.path`）、log 路徑（`logback.logdir`）與 Google OAuth2 用戶端資訊等欄位。
 
 資料庫請執行 [holiday_dessert分大小寫.sql](holiday_dessert分大小寫.sql) 初始化；可以重複執行，但會清空原本的資料。
 
@@ -269,6 +275,29 @@ spring:
 
 ---
 
+## 🧪 測試與覆蓋率
+
+使用 JUnit 5、Mockito、AssertJ 與 MockMvc。`service`、`controller`、`utils` 的單元測試不需要資料庫，可以單獨執行：
+
+```bash
+./mvnw test -Dtest='*ServiceTest,*ControllerTest,JWTUtilTest'
+```
+
+執行全部測試並檢查覆蓋率（需要 MySQL 與 Redis）：
+
+```bash
+./mvnw verify -Dtest='!TicketSeckillIntegrationTest'
+```
+
+| 看覆蓋率的地方 | 說明 |
+|---|---|
+| `target/site/jacoco/index.html` | 在本機執行後用瀏覽器開啟，可以點進每個類別看哪幾行沒有測到 |
+| GitHub → Actions → 該次執行 → Summary | 每次 push 自動列出，完整報告可在頁面下方的 `coverage-report` 下載 |
+
+核心類別清單與 70% 門檻設定在 `pom.xml` 的 `jacoco-maven-plugin`。
+
+---
+
 ## 🐳 Docker 部署與 CI
 
 專案提供 [Dockerfile](Dockerfile) 與 [docker-compose.yml](docker-compose.yml)，可一併啟動應用程式、MySQL 8.0 與 Redis 7：
@@ -280,7 +309,7 @@ docker-compose up -d
 [GitHub Actions](.github/workflows/ci.yml) 會在 `master` 分支 push 或 PR 時自動執行：
 
 1. 啟動 MySQL 8.0 與 Redis 7 服務，並載入 `holiday_dessert分大小寫.sql`
-2. 執行測試（略過需要完整環境的 `TicketSeckillIntegrationTest`）
+2. 執行測試並計算覆蓋率（略過需要完整環境的 `TicketSeckillIntegrationTest`），核心 API 低於 70% 時建置失敗
 3. 打包並建置 Docker 映像檔，推送至 GHCR（`ghcr.io/anthonyfufu/holidaydessert`）
 
 ---

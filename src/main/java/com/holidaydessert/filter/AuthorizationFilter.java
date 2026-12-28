@@ -13,6 +13,9 @@ import io.jsonwebtoken.Claims;
 import java.io.IOException;
 import java.util.Date;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @WebFilter(urlPatterns = "/*")
 public class AuthorizationFilter implements Filter {
 
@@ -51,7 +54,7 @@ public class AuthorizationFilter implements Filter {
 					// 這邊是過惹
 				}
 			} catch (AuthException e) {
-				e.printStackTrace();
+				log.error("處理失敗", e);
 				httpResponse.sendError(HttpServletResponse.SC_FORBIDDEN, "token驗證失敗");
 			}
 			// 授权信息符合预期，继续处理请求

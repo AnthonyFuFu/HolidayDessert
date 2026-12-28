@@ -36,6 +36,7 @@ public class OAuth2LoginOriginFilter extends OncePerRequestFilter {
             portCookie.setPath("/");
             portCookie.setMaxAge(300);
             portCookie.setHttpOnly(true);
+            portCookie.setSecure(request.isSecure()); // 正式站走 https；本機 http 開發不加，否則瀏覽器不會存
             response.addCookie(portCookie);
         }
         // 一定要呼叫，讓 Spring Security 繼續處理（重定向到 Google）

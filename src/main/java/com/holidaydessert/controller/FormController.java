@@ -22,16 +22,21 @@ import io.swagger.v3.oas.annotations.Parameter;
 @Tag(name = "送單")
 public class FormController {
 
+	/** 不接受送單 ID，避免覆蓋別人的送單 */
+	public record ContactForm(String formPhone, String formEmail, String formContent, String formCreateBy) {
+	}
+
 	@Autowired
 	private FormService formService;
 
 	@PostMapping(value = "/sendForm")
 	@Operation(summary = "送單", description = "送單聯絡我們")
 	public ResponseEntity<?> sendForm(
-			@Parameter(name = "Form", description = "送單", required = true) @RequestBody Form form) {
+			@Parameter(name = "Form", description = "送單", required = true) @RequestBody ContactForm contact) {
 		Map<String, Object> responseMap = new HashMap<>();
 		try {
-			formService.add(form);
+			formService.add(Form.builder().formPhone(contact.formPhone()).formEmail(contact.formEmail())
+					.formContent(contact.formContent()).formCreateBy(contact.formCreateBy()).build());
 			responseMap.put("STATUS", "T");
 			responseMap.put("MSG", "送出成功");
 		} catch (Exception e) {

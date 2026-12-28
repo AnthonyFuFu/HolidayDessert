@@ -1,6 +1,7 @@
 package com.holidaydessert.service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,12 +11,13 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
-import com.holidaydessert.model.Member;
 import com.holidaydessert.model.Ticket;
 import com.holidaydessert.model.TicketType;
 import com.holidaydessert.repository.MemberRepository;
@@ -32,10 +34,11 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class TicketSimulateService {
 
-	public static final int MAX_USERS = 2000;
+	public static final int MAX_USERS = 50000;
 	private static final int MAX_THREADS = 200;
-	private static final int TIMEOUT_SECONDS = 60;
+	private static final int TIMEOUT_SECONDS = 300;
 	private static final int SAMPLE_SIZE = 10;
+	private static final int INSERT_BATCH_SIZE = 1000;
 	private static final String TEST_ACCOUNT_PREFIX = "tkt_sim_";
 
 	@Autowired
@@ -47,6 +50,12 @@ public class TicketSimulateService {
 	@Autowired
 	private MemberRepository memberRepository;
 
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+
+	/** 同時只允許一場測試，避免重複點擊時互相搶資源、結果失真 */
+	private final AtomicBoolean running = new AtomicBoolean();
+
 	/**
 	 * @param ticketId 活動 ID
 	 * @param typeId   指定分區，null 或 0 代表每位會員隨機挑選分區
@@ -54,6 +63,17 @@ public class TicketSimulateService {
 	 * @param quantity 每人購買張數，0 代表隨機 1 ~ 每人上限
 	 */
 	public Map<String, Object> simulate(Integer ticketId, Integer typeId, int users, int quantity) throws InterruptedException {
+		if (!running.compareAndSet(false, true)) {
+			return Map.of("error", "已有搶票測試進行中，請等它結束再試");
+		}
+		try {
+			return run(ticketId, typeId, users, quantity);
+		} finally {
+			running.set(false);
+		}
+	}
+
+	private Map<String, Object> run(Integer ticketId, Integer typeId, int users, int quantity) throws InterruptedException {
 		Map<String, Object> result = new LinkedHashMap<>();
 
 		Ticket ticket = ticketService.getData(ticketId);
@@ -141,26 +161,30 @@ public class TicketSimulateService {
 
 	/** 取得測試會員，不足時自動建立 */
 	private List<Integer> prepareTestMembers(int count) {
-		List<Integer> memIds = new ArrayList<>(memberRepository.findIdsByAccountPrefix(TEST_ACCOUNT_PREFIX));
+		List<Integer> memIds = memberRepository.findIdsByAccountPrefix(TEST_ACCOUNT_PREFIX);
 		if (memIds.size() >= count) {
 			return memIds.subList(0, count);
 		}
 		String runId = String.valueOf(System.currentTimeMillis());
-		List<Member> newMembers = new ArrayList<>();
-		for (int i = memIds.size(); i < count; i++) {
-			String account = TEST_ACCOUNT_PREFIX + runId + "_" + i;
-			newMembers.add(Member.builder()
-					.memName("搶票測試會員_" + i)
-					.memAccount(account)
-					.memPassword("testpwd")
-					.memEmail(account + "@test.com")
-					.memStatus("0")              // 停權：測試帳號不可登入
-					.memVerificationStatus("0")
-					.build());
+		int missing = count - memIds.size();
+		// 一次最多建立數萬位，改用多筆 VALUES 批次寫入（JPA 的 IDENTITY 主鍵只能逐筆 INSERT）
+		for (int from = 0; from < missing; from += INSERT_BATCH_SIZE) {
+			int size = Math.min(INSERT_BATCH_SIZE, missing - from);
+			List<Object> args = new ArrayList<>(size * 3);
+			for (int i = from; i < from + size; i++) {
+				String account = TEST_ACCOUNT_PREFIX + runId + "_" + i;
+				args.add("搶票測試會員_" + (memIds.size() + i));
+				args.add(account);
+				args.add(account + "@test.com");
+			}
+			// MEM_STATUS = 0 停權：測試帳號不可登入
+			jdbcTemplate.update("INSERT INTO holiday_dessert.member "
+					+ "(MEM_NAME, MEM_ACCOUNT, MEM_EMAIL, MEM_PASSWORD, MEM_STATUS, MEM_VERIFICATION_STATUS) VALUES "
+					+ String.join(",", Collections.nCopies(size, "(?, ?, ?, 'testpwd', 0, 0)")), args.toArray());
 		}
-		memberRepository.saveAll(newMembers).forEach(member -> memIds.add(member.getMemId()));
-		log.info("[Simulate] 建立測試會員 {} 位，共 {} 位", newMembers.size(), memIds.size());
-		return memIds;
+		memIds = memberRepository.findIdsByAccountPrefix(TEST_ACCOUNT_PREFIX);
+		log.info("[Simulate] 建立測試會員 {} 位，共 {} 位", missing, memIds.size());
+		return memIds.subList(0, count);
 	}
 
 }

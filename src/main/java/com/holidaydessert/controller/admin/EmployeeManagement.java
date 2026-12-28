@@ -11,7 +11,6 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,7 +37,6 @@ import static com.holidaydessert.utils.ControllerUtil.*;
 @Controller
 @RequestMapping("/admin/employee")
 @SessionAttributes("employeeSession")
-@CrossOrigin
 @Hidden
 public class EmployeeManagement {
 	
@@ -58,7 +56,7 @@ public class EmployeeManagement {
 	private CommonService commonService;
 	
 	@RequestMapping(value = "/list", method = { RequestMethod.GET, RequestMethod.POST })
-	public String list(@SessionAttribute Employee employeeSession, @ModelAttribute Employee employee, Model model, HttpServletRequest pRequest, HttpServletResponse pResponse) throws Exception {
+	public String list(@SessionAttribute Employee employeeSession, Model model, HttpServletRequest pRequest, HttpServletResponse pResponse) throws Exception {
 		
 		return "admin/employee/list";
 	}
@@ -98,7 +96,7 @@ public class EmployeeManagement {
 		return "admin/employee/employeeForm";
 	}
 	
-	@RequestMapping(value = "/employeeAddSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/employeeAddSubmit")
 	public String employeeAddSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute Employee employee,
 			@RequestParam MultipartFile imageFile, Model model) {
@@ -120,7 +118,7 @@ public class EmployeeManagement {
 		});
 	}
 	
-	@RequestMapping(value = "/employeeUpdateSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/employeeUpdateSubmit")
 	public String employeeUpdateSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute Employee employee,
 			@RequestParam MultipartFile imageFile,
@@ -162,21 +160,21 @@ public class EmployeeManagement {
 		return "admin/employee/empFunctionForm";
 	}
 	
-	@RequestMapping(value = "/empFunctionAddSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/empFunctionAddSubmit")
 	public String empFunctionAddSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute EmpFunction empFunction, Model model) {
 
 		return addSubmit(model, ADMIN_EMPLOYEE_LIST, () -> empFunctionService.add(empFunction));
 	}
 	
-	@RequestMapping(value = "/empFunctionUpdateSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/empFunctionUpdateSubmit")
 	public String empFunctionUpdateSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute EmpFunction empFunction, Model model) {
 
 		return updateSubmit(model, ADMIN_EMPLOYEE_LIST, () -> empFunctionService.update(empFunction));
 	}
 	
-	@RequestMapping(value = "/authUpdateSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/authUpdateSubmit")
 	public void authUpdateSubmit(HttpServletRequest pRequest, HttpServletResponse pResponse, HttpSession session, Model model) {
 		
 		String empId = pRequest.getParameter("empId")!=null ? pRequest.getParameter("empId") : "";

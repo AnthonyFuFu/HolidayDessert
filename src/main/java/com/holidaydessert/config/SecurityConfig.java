@@ -59,6 +59,8 @@ public class SecurityConfig {
 	@Order(2)
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.cors(Customizer.withDefaults()) // CORS 在 Spring Security 認證之前處理，header 才能加到 redirect response
+                // 不使用 CSRF Token：Vue 前台在不同網域，改由 .cors() 把關，
+                // 不在允許清單的網站送出的 POST 會先被擋下（403）；會修改資料的網址也都不接受 GET
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/front/google/login", "/front/google/logout")
@@ -170,6 +172,7 @@ public class SecurityConfig {
 	private void clearOriginPortCookie(HttpServletResponse response) {
 	    Cookie expiredCookie = new Cookie(OAuth2LoginOriginFilter.COOKIE_KEY_ORIGIN_PORT, "");
 	    expiredCookie.setPath("/");
+	    expiredCookie.setHttpOnly(true);
 	    expiredCookie.setMaxAge(0); // 立即過期
 	    response.addCookie(expiredCookie);
 	}

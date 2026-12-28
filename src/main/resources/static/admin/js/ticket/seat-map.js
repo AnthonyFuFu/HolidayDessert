@@ -89,7 +89,7 @@ $(function() {
 			return;
 		}
 		$('#simulateModal').modal('hide');
-		swal({ title: "搶票中...", text: users + " 位會員同時開搶", showConfirmButton: false });
+		swal({ title: "搶票中...", text: users.toLocaleString() + " 位會員開搶，完成前請不要關閉頁面", showConfirmButton: false });
 
 		$.post("simulate", {
 			ticketId: ticketId,
@@ -482,7 +482,7 @@ $(function() {
 	function showSimulateResult(r) {
 		let samples = (r.samples || []).map(function(s) { return '<li>' + escapeText(s) + '</li>'; }).join('');
 		let html = '<div class="ticket-simulate-head"><b>搶票測試結果</b>'
-			+ '<span>' + r.users + ' 人 / ' + r.zones + ' 個分區 / 耗時 ' + r.elapsedMs + ' ms / 約 ' + r.tps + ' req/s'
+			+ '<span>' + Number(r.users).toLocaleString() + ' 人 / ' + r.zones + ' 個分區 / 耗時 ' + r.elapsedMs + ' ms / 約 ' + r.tps + ' req/s'
 			+ (r.finished ? '' : '（逾時，部分請求未完成）') + '</span>'
 			+ '<a href="javascript:void(0)" class="ticket-simulate-close">&times;</a></div>'
 			+ '<div class="ticket-simulate-stats">'

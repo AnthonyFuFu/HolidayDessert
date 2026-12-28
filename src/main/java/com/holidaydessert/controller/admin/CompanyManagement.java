@@ -5,9 +5,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -28,7 +28,6 @@ import static com.holidaydessert.utils.ControllerUtil.*;
 @Controller
 @RequestMapping("/admin/company")
 @SessionAttributes("employeeSession")
-@CrossOrigin
 @Hidden
 public class CompanyManagement {
 	
@@ -71,14 +70,14 @@ public class CompanyManagement {
 		return "admin/company/companyForm";
 	}
 
-	@RequestMapping(value = "/companyAddSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/companyAddSubmit")
 	public String companyAddSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute CompanyInformation companyInformation, Model model) {
 
 		return addSubmit(model, ADMIN_COMPANY_LIST, () -> companyInformationService.add(companyInformation));
 	}
 	
-	@RequestMapping(value = "/companyUpdateSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/companyUpdateSubmit")
 	public String companyUpdateSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute CompanyInformation companyInformation, Model model) {
 
@@ -100,14 +99,14 @@ public class CompanyManagement {
 		return "admin/company/departmentForm";
 	}
 
-	@RequestMapping(value = "/departmentAddSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/departmentAddSubmit")
 	public String departmentAddSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute Department department, Model model) {
 
 		return addSubmit(model, ADMIN_COMPANY_LIST, () -> departmentService.add(department));
 	}
 	
-	@RequestMapping(value = "/departmentUpdateSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/departmentUpdateSubmit")
 	public String departmentUpdateSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute Department department, Model model) {
 

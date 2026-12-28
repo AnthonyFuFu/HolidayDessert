@@ -18,7 +18,7 @@ public class TokenDao {
 		
 		List<Object> args = new ArrayList<>();
 		String sql = " SELECT * FROM holiday_dessert.member "
-				   + " WHERE MEM_EMAIL = ? AND MEM_PASSWORD = ? ";
+				   + " WHERE MEM_EMAIL = ? AND MEM_PASSWORD = ? AND MEM_STATUS = 1 ";
 		
 		args.add(memEmail);
 		args.add(memPassword);

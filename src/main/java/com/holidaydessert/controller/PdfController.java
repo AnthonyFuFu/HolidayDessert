@@ -45,7 +45,7 @@ public class PdfController {
 			}
 			reader.close();
 		} catch (IOException e) {
-			e.printStackTrace();
+			log.error("處理失敗", e);
 		}
 		return text.toString();
 	}

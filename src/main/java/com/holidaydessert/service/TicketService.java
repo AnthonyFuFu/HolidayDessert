@@ -160,6 +160,11 @@ public class TicketService {
     // ────────────────────────────────────────────────────────────
     public String purchaseTicket(Integer typeId, Integer memId, Integer quantity) {
 
+        // 負數會讓 Lua 的 DECRBY 變成「加票」，0 張則會產生空訂單，一律先擋下
+        if (quantity == null || quantity < 1) {
+            return "購買張數至少 1 張";
+        }
+
         // ── Layer 1：Semaphore 流控 ─────────────────────────────────
         if (!SEMAPHORE.tryAcquire()) {
             log.warn("[Layer1-Reject] 系統繁忙 typeId={} memId={}", typeId, memId);
@@ -204,7 +209,9 @@ public class TicketService {
                     : null;
 
             if (result == null || result == -1L) {
-                localRemaining.set(0);
+                // -1 代表「剩餘數不足這次要買的張數」，不一定是 0；同步實際剩餘數，讓買較少張的人仍買得到
+                int actual = remainCount(typeId);
+                localRemaining.updateAndGet(current -> Math.min(current, actual));
                 log.info("[Layer3-SoldOut] Redis 確認售罄 typeId={} memId={}", typeId, memId);
                 return "票已售罄";
             }

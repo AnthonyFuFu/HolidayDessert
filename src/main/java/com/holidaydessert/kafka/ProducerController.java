@@ -1,14 +1,13 @@
 package com.holidaydessert.kafka;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 
 import java.util.concurrent.CompletableFuture;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -18,18 +17,20 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestController
-@RequestMapping("kafka")
+@Profile("kafka")
+@RequestMapping("/api/kafka")
 public class ProducerController {
 
-	@Autowired(required = false) //如果有 KafkaTemplate 就幫我注入，沒有的話就塞 null，不要炸
+	@Autowired
 	private KafkaTemplate<String, Member> kafkaTemplate;
 
+	public record MemberMessage(String memName, String memEmail) {
+	}
+
 	@PostMapping("/publish")
-	public String publish(@RequestBody Member member) {
+	public String publish(@RequestBody MemberMessage message) {
+		Member member = Member.builder().memName(message.memName()).memEmail(message.memEmail()).build();
 	    try {
-	    	if (kafkaTemplate == null) {
-	    	    return "Kafka is disabled";
-	    	}
 	    	// Spring Kafka 3.x：send() 回傳 CompletableFuture
 	        CompletableFuture<SendResult<String, Member>> future = kafkaTemplate.send(KafkaProducerConfig.JSON_TOPIC, member);
 	        future.whenComplete((result, ex) -> {
@@ -41,30 +42,9 @@ public class ProducerController {
 	        });
 	        return "Published done";
 	    } catch (Exception e) {
-	        e.printStackTrace();
-	        return "Publish failed: " + e.getMessage();
+	        log.error("處理失敗", e);
+	        return "Publish failed";
 	    }
 	}
 
-	@GetMapping("/publish/{memName}/{account}/{password}/{gender}/{phone}/{email}/{address}/{birthday}/{picture}/{image}")
-	public String post(@PathVariable String memName, @PathVariable String account, @PathVariable String password,
-			@PathVariable String gender, @PathVariable String phone, @PathVariable String email,
-			@PathVariable String address, @PathVariable String birthday, @PathVariable String picture,
-			@PathVariable String image) {
-		Member member = new Member();
-		member.setMemName(memName);
-		member.setMemAccount(account);
-		member.setMemPassword(password);
-		member.setMemGender(gender);
-		member.setMemPhone(phone);
-		member.setMemEmail(email);
-		member.setMemAddress(address);
-		member.setMemBirthday(birthday);
-		member.setMemPicture(picture);
-		member.setMemImage(image);
-
-		kafkaTemplate.send(KafkaProducerConfig.JSON_TOPIC, member);
-
-		return "Published done";
-	}
 }

@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -17,6 +16,9 @@ import com.holidaydessert.service.EmployeeService;
 
 import io.swagger.v3.oas.annotations.Hidden;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Controller
 @RequestMapping("/admin")
 @Hidden
@@ -26,18 +28,19 @@ public class LoginController {
 	private EmployeeService employeeService;
 	
 	@GetMapping("/login")
-    public String login(@ModelAttribute Employee employee, Model model){
+    public String login(Model model){
 		return "admin/login";
     }
 	
 	@PostMapping(value = "/doLogin")
-	public String doLogin(@ModelAttribute Employee employee, HttpSession session,
+	public String doLogin(HttpSession session,
 		@RequestParam(required = true) String empAccount,
 		@RequestParam(required = true) String empPassword, Model model,
 		HttpServletRequest pRequest){
 		String msg = "";
 //		String ip = pRequest.getRemoteAddr();
 		try {
+			Employee employee = new Employee();
 			employee.setEmpAccount(empAccount);
 			employee.setEmpPassword(empPassword);
 			
@@ -50,6 +53,7 @@ public class LoginController {
 					model.addAttribute("msg", msg);
 					return "admin/login";
 				} else {
+					pRequest.changeSessionId(); // 登入後換新的 session ID，避免登入前的 ID 被沿用
 					session.setAttribute("employeeSession", login);
 					session.setMaxInactiveInterval(60* 60);
 					model.addAttribute("PATH", "index");
@@ -60,6 +64,7 @@ public class LoginController {
 				employee.setEmpAccount("admin");
 				employee.setEmpName("最高管理者");
 				employee.setEmpLevel("0");
+				pRequest.changeSessionId(); // 登入後換新的 session ID，避免登入前的 ID 被沿用
 				session.setAttribute("employeeSession", employee);
 				session.setMaxInactiveInterval(60* 600);
 				model.addAttribute("PATH", "index");
@@ -71,13 +76,13 @@ public class LoginController {
 			}
 			
 		} catch(Exception ex) {
-			ex.printStackTrace();
+			log.error("處理失敗", ex);
 		}
 		return "admin/login";
     }
 	
 	@GetMapping(value = "/logout")
-	public String logout(@ModelAttribute Employee employee, HttpSession session, Model model){
+	public String logout(HttpSession session){
 		
 		if(session.getAttribute("employeeSession") != null){
 			session.removeAttribute("employeeSession");

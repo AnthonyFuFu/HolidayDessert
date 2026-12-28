@@ -309,11 +309,11 @@
                     <h4 class="modal-title">搶票測試</h4>
                 </div>
                 <div class="modal-body">
-                    <p class="help-block">模擬多位測試會員（帳號 tkt_sim_ 開頭，停權狀態不可登入）同時搶票，走完整的 Semaphore → 本地計數 → Redis Lua 扣票配位 → 非同步寫入訂單 流程。</p>
+                    <p class="help-block">模擬多位測試會員（帳號 tkt_sim_ 開頭，停權狀態不可登入）同時搶票，走完整的 Semaphore → 本地計數 → Redis Lua 扣票配位 → 非同步寫入訂單 流程。人數越多等越久，第一次還要先建立測試會員，請不要關閉頁面。</p>
                     <div class="row clearfix">
                         <div class="col-sm-6">
                             <label for="simUsers">同時搶票人數（上限 <span th:text="${maxUsers}"></span>）</label>
-                            <div class="form-group"><div class="form-line"><input type="number" min="1" th:max="${maxUsers}" class="form-control" id="simUsers" value="500"></div></div>
+                            <div class="form-group"><div class="form-line"><input type="number" min="1" th:max="${maxUsers}" class="form-control" id="simUsers" value="50000"></div></div>
                         </div>
                         <div class="col-sm-6">
                             <label for="simQuantity">每人張數</label>

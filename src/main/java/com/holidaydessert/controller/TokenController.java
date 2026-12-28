@@ -11,7 +11,6 @@ import jakarta.security.auth.message.AuthException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -25,7 +24,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 
-@CrossOrigin
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @RestController
 @RequestMapping("/token")
 @Tag(name = "api拿token")
@@ -56,8 +57,9 @@ public class TokenController {
 			String access = "";
 			String newRefresh = "";
 			if (tokenList != null && tokenList.size() > 0) {
-				access = JWTUtil.createJWT(subject, issuer, ACCESS_TOKEN_EXPIRATION);
-				newRefresh = JWTUtil.createJWT(subject, issuer, REFRESH_TOKEN_EXPIRATION);
+				Integer memId = ((Number) tokenList.get(0).get("MEM_ID")).intValue();
+				access = JWTUtil.createJWT(subject, issuer, ACCESS_TOKEN_EXPIRATION, memId);
+				newRefresh = JWTUtil.createJWT(subject, issuer, REFRESH_TOKEN_EXPIRATION, memId);
 
 				returnMap.put("access", access);
 				returnMap.put("refresh", newRefresh);
@@ -98,8 +100,9 @@ public class TokenController {
 				// 用token issuer判斷角色
 				String issuer = JWTUtil.getIssuer("Bearer " + refresh);
 				if (issuer.equals("holidaydesserAPIKey")) {
-					access = JWTUtil.createJWT(subject, issuer, ACCESS_TOKEN_EXPIRATION);
-					newRefresh = JWTUtil.createJWT(subject, issuer, REFRESH_TOKEN_EXPIRATION);
+					Integer memId = claims.get(JWTUtil.CLAIM_MEM_ID, Integer.class);
+					access = JWTUtil.createJWT(subject, issuer, ACCESS_TOKEN_EXPIRATION, memId);
+					newRefresh = JWTUtil.createJWT(subject, issuer, REFRESH_TOKEN_EXPIRATION, memId);
 					// userDetailService.loadUserByUsername(account, "admin");
 				} else {
 					// 無此角色
@@ -110,12 +113,12 @@ public class TokenController {
 				return new ResponseEntity<Map<String, Object>>(result, HttpStatus.OK);
 			}
 		} catch (AuthException e) {
-			e.printStackTrace();
+			log.error("處理失敗", e);
 			returnMap.put("status", "403");
 			returnMap.put("message", "token驗證失敗");
 			return new ResponseEntity<>(returnMap, HttpStatus.FORBIDDEN);
 		} catch (Exception e) {
-			e.printStackTrace();
+			log.error("處理失敗", e);
 			return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 	}

@@ -9,7 +9,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,7 +35,6 @@ import io.swagger.v3.oas.annotations.Hidden;
 @Controller
 @RequestMapping("/admin/news")
 @SessionAttributes("employeeSession")
-@CrossOrigin
 @Hidden
 public class NewsManagement {
 	
@@ -91,14 +89,14 @@ public class NewsManagement {
 		return "admin/news/newsForm";
 	}
 	
-	@RequestMapping(value = "/newsAddSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/newsAddSubmit")
 	public String newsAddSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute News news, Model model) {
 
 		return addSubmit(model, ADMIN_NEWS_LIST, () -> newsService.add(news));
 	}
 	
-	@RequestMapping(value = "/newsUpdateSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/newsUpdateSubmit")
 	public String newsUpdateSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute News news, Model model) {
 
@@ -137,7 +135,7 @@ public class NewsManagement {
 	}
 	
 
-	@RequestMapping(value = "/bannerAddSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/bannerAddSubmit")
 	public String bannerAddSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute Banner banner,
 			@RequestParam MultipartFile imageFile, Model model) {
@@ -150,7 +148,7 @@ public class NewsManagement {
 		});
 	}
 
-	@RequestMapping(value = "/bannerUpdateSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/bannerUpdateSubmit")
 	public String bannerUpdateSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute Banner banner,
 			@RequestParam MultipartFile imageFile,

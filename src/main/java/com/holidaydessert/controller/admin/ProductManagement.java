@@ -13,7 +13,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -39,10 +38,12 @@ import static com.holidaydessert.utils.ControllerUtil.*;
 
 import io.swagger.v3.oas.annotations.Hidden;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Controller
 @RequestMapping("/admin/product")
 @SessionAttributes("employeeSession")
-@CrossOrigin
 @Hidden
 public class ProductManagement {
 	
@@ -112,7 +113,7 @@ public class ProductManagement {
 			out = pResponse.getWriter();
 			out.write(output);
 		} catch (IOException e) {
-			e.printStackTrace();
+			log.error("處理失敗", e);
 		}
 
 	}
@@ -153,7 +154,7 @@ public class ProductManagement {
 			out = pResponse.getWriter();
 			out.write(output);
 		} catch (IOException e) {
-			e.printStackTrace();
+			log.error("處理失敗", e);
 		}
 
 	}
@@ -175,7 +176,7 @@ public class ProductManagement {
 		return "admin/product/productForm";
 	}
 	
-	@RequestMapping(value = "/productAddSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/productAddSubmit")
 	public String productAddSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute Product product, Model model) {
 
@@ -184,7 +185,7 @@ public class ProductManagement {
 		return addSubmit(model, ADMIN_PRODUCT_LIST, () -> productService.add(product));
 	}
 	
-	@RequestMapping(value = "/productUpdateSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/productUpdateSubmit")
 	public String productUpdateSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute Product product, Model model) {
 
@@ -207,14 +208,14 @@ public class ProductManagement {
 		return "admin/product/productCollectionForm";
 	}
 	
-	@RequestMapping(value = "/productCollectionAddSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/productCollectionAddSubmit")
 	public String productCollectionAddSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute ProductCollection productCollection, Model model) {
 
 		return addSubmit(model, ADMIN_PRODUCT_LIST, () -> productCollectionService.add(productCollection));
 	}
 	
-	@RequestMapping(value = "/productCollectionUpdateSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/productCollectionUpdateSubmit")
 	public String productCollectionUpdateSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute ProductCollection productCollection, Model model) {
 
@@ -253,7 +254,7 @@ public class ProductManagement {
 	}
 	
 
-	@RequestMapping(value = "/productPicAddSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/productPicAddSubmit")
 	public String productPicAddSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute ProductPic productPic,
 			@RequestParam MultipartFile imageFile, Model model) {
@@ -266,7 +267,7 @@ public class ProductManagement {
 		});
 	}
 
-	@RequestMapping(value = "/productPicUpdateSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/productPicUpdateSubmit")
 	public String productPicUpdateSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute ProductPic productPic,
 			@RequestParam MultipartFile imageFile,

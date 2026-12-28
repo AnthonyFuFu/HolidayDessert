@@ -6,9 +6,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -30,7 +30,6 @@ import static com.holidaydessert.utils.ControllerUtil.*;
 @Controller
 @RequestMapping("/admin/coupon")
 @SessionAttributes("employeeSession")
-@CrossOrigin
 @Hidden
 public class CouponManagement {
 
@@ -85,7 +84,7 @@ public class CouponManagement {
 		return "admin/coupon/couponForm";
 	}
 	
-	@RequestMapping(value = "/couponAddSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/couponAddSubmit")
 	public String couponAddSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute Coupon coupon,
 			@RequestParam MultipartFile imageFile, Model model) {
@@ -98,7 +97,7 @@ public class CouponManagement {
 		});
 	}
 	
-	@RequestMapping(value = "/couponUpdateSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/couponUpdateSubmit")
 	public String couponUpdateSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute Coupon coupon,
 			@RequestParam MultipartFile imageFile,
@@ -125,7 +124,7 @@ public class CouponManagement {
 		return "admin/coupon/memberCouponForm";
 	}
 
-	@RequestMapping(value = "/issueDailyCouponSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/issueDailyCouponSubmit")
 	public String issueDailyCouponSubmit(@SessionAttribute Employee employeeSession,
 			@RequestParam(required = false) String members,
 			@RequestParam(required = false) String couponId, Model model) {
@@ -135,7 +134,7 @@ public class CouponManagement {
 		return addSubmit(model, ADMIN_COUPON_LIST, () -> memberCouponService.batchAddOneDayCoupon(coupon, members != null ? members.split(",") : null));
 	}
 
-	@RequestMapping(value = "/issueWeeklyCouponSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/issueWeeklyCouponSubmit")
 	public String issueWeeklyCouponSubmit(@SessionAttribute Employee employeeSession,
 			@RequestParam(required = false) String members,
 			@RequestParam(required = false) String couponId, Model model) {

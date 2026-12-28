@@ -48,7 +48,9 @@ public class FormDao {
 		}
 
 		if (form.getStart() != null && !"".equals(form.getStart())) {
-			sql += " LIMIT " + form.getStart() + "," + form.getLength();
+			sql += " LIMIT ?, ? ";
+			args.add(Integer.valueOf(form.getStart()));
+			args.add(Integer.valueOf(form.getLength()));
 		}
 
 		List<Map<String, Object>> list = jdbcTemplate.queryForList(sql, args.toArray());

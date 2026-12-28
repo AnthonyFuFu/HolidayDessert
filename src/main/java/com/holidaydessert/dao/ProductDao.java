@@ -67,7 +67,9 @@ public class ProductDao {
 		}
 
 		if (product.getStart() != null && !"".equals(product.getStart())) {
-			sql += " LIMIT " + product.getStart() + "," + product.getLength();
+			sql += " LIMIT ?, ? ";
+			args.add(Integer.valueOf(product.getStart()));
+			args.add(Integer.valueOf(product.getLength()));
 		}
 
 		List<Map<String, Object>> list = jdbcTemplate.queryForList(sql, args.toArray());

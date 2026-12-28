@@ -51,6 +51,7 @@ public interface MemberRepository extends JpaRepository<Member, Integer> {
 
     // =============================================
     // backList：後台 DataTables 分頁 - 會員
+    // 搶票測試會員（tkt_sim_ 開頭，可達數萬筆）預設不列出，搜尋 tkt_sim 才會出現
     // 排序由 Pageable 的 Sort 動態產生，SQL 內不寫 ORDER BY
     // =============================================
     @Query(value =
@@ -60,7 +61,8 @@ public interface MemberRepository extends JpaRepository<Member, Integer> {
                "         CASE MEM_GENDER WHEN 'm' THEN '男' WHEN 'f' THEN '女' END AS GENDER " +
                "  FROM holiday_dessert.member " +
                ") AS subquery " +
-               "WHERE (:keyword = '' OR INSTR(MEM_NAME, :keyword) > 0 OR INSTR(MEM_ACCOUNT, :keyword) > 0 OR INSTR(MEM_PHONE, :keyword) > 0 OR INSTR(MEM_EMAIL, :keyword) > 0 OR INSTR(MEM_ADDRESS, :keyword) > 0 OR INSTR(MEM_BIRTHDAY, :keyword) > 0 OR INSTR(GENDER, :keyword) > 0) ",
+               "WHERE (LEFT(MEM_ACCOUNT, 8) <> 'tkt_sim_' OR INSTR(:keyword, 'tkt_sim') > 0) " +
+               "  AND (:keyword = '' OR INSTR(MEM_NAME, :keyword) > 0 OR INSTR(MEM_ACCOUNT, :keyword) > 0 OR INSTR(MEM_PHONE, :keyword) > 0 OR INSTR(MEM_EMAIL, :keyword) > 0 OR INSTR(MEM_ADDRESS, :keyword) > 0 OR INSTR(MEM_BIRTHDAY, :keyword) > 0 OR INSTR(GENDER, :keyword) > 0) ",
            countQuery =
                "SELECT COUNT(*) FROM ( " +
                "  SELECT MEM_ID, MEM_NAME, MEM_ACCOUNT, MEM_GENDER, MEM_PHONE, MEM_EMAIL, MEM_ADDRESS, " +
@@ -68,7 +70,8 @@ public interface MemberRepository extends JpaRepository<Member, Integer> {
                "         CASE MEM_GENDER WHEN 'm' THEN '男' WHEN 'f' THEN '女' END AS GENDER " +
                "  FROM holiday_dessert.member " +
                ") AS subquery " +
-               "WHERE (:keyword = '' OR INSTR(MEM_NAME, :keyword) > 0 OR INSTR(MEM_ACCOUNT, :keyword) > 0 OR INSTR(MEM_PHONE, :keyword) > 0 OR INSTR(MEM_EMAIL, :keyword) > 0 OR INSTR(MEM_ADDRESS, :keyword) > 0 OR INSTR(MEM_BIRTHDAY, :keyword) > 0 OR INSTR(GENDER, :keyword) > 0) ",
+               "WHERE (LEFT(MEM_ACCOUNT, 8) <> 'tkt_sim_' OR INSTR(:keyword, 'tkt_sim') > 0) " +
+               "  AND (:keyword = '' OR INSTR(MEM_NAME, :keyword) > 0 OR INSTR(MEM_ACCOUNT, :keyword) > 0 OR INSTR(MEM_PHONE, :keyword) > 0 OR INSTR(MEM_EMAIL, :keyword) > 0 OR INSTR(MEM_ADDRESS, :keyword) > 0 OR INSTR(MEM_BIRTHDAY, :keyword) > 0 OR INSTR(GENDER, :keyword) > 0) ",
            nativeQuery = true)
     Page<Map<String, Object>> backList(@Param("keyword") String keyword, Pageable pageable);
 	

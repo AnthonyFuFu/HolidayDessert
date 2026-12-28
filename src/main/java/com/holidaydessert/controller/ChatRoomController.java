@@ -45,15 +45,18 @@ public class ChatRoomController {
 	@Autowired
 	private ShopService shopService;
 	
+	public record RoomQuery(String roomId, Integer memId, String empId) {
+	}
+
     @PostMapping(value = "/claimChatRoom")
 	@Operation(summary = "認領聊天室", description = "誰先點誰負責，將 NULL EMP_ID 更新為當前員工")
 	public ResponseEntity<?> claimChatRoom(
-			@RequestBody Message message, @SessionAttribute(required = false) Employee employeeSession) {
+			@RequestBody RoomQuery query, @SessionAttribute(required = false) Employee employeeSession) {
 
 		if (employeeSession == null) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiReturnObject.unauthorized("請先登入後台"));
 		}
-		ApiReturnObject apiReturnObject = chatRoomService.claimChatRoom(message.getRoomId(), employeeSession.getEmpId());
+		ApiReturnObject apiReturnObject = chatRoomService.claimChatRoom(query.roomId(), employeeSession.getEmpId());
 		return new ResponseEntity<>(apiReturnObject, HttpStatus.OK);
 	}
 
@@ -72,12 +75,12 @@ public class ChatRoomController {
     @PostMapping(value = "/getMessageByEmp")
 	@Operation(summary = "取得客服對會員對話紀錄", description = "取得客服對會員對話紀錄，發送方向(0:客服對會員 1:會員對客服)")
 	public ResponseEntity<?> getMessageByEmp(
-			@RequestBody Message message, @SessionAttribute(required = false) Employee employeeSession) {
+			@RequestBody RoomQuery query, @SessionAttribute(required = false) Employee employeeSession) {
     	
 		if (employeeSession == null) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiReturnObject.unauthorized("請先登入後台"));
 		}
-		ApiReturnObject apiReturnObject = messageService.getMessageByEmp(message);
+		ApiReturnObject apiReturnObject = messageService.getMessageByEmp(Message.builder().roomId(query.roomId()).memId(query.memId()).empId(query.empId()).build());
 		return new ResponseEntity<ApiReturnObject>(apiReturnObject,HttpStatus.OK);
 	}
 

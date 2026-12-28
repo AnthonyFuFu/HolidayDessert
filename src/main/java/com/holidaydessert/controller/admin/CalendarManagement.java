@@ -12,7 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,7 +35,6 @@ import static com.holidaydessert.utils.ControllerUtil.*;
 @Controller
 @RequestMapping("/admin/calendar")
 @SessionAttributes("employeeSession")
-@CrossOrigin
 @Hidden
 public class CalendarManagement {
 	
@@ -44,7 +42,7 @@ public class CalendarManagement {
 	private FullcalendarService fullcalendarService;
 	
 	@RequestMapping(value = "/list", method = { RequestMethod.GET, RequestMethod.POST })
-	public String list(@SessionAttribute Employee employeeSession, @ModelAttribute Employee employee, Model model, HttpServletRequest pRequest, HttpServletResponse pResponse) throws Exception {
+	public String list(@SessionAttribute Employee employeeSession, Model model, HttpServletRequest pRequest, HttpServletResponse pResponse) throws Exception {
 		
 		return "admin/calendar/list";
 	}
@@ -84,7 +82,7 @@ public class CalendarManagement {
 	    return getManagedEmpList;
 	}
 
-	@RequestMapping(value = "/calendarAddSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/calendarAddSubmit")
 	public String calendarAddSubmit(
 			@RequestParam(required = true) String title,
 			@RequestParam(required = true) String start,
@@ -130,7 +128,7 @@ public class CalendarManagement {
 	        response.put("status", "success");
 	        response.put("message", "准假成功");
 	    } catch (Exception e) {
-	        e.printStackTrace();
+	        log.error("處理失敗", e);
 	        response.put("status", "error");
 	        response.put("message", "審核失敗：" + e.getMessage());
 	    }
@@ -160,7 +158,7 @@ public class CalendarManagement {
 	        response.put("status", "success");
 	        response.put("message", "更新為不准假");
 		} catch (Exception e) {
-	        e.printStackTrace();
+	        log.error("處理失敗", e);
 	        response.put("status", "error");
 	        response.put("message", "審核失敗：" + e.getMessage());
 	    }

@@ -37,17 +37,20 @@ import io.swagger.v3.oas.annotations.Hidden;
 @Tag(name = "登入登出")
 public class FrontLoginController {
 	
+	public record LoginForm(String memEmail, String memPassword) {
+	}
+
 	@Autowired
 	private MemberService memberService;
 	
 	@PostMapping(value = "/login")
 	@Operation(summary = "登入", description = "登入獲取會員資料")
-    public ResponseEntity<?> login(@Parameter(name = "Member", description = "會員", required = true) @RequestBody Member member, HttpServletRequest request) {
+    public ResponseEntity<?> login(@Parameter(name = "Member", description = "會員", required = true) @RequestBody LoginForm form, HttpServletRequest request) {
     	Map<String, Object> responseMap = new HashMap<>();
         try {
             // 用 Google 註冊的會員沒有密碼，不能用空白密碼登入
-            boolean hasPassword = member.getMemPassword() != null && !member.getMemPassword().isBlank();
-            Member login = hasPassword ? memberService.login(member) : null;
+            boolean hasPassword = form.memPassword() != null && !form.memPassword().isBlank();
+            Member login = hasPassword ? memberService.login(Member.builder().memEmail(form.memEmail()).memPassword(form.memPassword()).build()) : null;
             // 檢查帳號密碼是否符合
             if (login != null && login.getMemEmail() != null) {
                 if ("0".equals(login.getMemStatus())) {
@@ -66,7 +69,7 @@ public class FrontLoginController {
                 responseMap.put("MSG", "帳號或密碼輸入錯誤！");
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            log.error("處理失敗", ex);
             responseMap.put("STATUS", "N");
             responseMap.put("MSG", "伺服器錯誤");
         }
@@ -87,7 +90,7 @@ public class FrontLoginController {
         	responseMap.put("STATUS", "Y");
         	responseMap.put("MSG", "登出成功");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            log.error("處理失敗", ex);
             responseMap.put("STATUS", "N");
             responseMap.put("MSG", "伺服器錯誤");
         }
@@ -122,7 +125,7 @@ public class FrontLoginController {
 						responseMap.put("MSG", "登入失敗");
 					}
 				} catch (Exception ex) {
-					ex.printStackTrace();
+					log.error("處理失敗", ex);
 				}
 			}
 		} else {

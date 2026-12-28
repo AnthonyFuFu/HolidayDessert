@@ -7,9 +7,9 @@
 <link rel="stylesheet" th:href="@{/admin/css/common.css}" />
 
 <!-- 引入 FullCalendar v5 的 CSS -->
-<link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.css" rel="stylesheet" integrity="sha384-7vDViJ0KcsGBK+HHQrvFvQVKuWwgY5idU1C8oW7DWYewwvbGksC14JZXpYtCn2D8" crossorigin="anonymous">
 <!-- 引入 FullCalendar v5 的 JavaScript -->
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.js" integrity="sha384-/iReN+Fg8cKmeVqkm+e2i7GIAGzMd90b+hhVTkKdmrZF8J2A/p8ffbtPlwjJaZC8" crossorigin="anonymous"></script>
 
 </head>
 <body th:class="theme- + (${employeeSession.empTheme} != 'null' and ${employeeSession.empTheme} != '' ? ${employeeSession.empTheme} : 'red')">

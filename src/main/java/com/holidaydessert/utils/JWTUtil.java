@@ -40,13 +40,21 @@ public final class JWTUtil {
 		return SIGNING_KEY;
 	}
 
+	// 會員 ID 的 claim 名稱
+	public static final String CLAIM_MEM_ID = "memId";
+
 	// 建立 JWT
 	public static String createJWT(String subject, String issuer, long ttlMillis) {
+		return createJWT(subject, issuer, ttlMillis, null);
+	}
+
+	// 建立帶有會員 ID 的 JWT，API 以此辨識是哪一位會員，不採用前端傳入的 ID
+	public static String createJWT(String subject, String issuer, long ttlMillis, Integer memId) {
 
 		Date now = new Date();
 		Date expiration = new Date(now.getTime() + ttlMillis);
 
-		return Jwts.builder().subject(subject).issuer(issuer).issuedAt(now).expiration(expiration).signWith(SIGNING_KEY, Jwts.SIG.HS256)
+		return Jwts.builder().claim(CLAIM_MEM_ID, memId).subject(subject).issuer(issuer).issuedAt(now).expiration(expiration).signWith(SIGNING_KEY, Jwts.SIG.HS256)
 				.compact();
 	}
 

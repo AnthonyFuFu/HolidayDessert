@@ -13,6 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @RestController
 @RequestMapping("/companyInformation")
 @Tag(name = "公司資訊")
@@ -26,7 +29,7 @@ public class CompanyInformationController {
         	responseMap.put("STATUS", "Y");
         	responseMap.put("MSG", "成功");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            log.error("處理失敗", ex);
             responseMap.put("STATUS", "N");
             responseMap.put("MSG", "錯誤");
         }

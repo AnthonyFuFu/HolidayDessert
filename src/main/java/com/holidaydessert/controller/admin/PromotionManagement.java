@@ -6,9 +6,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -30,7 +30,6 @@ import static com.holidaydessert.utils.ControllerUtil.*;
 @Controller
 @RequestMapping("/admin/promotion")
 @SessionAttributes("employeeSession")
-@CrossOrigin
 @Hidden
 public class PromotionManagement {
 	
@@ -82,14 +81,14 @@ public class PromotionManagement {
 		return "admin/promotion/promotionForm";
 	}
 	
-	@RequestMapping(value = "/promotionAddSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/promotionAddSubmit")
 	public String promotionAddSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute Promotion promotion, Model model) {
 
 		return addSubmit(model, ADMIN_PROMOTION_LIST, () -> promotionService.add(promotion));
 	}
 	
-	@RequestMapping(value = "/promotionUpdateSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/promotionUpdateSubmit")
 	public String promotionUpdateSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute Promotion promotion, Model model) {
 
@@ -103,7 +102,7 @@ public class PromotionManagement {
 		return "admin/promotion/promotionDetailForm";
 	}
 
-	@RequestMapping(value = "/issueDailyPromotionSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/issueDailyPromotionSubmit")
 	public String issueDailyPromotionSubmit(@SessionAttribute Employee employeeSession,
 			@RequestParam(required = false) String products,
 			@RequestParam(required = false) String promotionId, Model model) {
@@ -115,7 +114,7 @@ public class PromotionManagement {
 		});
 	}
 
-	@RequestMapping(value = "/issueWeeklyPromotionSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/issueWeeklyPromotionSubmit")
 	public String issueWeeklyPromotionSubmit(@SessionAttribute Employee employeeSession,
 			@RequestParam(required = false) String products,
 			@RequestParam(required = false) String promotionId, Model model) {
@@ -146,14 +145,14 @@ public class PromotionManagement {
 		return "admin/promotion/oneProductPromotionForm";
 	}
 
-	@RequestMapping(value = "/oneProductPromotionAddSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/oneProductPromotionAddSubmit")
 	public String oneProductPromotionAddSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute PromotionDetail promotionDetail, Model model) {
 
 		return addSubmit(model, ADMIN_PROMOTION_LIST, () -> promotionDetailService.addOne(promotionDetail));
 	}
 
-	@RequestMapping(value = "/oneProductPromotionUpdateSubmit" , method = {RequestMethod.GET, RequestMethod.POST})
+	@PostMapping(value = "/oneProductPromotionUpdateSubmit")
 	public String oneProductPromotionUpdateSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute PromotionDetail promotionDetail, Model model) {
 
