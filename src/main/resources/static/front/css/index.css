@@ -1,13 +1,14 @@
-.main {
+.main.home {
     height: auto;
     display: inline-block;
     width: 100%;
 }
 
-.banner-box {
+.banner-box.home {
     position: absolute;
     top: 0;
     width: 100%;
+    height: auto;
     min-height: 750px;
     max-height: 1100px;
     margin: 0;
@@ -481,7 +482,7 @@
 }
 
 @media only screen and (max-width: 1024px) {
-    .banner-box {
+    .banner-box.home {
         height: 750px;
     }
 
@@ -619,5 +620,73 @@
 
     .gray-text-inside {
         max-width: 280px;
+    }
+}
+
+/* 首頁在手機上：主打商品與新品不超出畫面 */
+.new-arrival-background {
+    height: 100%;
+}
+
+.new-arrival-carousel {
+    flex-wrap: wrap;
+    margin-bottom: 0;
+    padding: 0 16px 60px;
+}
+
+@media (max-width: 480px) {
+    .white-inside {
+        width: 100%;
+        padding: 0 12px;
+    }
+
+    .white-left {
+        flex: none;
+        width: 40%;
+    }
+
+    .white-left img {
+        width: 100%;
+        max-width: 160px;
+        height: 260px;
+    }
+
+    .white-right {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+        padding-left: 12px;
+    }
+
+    .white-right-top {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .white-right-btn,
+    .white-right-btn.active {
+        width: 100%;
+        max-width: 160px;
+        margin: 5px 0;
+        letter-spacing: 1px;
+    }
+
+    .new-arrival-carousel {
+        gap: 28px 16px;
+    }
+
+    .new-arrival-item {
+        width: calc(50% - 8px);
+    }
+
+    .new-arrival-images {
+        width: 120px;
+        height: 120px;
+    }
+
+    .new-arrival-info {
+        flex-direction: column;
+        gap: 4px;
+        margin: 14px 0;
     }
 }

@@ -15,9 +15,9 @@ public class WebMvcConfig implements WebMvcConfigurer {
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
 
         // 將 URL 路徑對應到實際檔案系統位置
-        // 請求 /admin/upload/** 時，直接從檔案系統讀取
+        // 請求 /admin/upload/** 時，直接從檔案系統讀取；找不到時改用專案內建的範例圖片
         registry.addResourceHandler("/admin/upload/**")
-                .addResourceLocations("file:" + ADMIN_UPLOAD_FILE_PATH);
+                .addResourceLocations("file:" + ADMIN_UPLOAD_FILE_PATH, "classpath:/static/admin/upload/");
                 
     }
     

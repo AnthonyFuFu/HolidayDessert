@@ -1,47 +1,24 @@
 package com.holidaydessert.controller;
 
-import java.util.List;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.SessionAttributes;
-
-import com.holidaydessert.model.Department;
-import com.holidaydessert.model.Employee;
-import com.holidaydessert.service.EmployeeService;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 
-@Slf4j
+import static com.holidaydessert.constant.BuildPath.FRONT_INDEX_HTML;
+
 @Controller
 @RequestMapping("/")
-@SessionAttributes("memberSession")
 @Tag(name = "前台")
 public class HolidayDessertController {
 	
-	@Autowired
-	private EmployeeService employeeService;
-	
-	@RequestMapping(value = "/index", method = { RequestMethod.GET, RequestMethod.POST })
-	@Operation(summary = "首頁", description = "進行查詢")
-	public String index(Model model, HttpServletRequest pRequest, HttpServletResponse pResponse) {
-		
-		List<Employee> list = employeeService.findAllWithDepartment();
-		for (Employee employee : list) {
-		    Department department = employee.getDepartment();
-		    log.info(department.toString()+"|===|"+"Employee: " + employee.getEmpName() + ", Department: " + department.getDeptName());
-		}
-		
-		return "front/index";
-
+	// 首頁是靜態的 index.html；POST /index 由 IndexController 處理
+	@GetMapping("/index")
+	@Operation(summary = "首頁", description = "導向首頁")
+	public String index() {
+		return "redirect:" + FRONT_INDEX_HTML;
 	}
-	
+
 }

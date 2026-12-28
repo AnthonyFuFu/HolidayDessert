@@ -1,6 +1,8 @@
 CREATE DATABASE IF NOT EXISTS holiday_dessert;
 USE holiday_dessert;
 
+-- 刪除時先不檢查外鍵，已經有資料的資料庫也能整份重跑（會清空原本的資料）
+SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS ticket_order;
 DROP TABLE IF EXISTS ticket_type;
 DROP TABLE IF EXISTS ticket;
@@ -26,6 +28,11 @@ DROP TABLE IF EXISTS news;
 DROP TABLE IF EXISTS company_information;
 DROP TABLE IF EXISTS order_detail;
 DROP TABLE IF EXISTS fullcalendar;
+DROP TABLE IF EXISTS `form`;
+DROP TABLE IF EXISTS `comment`;
+DROP TABLE IF EXISTS `edit_log`;
+DROP TABLE IF EXISTS system_setting;
+SET FOREIGN_KEY_CHECKS = 1;
 -- ================== CREATE TABLE(會員）================== --
 
 CREATE TABLE `member`(
@@ -177,7 +184,7 @@ CREATE TABLE chat_room(
 	EMP_ID INT COMMENT '負責客服ID',
 	ROOM_URL VARCHAR(300) COMMENT '聊天室URL',
     ROOM_STATUS INT(1) NOT NULL COMMENT '聊天室狀態',
-    ROOM_UPDATE_STATUS INT(1) NOT NULL COMMENT '聊天室已讀狀態',
+    ROOM_UPDATE_STATUS INT(1) NOT NULL COMMENT '客服未讀的訊息數(0:已讀)',
     ROOM_LAST_UPDATE DATETIME DEFAULT NOW() COMMENT '聊天室最後更新時間',
     CONSTRAINT chat_room_mem_id_uk UNIQUE (MEM_ID),
     CONSTRAINT chat_room_member_fk FOREIGN KEY (MEM_ID) REFERENCES member(MEM_ID),
@@ -416,6 +423,12 @@ LOG_CREATE_TIME DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '操作紀�
 INSERT INTO edit_log(LOG_IP,LOG_URL,LOG_TYPE,LOG_METHOD,LOG_HTTP_STATUS_CODE,LOG_CONTENT,LOG_CREATE_BY)
 VALUES ('0:0:0:0:0:0:0:1','/form/sendForm','employee','POST',200,'{"mem_name":["傅勝宏"],"form_content":["我想購買 怎麼聯繫您們"]}',"傅勝宏"),
 	   ('0:0:0:0:0:0:0:1','/form/sendForm','member','POST',200,'{"mem_name":["傅勝宏"],"form_content":["我想購買 怎麼聯繫您們"]}',"傅勝宏");
+
+-- 後台設定 --
+CREATE TABLE system_setting(
+SET_KEY VARCHAR(60) NOT NULL PRIMARY KEY COMMENT '設定名稱(shop.* 店家共用 emp.員工ID.* 員工個人)',
+SET_VALUE VARCHAR(200) NOT NULL COMMENT '設定值'
+) COMMENT='後台設定';
 
 -- 排班管理 --
 CREATE TABLE fullcalendar (

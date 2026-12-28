@@ -24,7 +24,7 @@ public class ChatRoomDao {
 				   + " FROM holiday_dessert.chat_room room "
 				   + " LEFT JOIN member m ON m.MEM_ID = room.MEM_ID "
 				   + " LEFT JOIN employee e ON e.EMP_ID = room.EMP_ID "
-				   + " ORDER BY room.ROOM_ID ";
+				   + " ORDER BY room.ROOM_UPDATE_STATUS > 0 DESC, room.ROOM_LAST_UPDATE DESC ";
 		
 		List<Map<String, Object>> list = jdbcTemplate.queryForList(sql);
 		

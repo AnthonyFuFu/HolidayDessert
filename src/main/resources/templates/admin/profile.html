@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:insert="~{admin/load/css :: css}"></head>
+<head>
+<title>[[${@environment.getProperty('html.title')}]] - 個人資料</title>
+</head>
+<body th:class="theme- + (${employeeSession.empTheme} != 'null' and ${employeeSession.empTheme} != '' ? ${employeeSession.empTheme} : 'red')">
+
+    <!-- Page Loader -->
+    <div th:insert="~{admin/load/pageloader :: pageloader}" class="page-loader-wrapper"></div>
+    <!-- #END# Page Loader -->
+    
+    <!-- Overlay For Sidebars -->
+    <div class="overlay"></div>
+    <!-- #END# Overlay For Sidebars -->
+    
+    <!-- Search Bar -->
+    <div th:insert="~{admin/load/searchbar :: searchbar}" class="search-bar"></div>
+    <!-- #END# Search Bar -->
+    
+    <!-- Top Bar -->
+    <nav th:insert="~{admin/load/navbar :: navbar}" id="navbar" class="navbar"></nav>
+    <!-- #Top Bar -->
+    <section>
+        <!-- Left Sidebar -->
+        <aside th:insert="~{admin/load/leftsidebar :: leftsidebar}" id="leftsidebar" class="sidebar"></aside>
+        <!-- #END# Left Sidebar -->
+        
+        <!-- Right Sidebar -->
+        <aside th:insert="~{admin/load/rightsidebar :: rightsidebar}" id="rightsidebar" class="right-sidebar"></aside>
+        <!-- #END# Right Sidebar -->
+    </section>
+
+    <section class="content">
+        <div class="container-fluid">
+            <!-- breadcrumbs -->
+            <div th:insert="~{admin/load/breadcrumbs :: index}" class="row clearfix block-header"></div>
+            <!-- #END# breadcrumbs -->
+            <div class="row clearfix">
+                <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                    <div class="card">
+                        <div class="header"><h2>個人資料</h2></div>
+                        <div class="body">
+                            <form id="profileForm">
+                                <p>帳號：<span th:text="${employeeSession.empAccount}"></span></p>
+                                <label for="profileName">姓名</label>
+                                <div class="form-group"><div class="form-line"><input id="profileName" type="text" class="form-control" maxlength="20" required autocomplete="name" th:value="${employeeSession.empName}"></div></div>
+                                <label for="profilePhone">電話</label>
+                                <div class="form-group"><div class="form-line"><input id="profilePhone" type="tel" class="form-control" maxlength="20" required autocomplete="tel" th:value="${employeeSession.empPhone}"></div></div>
+                                <label for="profileEmail">信箱</label>
+                                <div class="form-group"><div class="form-line"><input id="profileEmail" type="email" class="form-control" maxlength="40" required autocomplete="email" th:value="${employeeSession.empEmail}"></div></div>
+                                <button type="submit" class="btn btn-primary waves-effect">儲存</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12" id="password">
+                    <div class="card">
+                        <div class="header"><h2>修改密碼</h2></div>
+                        <div class="body">
+                            <form id="passwordForm">
+                                <label for="currentPassword">目前的密碼</label>
+                                <div class="form-group"><div class="form-line"><input id="currentPassword" type="password" class="form-control" required autocomplete="current-password"></div></div>
+                                <label for="newPassword">新密碼（8 到 20 個英文、數字或符號）</label>
+                                <div class="form-group"><div class="form-line"><input id="newPassword" type="password" class="form-control" minlength="8" maxlength="20" required autocomplete="new-password"></div></div>
+                                <label for="confirmPassword">再輸入一次新密碼</label>
+                                <div class="form-group"><div class="form-line"><input id="confirmPassword" type="password" class="form-control" minlength="8" maxlength="20" required autocomplete="new-password"></div></div>
+                                <button type="submit" class="btn btn-primary waves-effect">更新密碼</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+<div th:insert="~{admin/load/js :: js}"></div>
+<script th:src="@{/admin/js/admin.js}"></script>
+<script th:src="@{/admin/js/profile.js}"></script>
+</body>
+</html>

@@ -33,7 +33,7 @@ public interface MainOrderRepository extends JpaRepository<MainOrder, String> {
                "  FROM holiday_dessert.main_order mo " +
                "  LEFT JOIN holiday_dessert.member m ON m.MEM_ID = mo.MEM_ID " +
                ") AS subquery " +
-               "WHERE (:keyword = '' OR INSTR(MEM_ACCOUNT, :keyword) > 0 OR INSTR(MEM_GENDER, :keyword) > 0 OR INSTR(MEM_EMAIL, :keyword) > 0 OR INSTR(ORD_RECIPIENT, :keyword) > 0 OR INSTR(ORD_RECIPIENT_PHONE, :keyword) > 0 OR INSTR(ORD_ADDRESS, :keyword) > 0 OR INSTR(ORD_NOTE, :keyword) > 0 OR INSTR(COUPON_USED, :keyword) > 0) ",
+               "WHERE (:keyword = '' OR INSTR(MEM_ACCOUNT, :keyword) > 0 OR INSTR(MEM_GENDER, :keyword) > 0 OR INSTR(MEM_EMAIL, :keyword) > 0 OR INSTR(ORD_RECIPIENT, :keyword) > 0 OR INSTR(ORD_RECIPIENT_PHONE, :keyword) > 0 OR INSTR(ORD_ADDRESS, :keyword) > 0 OR INSTR(ORD_NOTE, :keyword) > 0 OR INSTR(COUPON_USED, :keyword) > 0 OR CASE ORD_STATUS WHEN 0 THEN '未完成' WHEN 1 THEN '已完成' WHEN 2 THEN '配送中' ELSE '取消' END = :keyword) ",
            countQuery =
                "SELECT COUNT(*) FROM ( " +
                "  SELECT ORD_ID, mo.MEM_ID, MEM_CP_ID, MEM_ACCOUNT, MEM_EMAIL, " +
@@ -48,7 +48,7 @@ public interface MainOrderRepository extends JpaRepository<MainOrder, String> {
                "  FROM holiday_dessert.main_order mo " +
                "  LEFT JOIN holiday_dessert.member m ON m.MEM_ID = mo.MEM_ID " +
                ") AS subquery " +
-               "WHERE (:keyword = '' OR INSTR(MEM_ACCOUNT, :keyword) > 0 OR INSTR(MEM_GENDER, :keyword) > 0 OR INSTR(MEM_EMAIL, :keyword) > 0 OR INSTR(ORD_RECIPIENT, :keyword) > 0 OR INSTR(ORD_RECIPIENT_PHONE, :keyword) > 0 OR INSTR(ORD_ADDRESS, :keyword) > 0 OR INSTR(ORD_NOTE, :keyword) > 0 OR INSTR(COUPON_USED, :keyword) > 0) ",
+               "WHERE (:keyword = '' OR INSTR(MEM_ACCOUNT, :keyword) > 0 OR INSTR(MEM_GENDER, :keyword) > 0 OR INSTR(MEM_EMAIL, :keyword) > 0 OR INSTR(ORD_RECIPIENT, :keyword) > 0 OR INSTR(ORD_RECIPIENT_PHONE, :keyword) > 0 OR INSTR(ORD_ADDRESS, :keyword) > 0 OR INSTR(ORD_NOTE, :keyword) > 0 OR INSTR(COUPON_USED, :keyword) > 0 OR CASE ORD_STATUS WHEN 0 THEN '未完成' WHEN 1 THEN '已完成' WHEN 2 THEN '配送中' ELSE '取消' END = :keyword) ",
            nativeQuery = true)
     Page<Map<String, Object>> backList(@Param("keyword") String keyword, Pageable pageable);
 

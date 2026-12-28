@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.holidaydessert.constant.FrontSession;
 import com.holidaydessert.model.Member;
 import com.holidaydessert.service.MemberService;
 import com.holidaydessert.utils.CommonUtil;
@@ -41,10 +42,12 @@ public class FrontLoginController {
 	
 	@PostMapping(value = "/login")
 	@Operation(summary = "登入", description = "登入獲取會員資料")
-    public ResponseEntity<?> login(@Parameter(name = "Member", description = "會員", required = true) @RequestBody Member member) {
+    public ResponseEntity<?> login(@Parameter(name = "Member", description = "會員", required = true) @RequestBody Member member, HttpServletRequest request) {
     	Map<String, Object> responseMap = new HashMap<>();
         try {
-            Member login = memberService.login(member);
+            // 用 Google 註冊的會員沒有密碼，不能用空白密碼登入
+            boolean hasPassword = member.getMemPassword() != null && !member.getMemPassword().isBlank();
+            Member login = hasPassword ? memberService.login(member) : null;
             // 檢查帳號密碼是否符合
             if (login != null && login.getMemEmail() != null) {
                 if ("0".equals(login.getMemStatus())) {
@@ -56,7 +59,7 @@ public class FrontLoginController {
                 } else {
                     responseMap.put("STATUS", "Y");
                     responseMap.put("MSG", "登入成功");
-                    responseMap.put("memberSession", login);
+                    FrontSession.login(request, login);
                 }
             } else {
                 responseMap.put("STATUS", "N");
@@ -109,11 +112,11 @@ public class FrontLoginController {
 				Member memberAccountData = optional.orElse(null);
 				// 專案已有帳號
 				try {
-					if (memberAccountData != null) {
+					if (memberAccountData != null && !"0".equals(memberAccountData.getMemStatus())) {
 						// session登錄
 						responseMap.put("STATUS", "GLY");
 						responseMap.put("MSG", "登入成功");
-						responseMap.put("memberSession", memberAccountData);
+						FrontSession.login(pRequest, memberAccountData);
 					} else {
 						responseMap.put("STATUS", "N");
 						responseMap.put("MSG", "登入失敗");

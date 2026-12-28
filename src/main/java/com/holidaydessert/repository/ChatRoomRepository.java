@@ -24,6 +24,8 @@ public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {
     // =============================================
     Optional<ChatRoom> findByMemId(Integer memId);
 
+    Optional<ChatRoom> findByRoomUrl(String roomUrl);
+
     // =============================================
     // getChatRoom：前端需要的欄位 ROOM_ID / ROOM_URL / MEM_ID / EMP_ID / EMP_NAME
     // =============================================
@@ -42,6 +44,19 @@ public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {
                    "WHERE ROOM_ID = :roomId AND EMP_ID IS NULL",
            nativeQuery = true)
     int claimChatRoom(@Param("empId") String empId, @Param("roomId") String roomId);
+
+    // =============================================
+    // ROOM_UPDATE_STATUS：客服未讀的訊息數。會員傳訊息時加 1，客服回覆或打開對話時歸零
+    // =============================================
+    @Modifying
+    @Query(value = "UPDATE holiday_dessert.chat_room SET ROOM_UPDATE_STATUS = ROOM_UPDATE_STATUS + 1, ROOM_LAST_UPDATE = :time " +
+                   "WHERE ROOM_ID = :roomId",
+           nativeQuery = true)
+    int addUnread(@Param("roomId") Long roomId, @Param("time") String time);
+
+    @Modifying
+    @Query(value = "UPDATE holiday_dessert.chat_room SET ROOM_UPDATE_STATUS = 0 WHERE ROOM_ID = :roomId", nativeQuery = true)
+    int markRead(@Param("roomId") Long roomId);
 
     // =============================================
     // getServiceStaff

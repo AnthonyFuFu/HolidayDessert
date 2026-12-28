@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="/front/css/footer.css">
     <link rel="stylesheet" href="/front/css/all.css">
     <link rel="stylesheet" href="/front/css/main.css">
+    <link rel="stylesheet" href="/front/css/shop.css">
+    <link rel="stylesheet" href="/front/css/chat.css">
     <link rel="stylesheet" href="/front/css/login.css">
     <link rel="stylesheet" href="/front/css/contact-us.css">
     <link rel="stylesheet" href="/assets/plugins/sweetalert/sweetalert.css">
@@ -23,6 +25,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.7/axios.min.js" integrity="sha512-NQfB/bDaB8kaSXF8E77JjhHG5PM6XVRxvHzkZiwl3ddWCEPBa23T76MuWSwAJdMGJnmQqM0VeY9kFszsrBEFrQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="/front/js/login.js"></script>
     <script type="text/javascript" src="/front/js/lib/vue.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <script type="text/javascript" src="/front/js/site.js"></script>
     <script type="text/javascript" src="/assets/plugins/sweetalert/sweetalert.min.js"></script>
     <title>假日甜點官方網站HolidayDessert</title>
 </head>
@@ -36,7 +41,7 @@
 
     <main class="main">
         <section class="login-section">
-            <form id="login" class="login-area" >
+            <form id="login" class="login-area" @submit.prevent="login">
                 <div>登入</div>
                 <div class="login-input">
                     <div class="email-block">
@@ -48,17 +53,12 @@
                         <input v-model="memPassword" :type="passwordType" placeholder="請輸入密碼" maxlength="25" autocomplete="current-password">
                         <span class="material-icons vision" @mousedown="passwordVision(true)" @mouseup="passwordVision(false)" @mouseleave="passwordVision(false)">visibility_off</span>
                     </div>
-                    <div class="remember-block">
-                        <input v-model="rememberMe" type="checkbox" id="remember-me">
-                        <span for="remember-me" @click="toggleRememberMe"></span>
-                        <label for="remember-me">保持登入狀態</label>
-                    </div>
                     <div>
                         <span><a href="./forget-password.html">忘記密碼？</a></span>
                         <span class="separator"></span>
                         <span><a href="./register.html">前往註冊<span class="material-symbols-outlined">arrow_circle_right</span></a></span>
                     </div>
-                    <div class="login-submit" @click="login">登入</div>
+                    <button type="submit" class="login-submit">登入</button>
                 </div>
                 <div class="horizon"></div>or<div class="horizon"></div>
                 <div>
@@ -68,9 +68,6 @@
                     <div class="circle-container">
                         <a href="/front/google/login"><img src="/front/images/google-logo.svg" alt="google-logo"></a>
                     </div>
-<!--					<div class="circle-container">-->
-<!--					    <a href="/front/google/login" @click.prevent="googleLogin" ><img src="/front/images/google-logo.svg" alt="google-logo"></a>-->
-<!--					</div>-->
                     <div class="circle-container">
                         <a href="/front/member/LineLogin"><img src="/front/images/Line-logo.svg" alt="Line-logo"></a>
                     </div>

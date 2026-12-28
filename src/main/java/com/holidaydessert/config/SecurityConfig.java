@@ -36,6 +36,7 @@ import org.springframework.security.web.authentication.www.BasicAuthenticationFi
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.holidaydessert.constant.AllowedOrigin;
+import com.holidaydessert.constant.FrontSession;
 import com.holidaydessert.filter.OAuth2LoginOriginFilter;
 import com.holidaydessert.filter.SessionCookieFilter;
 import com.holidaydessert.model.ApiReturnObject;
@@ -91,6 +92,10 @@ public class SecurityConfig {
                                         member.setMemPassword("");
                                         memberService.register(member);
                                     }
+                                    // 停用的會員不登入
+                                    memberService.getDataByGoogleUid(oAuth2UserSub)
+                                            .filter(member -> !"0".equals(member.getMemStatus()))
+                                            .ifPresent(member -> FrontSession.login(pRequest, member));
                                 }
                                 // 加上 googleLogin=true，讓前端知道是 Google 登入
                                 pResponse.sendRedirect(resolveRedirectPath(pRequest, FRONT_INDEX) + "?googleLogin=true");

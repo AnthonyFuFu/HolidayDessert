@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/front/css/header.css">
+    <link rel="stylesheet" href="/front/css/footer.css">
+    <link rel="stylesheet" href="/front/css/all.css">
+    <link rel="stylesheet" href="/front/css/main.css">
+    <link rel="stylesheet" href="/front/css/shop.css">
+    <link rel="stylesheet" href="/front/css/chat.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" type="text/css">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.7/axios.min.js" integrity="sha512-NQfB/bDaB8kaSXF8E77JjhHG5PM6XVRxvHzkZiwl3ddWCEPBa23T76MuWSwAJdMGJnmQqM0VeY9kFszsrBEFrQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="/front/js/lib/vue.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <script src="/front/js/site.js"></script>
+    <title>商品｜假日甜點</title>
+</head>
+<body>
+    <div id="header"></div>
+
+    <main v-cloak id="products" class="hs">
+        <h1>商品</h1>
+        <div class="hs-filter">
+            <div class="hs-chips" role="group" aria-label="商品分類">
+                <button type="button" :class="{ active: !category }" :aria-pressed="String(!category)" @click="category = ''">全部</button>
+                <button v-for="item in site.categories" :key="item.PDC_ID" type="button" :class="{ active: category === String(item.PDC_ID) }" :aria-pressed="String(category === String(item.PDC_ID))" @click="category = String(item.PDC_ID)">{{ item.PDC_NAME }}</button>
+            </div>
+            <div class="hs-find">
+                <input v-model="keyword" type="search" maxlength="30" placeholder="搜尋商品" aria-label="搜尋商品">
+                <select v-model="sort" aria-label="排序方式">
+                    <option value="new">最新上架</option>
+                    <option value="low">價格低到高</option>
+                    <option value="high">價格高到低</option>
+                </select>
+            </div>
+        </div>
+        <div class="hs-grid">
+            <article v-for="product in shown" :key="product.PD_ID" class="hs-product">
+                <img :src="imageUrl(product.PD_PICTURE)" :alt="product.PD_NAME" loading="lazy">
+                <div>
+                    <small>{{ product.PDC_NAME }}</small>
+                    <h2>{{ product.PD_NAME }}</h2>
+                    <p>{{ product.PD_DESCRIPTION }}</p>
+                    <div class="hs-price">${{ product.SALE_PRICE }}<del v-if="product.SALE_PRICE < product.PD_PRICE">${{ product.PD_PRICE }}</del></div>
+                    <button type="button" class="hs-btn" @click="addToCart(product.PD_ID)"><i class="material-icons" aria-hidden="true">add_shopping_cart</i>加入購物車</button>
+                </div>
+            </article>
+        </div>
+        <div v-if="!shown.length" class="hs-empty">{{ status }}</div>
+    </main>
+
+    <div id="footer"></div>
+    <script>
+        $("#header").load("/load/header.html");
+        $("#footer").load("/load/footer.html");
+    </script>
+    <script src="/front/js/products.js"></script>
+</body>
+</html>

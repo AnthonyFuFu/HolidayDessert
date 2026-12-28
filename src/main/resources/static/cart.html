@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/front/css/header.css">
+    <link rel="stylesheet" href="/front/css/footer.css">
+    <link rel="stylesheet" href="/front/css/all.css">
+    <link rel="stylesheet" href="/front/css/main.css">
+    <link rel="stylesheet" href="/front/css/shop.css">
+    <link rel="stylesheet" href="/front/css/chat.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" type="text/css">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.7/axios.min.js" integrity="sha512-NQfB/bDaB8kaSXF8E77JjhHG5PM6XVRxvHzkZiwl3ddWCEPBa23T76MuWSwAJdMGJnmQqM0VeY9kFszsrBEFrQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="/front/js/lib/vue.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <script src="/front/js/site.js"></script>
+    <title>購物車｜假日甜點</title>
+</head>
+<body>
+    <div id="header"></div>
+
+    <main v-cloak id="cart" class="hs">
+        <h1>購物車</h1>
+        <div v-if="orderId" class="hs-empty">
+            <i class="material-icons" aria-hidden="true">check_circle</i>
+            <h2>訂單已成立</h2>
+            <p>訂單編號 {{ orderId }}，付款方式為貨到付款。</p>
+            <a href="/member/center.html?tab=orders" class="hs-btn">查看我的訂單</a>
+        </div>
+        <div v-else-if="!site.ready" class="hs-empty">載入中</div>
+        <div v-else-if="!site.member" class="hs-empty">
+            <i class="material-icons" aria-hidden="true">shopping_cart</i>
+            <p>登入後就能查看購物車</p>
+            <a href="/member/login.html?next=/cart" class="hs-btn">登入</a>
+        </div>
+        <div v-else-if="!site.cart.items.length" class="hs-empty">
+            <i class="material-icons" aria-hidden="true">shopping_cart</i>
+            <p>購物車還是空的</p>
+            <a href="/products.html" class="hs-btn">去逛逛商品</a>
+        </div>
+        <div v-else class="hs-cart">
+            <section aria-label="購物車的商品">
+                <div v-for="item in site.cart.items" :key="item.PD_ID" class="hs-line">
+                    <img :src="imageUrl(item.PD_PICTURE)" :alt="item.PD_NAME">
+                    <div><b>{{ item.PD_NAME }}</b><small>單價 ${{ item.SALE_PRICE }}</small></div>
+                    <div class="hs-qty">
+                        <button type="button" :disabled="busy || item.QUANTITY <= 1" :aria-label="'減少 ' + item.PD_NAME" @click="change(item, -1)"><i class="material-icons">remove</i></button>
+                        <span>{{ item.QUANTITY }}</span>
+                        <button type="button" :disabled="busy || item.QUANTITY >= 99" :aria-label="'增加 ' + item.PD_NAME" @click="change(item, 1)"><i class="material-icons">add</i></button>
+                    </div>
+                    <div class="total">${{ item.SALE_PRICE * item.QUANTITY }}</div>
+                    <button type="button" class="hs-remove" :disabled="busy" :aria-label="'移除 ' + item.PD_NAME" @click="remove(item)"><i class="material-icons">delete</i></button>
+                </div>
+            </section>
+            <form class="hs-card hs-form" @submit.prevent="checkout">
+                <h2>收件資料</h2>
+                <label><span>收件人</span><input v-model="form.recipient" type="text" maxlength="20" autocomplete="name" required></label>
+                <label><span>聯絡電話</span><input v-model="form.phone" type="tel" maxlength="20" autocomplete="tel" required></label>
+                <fieldset>
+                    <legend>取貨方式</legend>
+                    <div class="hs-radio">
+                        <label><input v-model="form.delivery" type="radio" name="delivery" :value="1">宅配到府</label>
+                        <label><input v-model="form.delivery" type="radio" name="delivery" :value="0">超商取貨</label>
+                    </div>
+                </fieldset>
+                <label v-if="form.delivery === 1"><span>收件地址</span><input v-model="form.address" type="text" maxlength="100" autocomplete="street-address" required></label>
+                <label v-else><span>取貨門市</span><input v-model="form.store" type="text" maxlength="100" placeholder="超商名稱與門市" required></label>
+                <label><span>備註（選填）</span><input v-model="form.note" type="text" maxlength="100"></label>
+                <label v-if="coupons.length"><span>優惠券</span>
+                    <select v-model="form.couponId">
+                        <option :value="null">不使用</option>
+                        <option v-for="coupon in coupons" :key="coupon.MEM_CP_ID" :value="coupon.MEM_CP_ID">{{ coupon.CP_NAME }}（折 ${{ coupon.CP_DISCOUNT }}）</option>
+                    </select>
+                </label>
+                <dl class="hs-sum">
+                    <div><dt>商品小計</dt><dd>${{ site.cart.subtotal }}</dd></div>
+                    <div v-if="discount"><dt>優惠券</dt><dd>-${{ discount }}</dd></div>
+                    <div><dt>運費</dt><dd>${{ site.deliveryFee }}</dd></div>
+                    <div class="pay"><dt>應付金額</dt><dd>${{ payable }}</dd></div>
+                </dl>
+                <button type="submit" class="hs-btn wide" :disabled="busy">{{ busy ? '處理中' : '送出訂單（貨到付款）' }}</button>
+            </form>
+        </div>
+    </main>
+
+    <div id="footer"></div>
+    <script>
+        $("#header").load("/load/header.html");
+        $("#footer").load("/load/footer.html");
+    </script>
+    <script src="/front/js/cart.js"></script>
+</body>
+</html>

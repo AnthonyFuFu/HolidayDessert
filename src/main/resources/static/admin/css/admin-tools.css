@@ -1,0 +1,206 @@
+/* 後台每一頁共用：提醒、搜尋與設定 */
+[hidden] {
+	display: none !important;
+}
+
+/* 提醒 */
+#messageNotice .label-count,
+#taskNotice .label-count {
+	color: #fff;
+}
+
+.notice-menu .menu-info {
+	max-width: calc(100% - 50px);
+}
+
+.notice-menu .menu-info h4,
+.notice-menu .menu-info p {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.notice-empty {
+	padding: 24px 12px;
+	color: #666;
+	text-align: center;
+}
+
+.navbar-toggle.has-notice::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: #000;
+	border: 1px solid #fff;
+}
+
+.chat-room {
+	position: relative;
+	cursor: pointer;
+}
+
+.chat-unread {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	min-width: 24px;
+	padding: 0 6px;
+	border-radius: 12px;
+	background: #d32f2f;
+	color: #fff;
+	font-size: 13px;
+	line-height: 24px;
+	text-align: center;
+}
+
+#adminToasts {
+	position: fixed;
+	top: 84px;
+	right: 20px;
+	z-index: 99999;
+	width: 320px;
+	max-width: calc(100vw - 40px);
+}
+
+.admin-toast,
+a.admin-toast:hover {
+	display: block;
+	margin-bottom: 10px;
+	padding: 12px 16px;
+	border-radius: 4px;
+	background: #323232;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
+	color: #fff;
+	overflow-wrap: anywhere;
+}
+
+/* 搜尋結果 */
+#searchResults {
+	max-height: calc(100vh - 80px);
+	overflow-y: auto;
+	background: #fff;
+	border-top: 1px solid #eee;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, .2);
+}
+
+#searchResults a {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+	padding: 12px 20px;
+	color: #333;
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+
+#searchResults a:hover,
+#searchResults a:focus {
+	background: #f2f2f2;
+}
+
+#searchResults small {
+	color: #666;
+}
+
+#searchResults p {
+	margin: 0;
+	padding: 20px;
+	color: #666;
+}
+
+.search-type {
+	padding: 2px 8px;
+	border-radius: 3px;
+	background: #eee;
+	font-size: 12px;
+}
+
+/* 設定 */
+#deliveryFeeForm > div {
+	display: flex;
+	gap: 8px;
+}
+
+#deliveryFeeForm .form-control {
+	padding: 6px 8px;
+	border: 1px solid #ccc;
+}
+
+/* 訂單內容 */
+.order-info {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 6px 16px;
+}
+
+.order-info dd {
+	overflow-wrap: anywhere;
+}
+
+.order-total {
+	text-align: right;
+}
+
+#orderModal .modal-footer .btn {
+	margin: 4px 0;
+}
+
+/* 客服對話視窗 */
+.chat-area .chat-container {
+	width: 380px;
+	max-width: calc(100vw - 40px);
+}
+
+.chat-area .message-left-text,
+.chat-area .message-right-text {
+	overflow-wrap: anywhere;
+	text-align: left;
+}
+
+/* 分頁標籤較多，手機上換行顯示 */
+.tab-nav-right {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+.tab-nav-right::before,
+.tab-nav-right::after {
+	display: none;
+}
+
+/* 提醒選單：高度依內容調整，打開時不被彈出的提示蓋住 */
+.notice-menu .slimScrollDiv,
+.notice-menu .menu {
+	height: auto !important;
+	max-height: 254px;
+}
+
+body:has(.navbar .dropdown.open) #adminToasts {
+	z-index: 11;
+}
+
+@media (max-width: 767px) {
+	#messageNotice,
+	#taskNotice {
+		position: static;
+	}
+
+	.navbar .navbar-right .notice-menu {
+		position: absolute;
+		top: 100%;
+		left: 10px;
+		right: 10px;
+		width: auto;
+		margin: 0 !important;
+		transform: none;
+	}
+
+	.notice-menu .header {
+		text-align: center;
+	}
+}

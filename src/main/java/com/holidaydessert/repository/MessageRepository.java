@@ -22,7 +22,7 @@ public interface MessageRepository extends JpaRepository<Message, String> {
                    "FROM holiday_dessert.message msg " +
                    "LEFT JOIN member m ON m.MEM_ID = msg.MEM_ID " +
                    "LEFT JOIN employee e ON e.EMP_ID = msg.EMP_ID " +
-                   "WHERE m.MEM_ID = :memId AND msg.MSG_CONTENT IS NOT NULL",
+                   "WHERE m.MEM_ID = :memId AND msg.MSG_CONTENT IS NOT NULL ORDER BY msg.MSG_ID",
            nativeQuery = true)
     List<Map<String, Object>> getMessageByMem(@Param("memId") Integer memId);
 

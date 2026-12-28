@@ -12,6 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.holidaydessert.dao.ChatRoomDao;
 import com.holidaydessert.model.ApiReturnObject;
 import com.holidaydessert.model.ChatRoom;
+import com.holidaydessert.model.Employee;
+import com.holidaydessert.model.Message;
 import com.holidaydessert.repository.ChatRoomRepository;
 
 @Service
@@ -22,6 +24,9 @@ public class ChatRoomService {
 	
     @Autowired
     private ChatRoomRepository chatRoomRepository;
+
+	@Autowired
+	private MessageService messageService;
 
 	// =============================================
 	// back
@@ -35,6 +40,36 @@ public class ChatRoomService {
 		int claimed = chatRoomRepository.claimChatRoom(empId, roomId);
 		String msg = claimed > 0 ? "已認領聊天室" : "聊天室已有負責人";
 		return ApiReturnObject.success(msg, claimed);
+	}
+
+	@Transactional
+	public void markRead(Integer roomId) {
+		chatRoomRepository.markRead(roomId.longValue());
+	}
+
+	/** 儲存訊息並更新客服的未讀數。會員只能在自己的聊天室發言，員工要在登入狀態 */
+	@Transactional
+	public Message send(String roomUrl, Message message, Integer memberId, Employee employee) {
+		ChatRoom room = chatRoomRepository.findByRoomUrl(roomUrl).orElseThrow(() -> new IllegalArgumentException("聊天室不存在"));
+		boolean fromMember = "1".equals(message.getMsgDirection());
+		if (fromMember ? !room.getMemId().equals(memberId) : employee == null) {
+			throw new IllegalArgumentException("沒有在這間聊天室發言的權限");
+		}
+		if (message.getMsgContent() == null || message.getMsgContent().isBlank()) {
+			throw new IllegalArgumentException("訊息是空的");
+		}
+		message.setMsgId(null);
+		message.setMsgDirection(fromMember ? "1" : "0");
+		message.setRoomId(String.valueOf(room.getRoomId()));
+		message.setMemId(room.getMemId());
+		message.setEmpId(fromMember ? (room.getEmpId() == null ? null : String.valueOf(room.getEmpId())) : employee.getEmpId());
+		messageService.saveMessage(message);
+		if (fromMember) {
+			chatRoomRepository.addUnread(room.getRoomId(), message.getMsgTime());
+		} else {
+			chatRoomRepository.markRead(room.getRoomId());
+		}
+		return message;
 	}
 
 	// =============================================

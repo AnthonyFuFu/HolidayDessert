@@ -1,221 +1,184 @@
-<section>
-	<form id="chatForm" class="chat-area">
-		<div class="chat-container" v-if="isChatOpen">
-			<div class="chat-header">
-				<span>服務員 {{ empName }}</span>
-				<button type="button" class="chat-close" @click="closeChatRoom">&times;</button>
-			</div>
-			<div class="chat-messages" id="chatMessages"></div>
-			<div class="chat-input">
-				<input v-model="msgContent" type="text" placeholder="Type your message...">
-				<button id="sendMessage" class="send-message" @click.prevent="sendMessage">Send</button>
-			</div>
-		</div>
-		<a class="btn-msg" @click.prevent="openChatRoom" v-if="!isChatOpen" href="javascript:void(0);">
-			<i class="material-icons">sms</i>
-		</a>
-	</form>
-	
-</section>
-<script>
-new Vue({
-	el: '#chatForm',
-	data: {
-		// model 屬性
-		memId:'',
-		memName:'',
-		memAccount:'',
-		msgContent:'',
-		roomId: '',
-		roomUrl:'',
-		// 其他屬性
-		empId:'',
-		empName:'',
-		memberSession: '',
-		msgDirection: '1',
-		isChatOpen: false
-	},
-	methods: {
-		openChatRoom() {
-			// 每次點擊都重新讀，避免 Google OAuth2 的非同步時序問題
-			this.loadMemberSession();
-			if(!this.memberSession){
-				this.warning('請登入')
-			} else {
-	 			this.isChatOpen = true;
-	 			this.getChatRoom();
-	 			this.getMessageByMem();
-			}
-		},
-		closeChatRoom() {
-			this.isChatOpen = false;
-			if(this.stompClient){
-				this.stompClient.disconnect(() => console.log('Disconnected'));
-				this.stompClient = null;
-			}
-			if(this.socket){
-				this.socket.close();
-				this.socket = null;
-			}
-		},
-		sendMessage() {
-			if (!this.msgContent) return;
-		    if (!this.stompClient || !this.roomUrl) return;
-		    const msg = {
-		        memId: this.memId,
-		        memName: this.memName,
-		        empId: this.empId,
-		        msgContent: this.msgContent,
-				roomId: this.roomId,
-		        roomUrl: this.roomUrl,
-				msgDirection: this.msgDirection
-		    };
-		    this.stompClient.send('/app/chat/' + this.roomUrl, {}, JSON.stringify(msg));
-		    // 不在本地先 append：等後端存檔成功並廣播回 /topic/chat/{roomUrl} 時再顯示，
-		    // 跟客服端行為一致，也避免重複顯示；失敗時會從 /user/queue/errors 收到通知
-		    this.msgContent = '';
-		},
-		appendMessage(msg) {
-		    const html = this.renderMessage(msg);
-		    if (!html) return;
-		    $('#chatMessages').append(html);
-		    this.scrollToBottom();
-		},
-		renderMessage(msg) {
-		    if (msg.direction === 0) {
-		        return `
-		            <div class="message chat-left">
-		                <div class="avatar">
-		                    <span class="first-char">
-		                        ${msg.empName ? msg.empName.charAt(0) : ''}
-		                    </span>
-		                </div>
-		                <div class="message-left-text">${msg.content}</div>
-		            </div>
-		        `;
-		    }
-		    if (msg.direction === 1) {
-		        return `
-		            <div class="message chat-right">
-		                <div class="message-right-text">${msg.content}</div>
-		            </div>
-		        `;
-		    }
-		    return '';
-		},
-	    normalizeMessage(raw) {
-	        return {
-	            direction: Number(raw.MSG_DIRECTION ?? raw.msgDirection),
-	            content: raw.MSG_CONTENT ?? raw.msgContent,
-	            empName: raw.EMP_NAME ?? raw.empName ?? ''
-	        };
-	    },
-		scrollToBottom() {
-		    const chat = document.getElementById('chatMessages');
-		    chat.scrollTo({
-		        top: chat.scrollHeight,
-		        behavior: 'smooth'
-		    });
-		},
-		getChatRoom() {
-			axios.post('/getChatRoom',{
-				memId: this.memId
-			})
-			.then(response => {
-				if (response.data.code == "200") {
-					this.empId = response.data.result[0].EMP_ID;
-					this.empName = response.data.result[0].EMP_NAME;
-					this.roomId = response.data.result[0].ROOM_ID;
-					this.roomUrl = response.data.result[0].ROOM_URL;
-					this.connectChatRoom();
-				}
-			})
-			.catch(error => {
-				console.log(error);
-				alert("執行失敗");
-			});
-		},
-		getMessageByMem() {
-			$('#chatMessages').empty();
-		    axios({
-		        method: 'post',
-		        url: '/getMessageByMem',
-		        headers: { 'Content-Type': 'application/json' },
-		        data: {
-		            memId: this.memId,
-		            empId: this.empId
-		        }
-		    })
-			.then(response => {
-				if (response.data.code == "200") {
-					const list = response.data.result;
-					let html = '';
-					list.forEach(raw => {
-						const msg = this.normalizeMessage(raw);
-					    html += this.renderMessage(msg);
-					});
-					$('#chatMessages').append(html);
-					this.scrollToBottom();
-				}
-			})
-			.catch(error => {
-				console.log(error);
-				alert("執行失敗");
-			});
-		},
-		connectChatRoom() {
-		    if (!this.roomUrl) return;
-		    // 建立連線
-		    this.socket = new SockJS('/ws-chat');
-		    this.stompClient = Stomp.over(this.socket);
-		    // 關閉 debug 訊息
-		    this.stompClient.debug = () => {};
-		    this.stompClient.connect({}, (frame) => {
-		        this.stompClient.subscribe(
-		            '/topic/chat/' + this.roomUrl,
-		            (message) => {
-		                const raw = JSON.parse(message.body);
-						const msg = this.normalizeMessage(raw);
-						this.appendMessage(msg);
-		            }
-		        );
-		        // 後端 @MessageExceptionHandler 的錯誤通知（只會送給自己）
-		        this.stompClient.subscribe(
-		            '/user/queue/errors',
-		            (message) => {
-		                const body = JSON.parse(message.body);
-		                this.warning(body.message || '訊息傳送失敗');
-		            }
-		        );
-		    });
-		},
-		loadMemberSession() {
-			var memberSession = localStorage.getItem('memberSession');
-			if (memberSession) {
-				this.updateSession(JSON.parse(memberSession));
-			}
-		},
-		updateSession(memberSession) {
-			this.memberSession = memberSession;
-			this.memId = memberSession.memId;
-			this.memName = memberSession.memName;
-			this.memAccount = memberSession.memAccount;
-			this.memEmail = memberSession.memEmail;
-			this.memGoogleUid = memberSession.memGoogleUid;
-		},
-		warning(message) {
-			swal({
-				title: message,
-				type: "warning",
-				confirmButtonColor: "#DD6B55",
-				confirmButtonText: "確定",
-				closeOnConfirm: false
-			});
-		}
-	},
-	mounted() {
-		this.loadMemberSession();
-	}
-});
+<div v-cloak class="hc">
+    <button v-if="!site.chatOpen" type="button" class="hc-open" :aria-label="unread ? '線上客服，' + unread + ' 則新訊息' : '線上客服'" @click="open"><i class="material-icons">chat</i><span v-if="unread" class="hc-unread">{{ unread }}</span></button>
+    <section v-else class="hc-window" aria-label="線上客服" @keydown.esc="close">
+        <div class="hc-head">
+            <div>線上客服<span v-if="empName">　{{ empName }}</span><small :class="{ on: connected }">{{ connected ? '已連線' : '連線中，請稍候' }}</small></div>
+            <button type="button" aria-label="收起對話" @click="close"><i class="material-icons">close</i></button>
+        </div>
+        <div ref="list" class="hc-list" aria-live="polite">
+            <p v-if="loaded && !messages.length" class="hc-hint">您好，請留下想詢問的內容。<br>客服時間 10:00-17:00</p>
+            <p v-if="!site.chatOnline" class="hc-hint">客服目前不在線上，您可以先留言，我們上線後會回覆。</p>
+            <div v-for="(message, index) in messages" :key="index" class="hc-msg" :class="{ mine: message.mine }"><p>{{ message.content }}</p><time>{{ message.time }}</time></div>
+        </div>
+        <form class="hc-form" @submit.prevent="send">
+            <input ref="input" v-model="content" type="text" maxlength="500" placeholder="輸入訊息" aria-label="輸入訊息" autocomplete="off">
+            <button type="submit" :disabled="!connected || !content.trim()">送出</button>
+        </form>
+    </section>
+</div>
 
+<script>
+(function () {
+    const { site, api, openChat, toast } = Site
+
+    // 這次瀏覽開過對話：重新整理或換頁後自動連線，才收得到客服的回覆
+    const CHAT_USED_KEY = 'chatUsed'
+
+    new Vue({
+        el: '.hc',
+        data() {
+            return {
+                site,
+                messages: [],
+                content: '',
+                empName: '',
+                unread: 0,
+                loaded: false,
+                connected: false
+            }
+        },
+        computed: {
+            memId() {
+                return this.site.member ? this.site.member.memId : null
+            }
+        },
+        watch: {
+            memId(id) {
+                this.disconnect()
+                if (!id) {
+                    sessionStorage.removeItem(CHAT_USED_KEY)
+                } else if (sessionStorage.getItem(CHAT_USED_KEY)) {
+                    this.connect()
+                }
+            },
+            'site.chatOpen'(isOpen) {
+                if (!isOpen) return
+                this.unread = 0
+                sessionStorage.setItem(CHAT_USED_KEY, '1')
+                this.connect()
+                this.scrollToBottom()
+                this.$nextTick(() => this.$refs.input.focus())
+            }
+        },
+        methods: {
+            open() {
+                openChat()
+            },
+            close() {
+                this.site.chatOpen = false
+            },
+            async connect() {
+                if (this.client || this.connecting) return
+                this.connecting = true
+                const memId = this.memId
+                try {
+                    const room = (await api('/getChatRoom', {}))[0]
+                    if (memId !== this.memId) return
+                    this.room = room
+                    this.empName = room.EMP_NAME || ''
+                    this.start()
+                } catch (error) {
+                    toast(error.message, true)
+                    if (this.memId) this.retry()
+                } finally {
+                    this.connecting = false
+                }
+            },
+            start() {
+                const client = window.Stomp.over(new window.SockJS('/ws-chat'))
+                this.client = client
+                client.debug = () => {}
+                client.connect({}, () => {
+                    if (this.client !== client) return
+                    client.subscribe('/topic/chat/' + this.room.ROOM_URL, frame => this.receive(JSON.parse(frame.body)))
+                    client.subscribe('/user/queue/errors', frame => toast(JSON.parse(frame.body).message, true))
+                    this.connected = true
+                    this.loadHistory()
+                }, () => {
+                    // 斷線：稍後重新連線，連上後會補齊漏掉的訊息
+                    if (this.client !== client) return
+                    this.client = null
+                    this.connected = false
+                    this.retry()
+                })
+            },
+            retry() {
+                clearTimeout(this.retryTimer)
+                this.retryTimer = setTimeout(() => this.connect(), 4000)
+            },
+            disconnect() {
+                clearTimeout(this.retryTimer)
+                const client = this.client
+                this.client = null
+                this.room = null
+                this.connected = false
+                this.loaded = false
+                this.messages = []
+                this.unread = 0
+                this.content = ''
+                if (client) client.disconnect()
+            },
+            async loadHistory() {
+                const client = this.client
+                try {
+                    const history = (await api('/getMessageByMem', {})).map(this.normalize)
+                    if (this.client !== client) return
+                    // 讀取期間剛收到的訊息可能不在紀錄裡，要保留
+                    const lastId = history.length ? history[history.length - 1].id : 0
+                    this.messages = history.concat(this.messages.filter(item => item.id > lastId))
+                    this.loaded = true
+                    this.scrollToBottom()
+                } catch (error) {
+                    toast(error.message, true)
+                }
+            },
+            receive(raw) {
+                const message = this.normalize(raw)
+                if (this.messages.some(item => item.id === message.id)) return
+                this.messages.push(message)
+                if (!this.site.chatOpen && !message.mine) this.unread++
+                this.scrollToBottom()
+            },
+            // 歷史紀錄是資料庫欄位名稱，即時訊息是物件屬性名稱；發送方向 1 是會員，0 是客服
+            normalize(raw) {
+                return {
+                    id: raw.MSG_ID || raw.msgId,
+                    mine: Number(raw.MSG_DIRECTION ?? raw.msgDirection) === 1,
+                    content: raw.MSG_CONTENT || raw.msgContent,
+                    time: this.formatTime(raw.MSG_TIME || raw.msgTime)
+                }
+            },
+            // 即時訊息的時間是台灣時間、沒有標示時區，要補上才會和歷史紀錄一致
+            formatTime(value) {
+                const date = new Date(typeof value === 'string' && !value.includes('T') ? value.replace(' ', 'T') + '+08:00' : value)
+                const two = number => String(number).padStart(2, '0')
+                return isNaN(date) ? '' : (date.getMonth() + 1) + '/' + date.getDate() + ' ' + two(date.getHours()) + ':' + two(date.getMinutes())
+            },
+            // 不先顯示在畫面上：後端存檔成功並廣播回來才顯示，失敗會從 errors 收到通知
+            send() {
+                const content = this.content.trim()
+                if (!content || !this.connected) return
+                this.client.send('/app/chat/' + this.room.ROOM_URL, {}, JSON.stringify({
+                    memId: this.memId,
+                    memName: this.site.member.memName,
+                    empId: this.room.EMP_ID,
+                    roomId: this.room.ROOM_ID,
+                    roomUrl: this.room.ROOM_URL,
+                    msgContent: content,
+                    msgDirection: '1'
+                }))
+                this.content = ''
+            },
+            scrollToBottom() {
+                this.$nextTick(() => {
+                    const list = this.$refs.list
+                    if (list) list.scrollTop = list.scrollHeight
+                })
+            }
+        },
+        beforeDestroy() {
+            this.disconnect()
+        }
+    })
+})()
 </script>

@@ -97,9 +97,11 @@ public class EmployeeDao {
 		
 		String sql = " SELECT * FROM holiday_dessert.employee "
 				   + " WHERE EMP_ACCOUNT = ? "
+				   + " AND BINARY EMP_PASSWORD = ? "
 				   + " AND EMP_STATUS = '1' ";
 		
 		args.add(employee.getEmpAccount());
+		args.add(employee.getEmpPassword());
 		
 		List<Map<String, Object>> list = jdbcTemplate.queryForList(sql, args.toArray());
 		

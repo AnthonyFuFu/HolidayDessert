@@ -202,6 +202,7 @@ $(function() {
 	}
 	
     autosize($('textarea.auto-growth'));
+    if (!$('.datepicker').length) return; // 清單頁沒有日期欄位
     $('.datepicker').bootstrapMaterialDatePicker({
         format: 'YYYY-MM-DD',
         clearButton: true,

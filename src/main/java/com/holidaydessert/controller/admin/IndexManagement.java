@@ -69,18 +69,16 @@ public class IndexManagement {
 	
 
 	@RequestMapping(value = "/updateTheme" , method = {RequestMethod.GET, RequestMethod.POST})
-	public void updateTheme(HttpServletRequest pRequest, HttpServletResponse pResponse, HttpSession session, Model model) {
+	public void updateTheme(@SessionAttribute Employee employeeSession, HttpServletRequest pRequest, HttpServletResponse pResponse, HttpSession session, Model model) {
 		
-		String empId = pRequest.getParameter("empId")!=null ? pRequest.getParameter("empId") : "";
 		String empTheme = pRequest.getParameter("empTheme")!=null ? pRequest.getParameter("empTheme") : "";
 		
 		Employee employee = new Employee();
-		employee.setEmpId(empId);
+		employee.setEmpId(employeeSession.getEmpId()); // 只能改自己的主題
 		employee.setEmpTheme(empTheme);
 		
 		employeeService.updateTheme(employee);
 		
-		Employee employeeSession = (Employee) session.getAttribute("employeeSession");
 		employeeSession.setEmpTheme(empTheme);
 		session.setAttribute("employeeSession",employeeSession);
 		

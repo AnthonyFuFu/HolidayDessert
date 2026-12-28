@@ -66,6 +66,11 @@ HolidayDessert 是一套以甜點電商為情境的全端練習／實戰專案�
 - 收藏清單（`CollectionController`）
 - 表單／留言（`FormController`）
 - 即時客服聊天室（`ChatRoomController`，WebSocket）
+- 導覽列、商品、購物車、結帳與會員中心（`ShopController`、`ShopService`，路徑 `/shop/**`）
+  - Java 版與 Vue 版前台共用；會員一律取自登入的 session，不接受前端傳來的會員 ID
+  - 結帳只有貨到付款；運費在後台右側的「設定」修改，沒有設定過時使用 `shop.delivery-fee`（預設 100）
+  - 頁面：`products.html`、`news.html`、`guide.html`、`cart.html`、`member/center.html`，共用狀態在 `front/js/site.js`
+  - `header.css`、`chat.css`、`shop.css`、`index.css`、`login.css` 與 Vue 專案內容相同，修改時兩邊要一起改
 - 搶票 API（`TicketController`）
 - 公司資訊、通用 CRUD 查詢（`CompanyInformationController`、`CRUDController`）
 
@@ -81,6 +86,14 @@ HolidayDessert 是一套以甜點電商為情境的全端練習／實戰專案�
 - 票務活動管理、座位配置、搶票測試（`TicketManagement`）
 - 公司資訊管理（`CompanyManagement`）
 - 後台登入（`LoginController`）
+- 每一頁共用的功能（`AdminToolController`、`static/admin/js/load/admin-tools.js`）：
+  - 鈴鐺：未讀的客服訊息與新的聯絡表單；旗子：待處理與配送中的訂單、等待審核的排班。每 10 秒更新，新的項目會跳出提示、播放音效，也可以開啟桌面通知
+  - 搜尋功能、訂單、會員與商品
+  - 設定：個人的提醒方式、客服是否在線上、運費（只有最高管理員能改），存在 `system_setting`
+  - 個人資料與修改密碼
+- 訂單可以查看內容並改狀態（未完成 → 配送中 → 已完成，或取消）；取消時退回優惠券
+- 會員可以停權與恢復；聯絡表單與顧客評論在會員管理的分頁
+- 以上功能只會顯示與允許員工有權限的項目
 
 ### 🧰 其他能力
 - AWS S3 分片上傳與檔案切片轉送（`S3Controller`）
@@ -172,6 +185,8 @@ flowchart TD
 - 每位會員**只會有一間聊天室**（`chat_room.MEM_ID` 為 UNIQUE），第一次開啟時才建立（get-or-create），同時建立撞到 UNIQUE 時改為取得既有房間。
 - 房間代碼使用 UUID，避免出現 `/` 等破壞 STOMP 路徑的字元。
 - 客服在後台點選房間即「認領」（`chat_room.EMP_ID`），誰先點誰負責。
+- `chat_room.ROOM_UPDATE_STATUS` 是客服未讀的訊息數，客服打開對話或回覆時歸零。
+- 發送者以連線時的登入狀態為準：會員只能在自己的聊天室發言，客服要登入後台。
 - 訊息由後端存檔成功後才廣播，發送失敗時透過 `/user/queue/errors` 只通知發送者本人。
 
 ---
@@ -198,7 +213,9 @@ src/main/resources/
 ├── static/              # 前後台靜態資源（admin、front、member、load、assets）
 └── templates/           # Thymeleaf 樣板（admin、front）
 
-holiday_dessert分大小寫.sql  # 資料庫建表與範例資料（唯一的 SQL 來源）
+holiday_dessert分大小寫.sql  # 資料庫建表與範例資料（唯一的建表來源）
+holiday_dessert_移除網址前綴.sql  # 舊資料庫更新選單與圖片路徑
+holiday_dessert_後台設定.sql  # 舊資料庫新增後台設定表
 ```
 
 ---
@@ -228,7 +245,11 @@ spring:
 
 依實際環境調整資料庫帳密、Redis 連線、S3、上傳檔案路徑（`admin.upload.file.path`）、log 路徑（`logback.logdir`）與 Google OAuth2 用戶端資訊等欄位。
 
-資料庫請執行 [holiday_dessert分大小寫.sql](holiday_dessert分大小寫.sql) 初始化。
+資料庫請執行 [holiday_dessert分大小寫.sql](holiday_dessert分大小寫.sql) 初始化；可以重複執行，但會清空原本的資料。
+
+網址拿掉 `/holidayDessert` 之前就建立的資料庫，若要保留資料，改執行 [holiday_dessert_移除網址前綴.sql](holiday_dessert_移除網址前綴.sql) 更新選單與圖片路徑。
+
+既有的資料庫沒有 `system_setting` 時，執行 [holiday_dessert_後台設定.sql](holiday_dessert_後台設定.sql) 新增這張表，不會動到其他資料。
 
 > ⚠️ 此腳本會先 `DROP` 所有資料表再重建，執行後既有資料會被清除。
 

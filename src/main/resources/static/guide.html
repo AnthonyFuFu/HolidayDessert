@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/front/css/header.css">
+    <link rel="stylesheet" href="/front/css/footer.css">
+    <link rel="stylesheet" href="/front/css/all.css">
+    <link rel="stylesheet" href="/front/css/main.css">
+    <link rel="stylesheet" href="/front/css/shop.css">
+    <link rel="stylesheet" href="/front/css/chat.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" type="text/css">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.7/axios.min.js" integrity="sha512-NQfB/bDaB8kaSXF8E77JjhHG5PM6XVRxvHzkZiwl3ddWCEPBa23T76MuWSwAJdMGJnmQqM0VeY9kFszsrBEFrQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="/front/js/lib/vue.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <script src="/front/js/site.js"></script>
+    <title>購物說明｜假日甜點</title>
+</head>
+<body>
+    <div id="header"></div>
+
+    <main v-cloak id="guide" class="hs hs-member">
+        <h1>購物說明</h1>
+        <article id="order" class="hs-card hs-article">
+            <h2>訂購方式</h2>
+            <ol>
+                <li><a href="/member/register.html">註冊會員</a>並完成信箱認證，或用 Google 帳號登入。</li>
+                <li>在<a href="/products.html">商品頁</a>選擇甜點，按「加入購物車」。</li>
+                <li>到<a href="/cart.html">購物車</a>確認數量，填寫收件資料後送出訂單。</li>
+                <li>在會員選單的「我的訂單」查看訂單狀態。</li>
+            </ol>
+        </article>
+        <article id="delivery" class="hs-card hs-article">
+            <h2>付款與配送</h2>
+            <ul>
+                <li>付款方式：貨到付款。</li>
+                <li>取貨方式：宅配到府或超商取貨。</li>
+                <li v-if="site.ready">運費：每筆訂單 ${{ site.deliveryFee }}。</li>
+                <li>需要修改或取消訂單時，請使用線上客服或撥打 <a href="tel:034782389">(03)4782389</a>。</li>
+            </ul>
+        </article>
+    </main>
+
+    <div id="footer"></div>
+    <script>
+        $("#header").load("/load/header.html");
+        $("#footer").load("/load/footer.html");
+    </script>
+    <script src="/front/js/guide.js"></script>
+</body>
+</html>

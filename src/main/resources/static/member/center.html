@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/front/css/header.css">
+    <link rel="stylesheet" href="/front/css/footer.css">
+    <link rel="stylesheet" href="/front/css/all.css">
+    <link rel="stylesheet" href="/front/css/main.css">
+    <link rel="stylesheet" href="/front/css/shop.css">
+    <link rel="stylesheet" href="/front/css/chat.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" type="text/css">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.7/axios.min.js" integrity="sha512-NQfB/bDaB8kaSXF8E77JjhHG5PM6XVRxvHzkZiwl3ddWCEPBa23T76MuWSwAJdMGJnmQqM0VeY9kFszsrBEFrQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="/front/js/lib/vue.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <script src="/front/js/site.js"></script>
+    <title>會員中心｜假日甜點</title>
+</head>
+<body>
+    <div id="header"></div>
+
+    <main v-cloak id="center" class="hs hs-member">
+        <h1>會員中心</h1>
+        <div v-if="!site.ready" class="hs-empty">載入中</div>
+        <div v-else-if="!site.member" class="hs-empty">
+            <p>請先登入</p>
+            <a href="/member/login.html?next=/member/center" class="hs-btn">登入</a>
+        </div>
+        <div v-else>
+            <div class="hs-chips" role="group" aria-label="會員功能">
+                <button v-for="item in tabs" :key="item.key" type="button" :class="{ active: tab === item.key }" :aria-pressed="String(tab === item.key)" @click="tab = item.key">{{ item.name }}</button>
+            </div>
+
+            <form v-if="tab === 'profile'" class="hs-card hs-form hs-two" @submit.prevent="saveProfile">
+                <label class="full"><span>信箱（登入帳號，不能修改）</span><input :value="site.member.memEmail" type="email" disabled></label>
+                <label><span>姓名</span><input v-model="profile.memName" type="text" maxlength="45" autocomplete="name" required></label>
+                <label><span>手機</span><input v-model="profile.memPhone" type="tel" maxlength="10" pattern="09[0-9]{8}" title="09 開頭的 10 碼手機號碼" autocomplete="tel"></label>
+                <label><span>性別</span>
+                    <select v-model="profile.memGender">
+                        <option value="">不提供</option>
+                        <option value="f">女</option>
+                        <option value="m">男</option>
+                    </select>
+                </label>
+                <label><span>生日</span><input v-model="profile.memBirthday" type="date" min="1900-01-01" :max="today" autocomplete="bday"></label>
+                <label class="full"><span>地址</span><input v-model="profile.memAddress" type="text" maxlength="100" autocomplete="street-address"></label>
+                <div class="full"><button type="submit" class="hs-btn" :disabled="busy">儲存</button></div>
+            </form>
+
+            <form v-if="tab === 'password'" class="hs-card hs-form" @submit.prevent="savePassword">
+                <p v-if="!site.member.hasPassword">目前使用 Google 登入。設定密碼後，也可以用信箱和密碼登入。</p>
+                <label v-if="site.member.hasPassword"><span>目前的密碼</span><input v-model="password.current" type="password" maxlength="20" autocomplete="current-password" required></label>
+                <label><span>新密碼（6 到 20 個英文、數字或符號）</span><input v-model="password.password" type="password" minlength="6" maxlength="20" autocomplete="new-password" required></label>
+                <label><span>再輸入一次新密碼</span><input v-model="password.again" type="password" maxlength="20" autocomplete="new-password" required></label>
+                <div><button type="submit" class="hs-btn" :disabled="busy">更新密碼</button></div>
+            </form>
+
+            <div v-if="tab === 'orders'">
+                <article v-for="order in orders" :key="order.ORD_ID" class="hs-card hs-order">
+                    <header><b>訂單編號 {{ order.ORD_ID }}</b><span class="hs-status">{{ orderStatus[order.ORD_STATUS] }}</span></header>
+                    <small>{{ order.ORD_CREATE }}</small>
+                    <ul>
+                        <li v-for="(item, index) in order.ITEMS" :key="index"><span>{{ item.PD_NAME }} × {{ item.ORDD_NUMBER }}</span><span>${{ item.ORDD_DISCOUNT_PRICE * item.ORDD_NUMBER }}</span></li>
+                        <li v-if="order.ORD_SUBTOTAL > order.ORD_TOTAL"><span>優惠券</span><span>-${{ order.ORD_SUBTOTAL - order.ORD_TOTAL }}</span></li>
+                        <li><span>運費</span><span>${{ order.ORD_DELIVERY_FEE }}</span></li>
+                        <li><b>總計</b><b>${{ order.ORD_TOTAL + order.ORD_DELIVERY_FEE }}</b></li>
+                    </ul>
+                    <p>{{ order.ORD_PAYMENT ? '信用卡' : '貨到付款' }}，{{ order.ORD_DELIVERY ? '宅配' : '超商取貨' }}：{{ order.ORD_ADDRESS }}</p>
+                    <p>收件人：{{ order.ORD_RECIPIENT }}　{{ order.ORD_RECIPIENT_PHONE }}</p>
+                    <p v-if="order.ORD_NOTE">備註：{{ order.ORD_NOTE }}</p>
+                </article>
+                <div v-if="!orders.length" class="hs-empty">{{ status || '還沒有訂單' }}</div>
+            </div>
+
+            <div v-if="tab === 'coupons'">
+                <article v-for="coupon in coupons" :key="coupon.MEM_CP_ID" class="hs-card hs-order">
+                    <header><b>{{ coupon.CP_NAME }}</b><b>折 ${{ coupon.CP_DISCOUNT }}</b></header>
+                    <small>使用期限 {{ coupon.MEM_CP_END }}</small>
+                </article>
+                <div v-if="!coupons.length" class="hs-empty">{{ status || '目前沒有可以使用的優惠券' }}</div>
+            </div>
+        </div>
+    </main>
+
+    <div id="footer"></div>
+    <script>
+        $("#header").load("/load/header.html");
+        $("#footer").load("/load/footer.html");
+    </script>
+    <script src="/front/js/center.js"></script>
+</body>
+</html>

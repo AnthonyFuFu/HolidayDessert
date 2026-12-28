@@ -37,7 +37,7 @@ $(function() {
 				searching: false,
 				orderable: true,
 				render: function(data, type, row, meta) {
-					return row.ORD_ID;
+					return `<button type="button" class="btn btn-xs btn-primary order-open" data-id="${row.ORD_ID}">${row.ORD_ID} 查看</button>`;
 				}
 			},
 			{

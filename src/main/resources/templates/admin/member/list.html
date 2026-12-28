@@ -51,9 +51,11 @@
                                     <!-- Nav tabs -->
                                     <ul class="nav nav-tabs tab-nav-right" role="tablist">
                                         <li role="presentation" class="active"><a href="#member_animation" data-toggle="tab">會員清單</a></li>
-                                        <li role="presentation"><a href="#message_animation" data-toggle="tab">通訊紀錄</a></li>
+                                        <li role="presentation"><a href="#message_animation" data-toggle="tab">客服訊息</a></li>
                                         <li role="presentation"><a href="#receipt_information_animation" data-toggle="tab">收貨資訊</a></li>
                                         <li role="presentation"><a href="#cart_animation" data-toggle="tab">會員購物車</a></li>
+                                        <li role="presentation"><a href="#form_animation" data-toggle="tab">聯絡表單</a></li>
+                                        <li role="presentation"><a href="#comment_animation" data-toggle="tab">顧客評論</a></li>
                                     </ul>
                                     <!-- Tab panes -->
                                     <div class="tab-content">
@@ -70,6 +72,7 @@
                                             				<th>地址</th>
                                             				<th>生日</th>
                                             				<th>性別</th>
+                                            				<th>狀態</th>
                                         				</tr>
                                     				</thead>
                                 				</table>
@@ -85,6 +88,7 @@
 														</div>
 														<div class="content">
 															<div class="number" th:text="${chatRoom.MEM_NAME}"></div>
+															<span class="chat-unread" th:text="${chatRoom.ROOM_UPDATE_STATUS}" th:hidden="${chatRoom.ROOM_UPDATE_STATUS == 0}"></span>
 															<div class="text" th:text="${'共'+chatRoom.MSG_COUNT+'則訊息'}"></div>
 														</div>
 													</div>
@@ -126,6 +130,35 @@
                                 				</table>
                             				</div>
                                         </div>
+                                        <div role="tabpanel" class="tab-pane fade" id="form_animation">
+                                        	<div class="table-responsive">
+                                				<table id="form-table" class="table table-bordered table-striped table-hover basic-dataTable dataTable">
+                                    				<thead>
+                                        				<tr>
+                                            				<th>時間</th>
+                                            				<th>姓名</th>
+                                            				<th>電話</th>
+                                            				<th>信箱</th>
+                                            				<th>內容</th>
+                                        				</tr>
+                                    				</thead>
+                                				</table>
+                            				</div>
+                                        </div>
+                                        <div role="tabpanel" class="tab-pane fade" id="comment_animation">
+                                        	<div class="table-responsive">
+                                				<table id="comment-table" class="table table-bordered table-striped table-hover basic-dataTable dataTable">
+                                    				<thead>
+                                        				<tr>
+                                            				<th>時間</th>
+                                            				<th>姓名</th>
+                                            				<th>內容</th>
+                                            				<th>首頁顯示</th>
+                                        				</tr>
+                                    				</thead>
+                                				</table>
+                            				</div>
+                                        </div>
                                         
                                     </div>
                                 </div>
@@ -147,6 +180,7 @@
 <script th:src="@{/admin/js/member/chat-room.js}"></script>
 <script th:src="@{/admin/js/member/receipt-information.js}"></script>
 <script th:src="@{/admin/js/member/cart.js}"></script>
+<script th:src="@{/admin/js/member/feedback.js}"></script>
 
 </body>
 </html>

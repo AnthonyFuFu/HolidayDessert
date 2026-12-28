@@ -106,6 +106,21 @@
             </div>
         </div>
     </section>
+<!-- 訂單內容 -->
+<div class="modal fade" id="orderModal" tabindex="-1" role="dialog" aria-labelledby="orderModalTitle">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="orderModalTitle"></h4>
+            </div>
+            <div class="modal-body" id="orderModalBody"></div>
+            <div class="modal-footer">
+                <span id="orderActions"></span>
+                <button type="button" class="btn btn-link" data-dismiss="modal">關閉</button>
+            </div>
+        </div>
+    </div>
+</div>
 <div th:insert="~{admin/load/js :: js}"></div>
 <div th:insert="~{admin/load/js :: jquery-datatable}"></div>
 <div th:insert="~{admin/load/js :: chat}"></div>
@@ -113,6 +128,7 @@
 <script th:src="@{/admin/js/admin.js}"></script>
 <script th:src="@{/admin/js/order/order.js}"></script>
 <script th:src="@{/admin/js/order/order-detail.js}"></script>
+<script th:src="@{/admin/js/order/order-status.js}"></script>
 </body>
 </html>
 	

@@ -5,12 +5,12 @@
 			<div class="chat-container" style="display:none;">
 				<div class="chat-header">
 					<span id="member-name"></span>
-					<button type="button" class="chat-close" id="closeChatRoom">&times;</button>
+					<button type="button" class="chat-close" id="closeChatRoom" aria-label="關閉">&times;</button>
 				</div>
 				<div class="chat-messages" id="chatMessages"></div>
 				<div class="chat-input">
-					<input id="msgContent" type="text" placeholder="Type your message...">
-					<button id="sendMessage" type="button" class="send-message">Send</button>
+					<input id="msgContent" type="text" placeholder="輸入訊息" aria-label="輸入訊息" maxlength="500" autocomplete="off">
+					<button id="sendMessage" type="submit" class="send-message">傳送</button>
 				</div>
 			</div>
 		</form>

@@ -1,164 +1,189 @@
-body {
-	font-family: Arial, sans-serif;
-	margin: 0;
-	padding: 0;
+/* 線上客服：Java 版（static/front/css）與 Vue 版（src/css）使用相同內容，修改時兩邊要一起改 */
+.hc {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 1.5rem;
+    text-align: left;
 }
 
-.chat-container {
-	position: fixed;
-	right: 20px;
-	bottom: 0;
-	max-width: 600px;
-	margin: auto;
-	border: 1px solid #ccc;
-	border-radius: 5px;
-	box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-	z-index: 999;
-	background-color: #fff;
+.hc button {
+    margin: 0;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
 }
 
-.chat-header {
-	background-color: #4267B2;
-	color: #fff;
-	padding: 10px;
-	text-align: center;
-	border-top-left-radius: 5px;
-	border-top-right-radius: 5px;
-	font-size: 14px;
+.hc-open {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #FFBD5B;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
+    color: #201E2D;
 }
 
-.chat-messages {
-	padding: 10px;
-	height: 300px;
-	overflow-y: scroll;
+.hc-unread {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 22px;
+    padding: 0 6px;
+    border-radius: 11px;
+    background: #c8372d;
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: bold;
+    line-height: 22px;
 }
 
-.message {
-	margin-bottom: 10px;
-	border-radius: 5px;
-	word-wrap: break-word;
+.hc-window {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    width: 370px;
+    height: min(560px, calc(100vh - 110px));
+    overflow: hidden;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .3);
+    color: #201E2D;
 }
 
-.chat-left {
-	text-align: left;
-	display: flex;
-	align-items: flex-start;
+.hc-head {
+    display: flex;
+    align-items: center;
+    padding: 12px 8px 12px 18px;
+    background: #201E2D;
+    color: #fff;
 }
 
-.chat-right {
-	display: flex;
-	justify-content: flex-end;
-	align-items: flex-end;
+.hc-head div {
+    flex: 1;
+    min-width: 0;
 }
 
-.avatar {
-	min-width: 40px;
-	min-height: 40px;
-	border-radius: 50%;
-	margin-right: 10px;
-	background-color: #ccc;
-	display: flex;
-	justify-content: center;
-	align-items: center;
+.hc-head small {
+    display: block;
+    color: #b9b6c6;
+    font-size: 1.2rem;
 }
 
-.avatar img {
-	max-width: 100%;
-	border-radius: 50%;
+.hc-head small.on {
+    color: #8fd6a0;
 }
 
-.avatar .first-char {
-  font-size: 22px;
-  font-family: "Microsoft JhengHei", sans-serif;
-  color: #999;
-  font-weight: bold;
+.hc-head button {
+    display: flex;
+    padding: 10px;
+    background: none;
+    color: #fff;
 }
 
-.message-left-text {
-	padding: 5px 10px;
-	background-color: #f1f0f0;
-	max-width: 70%;
-	border-radius: 5px;
-	font-size: 14px;
-	color: #383838;
-  	font-family: Charcoal,monospace,sans-serif;
+.hc-list {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #f7f6f3;
 }
 
-.message-right-text {
-	padding: 5px 10px;
-	color: #fff;
-	background-color: #89a8eb;
-	max-width: 70%;
-	border-radius: 10px;
-	text-align: right;
-	font-size: 14px;
-  	font-family: Charcoal,monospace,sans-serif;
-	/* 將文本靠右對齊 */
+.hc-hint {
+    margin: 24px 0;
+    color: #75727f;
+    text-align: center;
 }
 
-.chat-input {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	padding: 10px;
+.hc-msg {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 12px;
 }
 
-.chat-input input[type="text"] {
-	flex: 1;
-	padding: 8px;
-	border-radius: 20px;
-	border: 1px solid #ccc;
-	outline: none;
-	min-width: 60px;
+.hc-msg p {
+    max-width: 82%;
+    margin: 0;
+    padding: 9px 14px;
+    border-radius: 4px 14px 14px 14px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .1);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
 }
 
-.chat-input button {
-	padding: 8px 20px;
-	margin: 0 10px;
-	background-color: #4267B2;
-	color: #fff;
-	border: none;
-	border-radius: 20px;
-	cursor: pointer;
-	outline: none;
-	min-width: 30px;
+.hc-msg.mine {
+    align-items: flex-end;
 }
 
-.chat-input button:hover {
-	background-color: #405d9b;
-}
-.chat-close {
-	float: right;
-	background: none;
-	border: none;
-	font-size: 16px;
-	cursor: pointer;
-	line-height: 1;
-	color: #fff;
+.hc-msg.mine p {
+    border-radius: 14px 4px 14px 14px;
+    background: #FFDFAD;
 }
 
-.chat-close:hover {
-	color: #000;
+.hc-msg time {
+    margin-top: 3px;
+    color: #75727f;
+    font-size: 1.1rem;
 }
 
-.btn-msg {
-	width: 50px;
-	height: 50px;
-	border-radius: 50%;
-	background-color: #4267B2;
-	display: grid;
-	justify-content: center;
-	align-items: center;
-	position: fixed;
-	right: 20px;
-	bottom: 20px;
-	text-decoration: none;
-	line-height: 1;
-	z-index: 999;
+.hc-form {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid #e6e3dc;
 }
 
-.btn-msg i {
-	color: #fff;
-	font-size: 24px;
+.hc-form input {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    padding: 0 16px;
+    border: 1px solid #c9c5bb;
+    border-radius: 21px;
+    font: inherit;
+    font-size: 1.6rem; /* 小於 16px 時，iPhone 點輸入框會自動放大畫面 */
 }
 
+.hc-form button {
+    padding: 0 20px;
+    border-radius: 21px;
+    background: #201E2D;
+    color: #fff;
+    white-space: nowrap;
+}
+
+.hc-form button:disabled {
+    cursor: default;
+    opacity: .4;
+}
+
+.hc :focus-visible {
+    outline: 2px solid #b26a00;
+    outline-offset: 1px;
+}
+
+@media (max-width: 600px) {
+    .hc-window {
+        top: 60px;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: auto;
+        border-radius: 0;
+    }
+
+    .hc-open {
+        right: 14px;
+        bottom: 14px;
+    }
+}

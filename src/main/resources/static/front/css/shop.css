@@ -1,0 +1,559 @@
+/* 商品、最新消息、購物說明、購物車、會員中心：Java 版（static/front/css）與 Vue 版（src/css）使用相同內容，修改時兩邊要一起改 */
+[v-cloak] {
+    display: none;
+}
+
+.hs {
+    max-width: 1200px;
+    min-height: calc(100vh - 64px);
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    color: #201E2D;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 1.6rem;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.hs h1 {
+    margin: 0 0 24px;
+    font-size: 2.8rem;
+    letter-spacing: 2px;
+}
+
+.hs h2 {
+    margin: 0 0 16px;
+    font-size: 2rem;
+}
+
+.hs p {
+    margin: 0 0 12px;
+}
+
+.hs small {
+    color: #6b6876;
+    font-size: 1.3rem;
+}
+
+.hs a {
+    color: #8a5200;
+}
+
+.hs :focus-visible {
+    outline: 2px solid #b26a00;
+    outline-offset: 2px;
+}
+
+.hs input,
+.hs select,
+.hs textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: 9px 14px;
+    border: 1px solid #c9c5bb;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+
+.hs input[type="radio"] {
+    width: 18px;
+    min-height: 18px;
+    margin: 0;
+}
+
+.hs input:disabled {
+    background: #f2f0eb;
+    color: #6b6876;
+}
+
+.hs button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.hs-btn,
+.hs a.hs-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 46px;
+    padding: 8px 26px;
+    border: 0;
+    border-radius: 23px;
+    background: #201E2D;
+    color: #fff;
+    text-decoration: none;
+}
+
+.hs-btn:hover,
+.hs a.hs-btn:hover {
+    background: #3a3650;
+}
+
+.hs-btn:disabled {
+    cursor: default;
+    opacity: .5;
+}
+
+.hs-btn .material-icons {
+    font-size: 20px;
+}
+
+.hs-btn.wide {
+    width: 100%;
+}
+
+.hs-card {
+    padding: 26px;
+    border: 1px solid #e6e3dc;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.hs-empty {
+    padding: 70px 20px;
+    text-align: center;
+}
+
+.hs-empty .material-icons {
+    display: block;
+    margin-bottom: 12px;
+    color: #c9c5bb;
+    font-size: 56px;
+}
+
+/* 分類按鈕與會員中心的分頁 */
+.hs-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.hs-chips button {
+    min-height: 42px;
+    padding: 6px 20px;
+    border: 1px solid #c9c5bb;
+    border-radius: 21px;
+    background: #fff;
+    color: inherit;
+}
+
+.hs-chips button:hover {
+    border-color: #201E2D;
+}
+
+.hs-chips button.active {
+    border-color: #201E2D;
+    background: #201E2D;
+    color: #fff;
+}
+
+/* 商品 */
+.hs-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 26px;
+}
+
+.hs-find {
+    display: flex;
+    gap: 10px;
+}
+
+.hs-find input {
+    width: 220px;
+}
+
+.hs-find select {
+    width: 150px;
+}
+
+.hs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 24px;
+}
+
+.hs-product {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #e6e3dc;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.hs-product > img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.hs-product > div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 18px;
+}
+
+.hs-product h2 {
+    margin: 2px 0 6px;
+    font-size: 1.8rem;
+}
+
+.hs-product p {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #6b6876;
+    font-size: 1.4rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.hs-price {
+    margin-top: auto;
+    padding-bottom: 14px;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.hs-price del {
+    margin-left: 6px;
+    color: #6b6876;
+    font-size: 1.4rem;
+    font-weight: normal;
+}
+
+/* 最新消息、購物說明 */
+.hs-article {
+    margin-bottom: 20px;
+    scroll-margin-top: 84px;
+}
+
+.hs-article img {
+    float: right;
+    width: 240px;
+    margin: 0 0 12px 24px;
+    border-radius: 10px;
+}
+
+.hs-article p {
+    white-space: pre-line;
+}
+
+.hs-article::after {
+    content: '';
+    display: block;
+    clear: both;
+}
+
+.hs-article li {
+    margin-bottom: 8px;
+}
+
+/* 購物車 */
+.hs-cart {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    align-items: start;
+    gap: 28px;
+}
+
+.hs-line {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr) auto 100px 44px;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid #e6e3dc;
+}
+
+.hs-line img {
+    width: 92px;
+    height: 92px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+.hs-line b {
+    display: block;
+}
+
+.hs-line .total {
+    font-weight: bold;
+    text-align: right;
+}
+
+.hs-qty {
+    display: flex;
+    align-items: center;
+    border: 1px solid #c9c5bb;
+    border-radius: 22px;
+}
+
+.hs-qty button,
+.hs-remove {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+}
+
+.hs-qty button:disabled {
+    cursor: default;
+    opacity: .3;
+}
+
+.hs-qty span {
+    min-width: 28px;
+    text-align: center;
+}
+
+.hs-remove:hover {
+    color: #a3322b;
+}
+
+.hs-form {
+    display: grid;
+    gap: 16px;
+}
+
+.hs-form label > span,
+.hs-form legend {
+    display: block;
+    margin-bottom: 5px;
+    padding: 0;
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+.hs-form fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.hs-radio {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+}
+
+.hs-form .hs-radio label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+}
+
+.hs-sum {
+    margin: 0;
+    padding: 16px 0 0;
+    border-top: 1px solid #e6e3dc;
+}
+
+.hs-sum div {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+}
+
+.hs-sum dd {
+    margin: 0;
+}
+
+.hs-sum .pay {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+/* 會員中心 */
+.hs-member {
+    max-width: 860px;
+}
+
+.hs-member .hs-chips {
+    margin-bottom: 22px;
+}
+
+.hs-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hs-two .full {
+    grid-column: 1 / -1;
+}
+
+.hs-order {
+    margin-bottom: 18px;
+}
+
+.hs-order header,
+.hs-order li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+}
+
+.hs-order ul {
+    margin: 14px 0;
+    padding: 14px 0;
+    border: solid #e6e3dc;
+    border-width: 1px 0;
+    list-style: none;
+}
+
+.hs-order p {
+    margin: 0 0 4px;
+    overflow-wrap: anywhere;
+}
+
+.hs-status {
+    padding: 2px 14px;
+    border-radius: 14px;
+    background: #fff0d6;
+    font-size: 1.4rem;
+}
+
+/* 首頁商品卡的加入購物車 */
+.hs-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 18px;
+    border: 1px solid #FFBD5B;
+    border-radius: 20px;
+    background: #FFBD5B;
+    color: #201E2D;
+    font: inherit;
+    font-size: 1.4rem;
+    letter-spacing: normal;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.hs-add:hover {
+    background: #ffcf87;
+}
+
+.hs-add .material-icons {
+    font-size: 18px;
+}
+
+.popular-info,
+.new-arrival-info {
+    margin: 20px 10px 14px;
+    font-size: 1.4rem;
+}
+
+#contactForm,
+.contact-us-section {
+    scroll-margin-top: 64px;
+}
+
+@media (max-width: 960px) {
+    .hs-cart {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .hs {
+        padding: 26px 16px 90px;
+    }
+
+    .hs h1 {
+        font-size: 2.4rem;
+    }
+
+    .hs-card {
+        padding: 18px;
+    }
+
+    .hs-find {
+        width: 100%;
+    }
+
+    .hs-find input {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+    }
+
+    .hs-find select {
+        width: 128px;
+        padding: 9px;
+    }
+
+    .hs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .hs-product > div {
+        padding: 12px;
+    }
+
+    .hs-product h2 {
+        font-size: 1.6rem;
+    }
+
+    .hs-product .hs-btn {
+        padding: 8px;
+        font-size: 1.4rem;
+    }
+
+    .hs-line {
+        grid-template-columns: 72px minmax(0, 1fr) 42px;
+        gap: 8px 12px;
+    }
+
+    .hs-line img {
+        width: 72px;
+        height: 72px;
+    }
+
+    .hs-remove {
+        grid-row: 1;
+        grid-column: 3;
+    }
+
+    .hs-qty {
+        grid-column: 1 / 3;
+        justify-self: start;
+    }
+
+    .hs-line .total {
+        grid-column: 2 / 4;
+        grid-row: 2;
+        justify-self: end;
+    }
+
+    .hs-qty {
+        grid-row: 2;
+    }
+
+    .hs-two {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hs-article img {
+        float: none;
+        width: 100%;
+        margin: 0 0 14px;
+    }
+}
