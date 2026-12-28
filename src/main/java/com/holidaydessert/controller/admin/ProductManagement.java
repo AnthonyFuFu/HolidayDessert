@@ -1,16 +1,9 @@
 package com.holidaydessert.controller.admin;
 
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +17,6 @@ import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.bind.annotation.SessionAttributes;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.google.gson.Gson;
 import com.holidaydessert.model.Employee;
 import com.holidaydessert.model.Product;
 import com.holidaydessert.model.ProductCollection;
@@ -38,38 +30,31 @@ import static com.holidaydessert.utils.ControllerUtil.*;
 
 import io.swagger.v3.oas.annotations.Hidden;
 
-import lombok.extern.slf4j.Slf4j;
+import lombok.RequiredArgsConstructor;
 
-@Slf4j
 @Controller
 @RequestMapping("/admin/product")
 @SessionAttributes("employeeSession")
 @Hidden
+@RequiredArgsConstructor
 public class ProductManagement {
 	
-	@Autowired
-	private ProductService productService;
+	private final ProductService productService;
 	
-	@Autowired
-	private ProductCollectionService productCollectionService;
+	private final ProductCollectionService productCollectionService;
 	
-	@Autowired
-	private ProductPicService productPicService;
+	private final ProductPicService productPicService;
 
-	@Autowired
-	private CommonService commonService;
+	private final CommonService commonService;
 
-	private Gson gson = new Gson();
-	
 	@RequestMapping(value = "/list", method = { RequestMethod.GET, RequestMethod.POST })
-	public String list(@SessionAttribute Employee employeeSession, Model model) throws Exception {
+	public String list(Model model) {
 		
 		List<Map<String, Object>> productList = productService.getPicList();
-		for (int i = 0; i < productList.size(); i++) {
+		for (Map<String, Object> product : productList) {
 			ProductPic productPic = new ProductPic();
-			productPic.setPdId(productList.get(i).get("PD_ID").toString());
-			List<Map<String, Object>> productPicList = productPicService.list(productPic);
-			productList.get(i).put("productPicList", productPicList);
+			productPic.setPdId(product.get("PD_ID").toString());
+			product.put("productPicList", productPicService.list(productPic));
 		}
 		
 		model.addAttribute("productList", productList);
@@ -77,90 +62,20 @@ public class ProductManagement {
 
 	}
 	
+	@ResponseBody
 	@GetMapping("/productTables")
-	public void productTables(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Product product, HttpServletRequest pRequest, HttpServletResponse pResponse, Model model) throws Exception {
-		Product productData = new Product();
-
-		String start = pRequest.getParameter("start") == null ? "0" : pRequest.getParameter("start");
-		String length = pRequest.getParameter("length") == null ? "10" : pRequest.getParameter("length");
-		String draw = pRequest.getParameter("draw") == null ? "0" : pRequest.getParameter("draw");
-		String searchValue = pRequest.getParameter("search[value]") == null ? "" : pRequest.getParameter("search[value]");
-
-		productData.setStart(start);
-		productData.setLength(length);
-		productData.setSearchText(searchValue);
-		
-		List<Map<String, Object>> productList = productService.list(productData);
-
-		if (productList == null) {
-			productList = new ArrayList<Map<String, Object>>();
-		}
-
-		int count = productService.getCount(productData);
-
-		product.setRecordsFiltered(count);
-		product.setRecordsTotal(count);
-		product.setData(productList);
-		product.setDraw(Integer.valueOf(draw));
-
-		String output = gson.toJson(product);
-
-		pResponse.setCharacterEncoding("utf-8");
-		
-		try {
-			PrintWriter out;
-			out = pResponse.getWriter();
-			out.write(output);
-		} catch (IOException e) {
-			log.error("處理失敗", e);
-		}
-
+	public Map<String, Object> productTables(@RequestParam Map<String, String> params) {
+		return productService.list(params);
 	}
 	
+	@ResponseBody
 	@GetMapping("/productCollectionTables")
-	public void productCollectionTables(@SessionAttribute Employee employeeSession,
-			@ModelAttribute ProductCollection productCollection, HttpServletRequest pRequest, HttpServletResponse pResponse, Model model) throws Exception {
-		ProductCollection productCollectionData = new ProductCollection();
-
-		String start = pRequest.getParameter("start") == null ? "0" : pRequest.getParameter("start");
-		String length = pRequest.getParameter("length") == null ? "10" : pRequest.getParameter("length");
-		String draw = pRequest.getParameter("draw") == null ? "0" : pRequest.getParameter("draw");
-		String searchValue = pRequest.getParameter("search[value]") == null ? "" : pRequest.getParameter("search[value]");
-
-		productCollectionData.setStart(start);
-		productCollectionData.setLength(length);
-		productCollectionData.setSearchText(searchValue);
-		
-		List<Map<String, Object>> productCollectionList = productCollectionService.list(productCollectionData);
-
-		if (productCollectionList == null) {
-			productCollectionList = new ArrayList<Map<String, Object>>();
-		}
-
-		int count = productCollectionService.getCount(productCollectionData);
-
-		productCollection.setRecordsFiltered(count);
-		productCollection.setRecordsTotal(count);
-		productCollection.setData(productCollectionList);
-		productCollection.setDraw(Integer.valueOf(draw));
-		
-		String output = gson.toJson(productCollection);
-
-		pResponse.setCharacterEncoding("utf-8");
-		
-		try {
-			PrintWriter out;
-			out = pResponse.getWriter();
-			out.write(output);
-		} catch (IOException e) {
-			log.error("處理失敗", e);
-		}
-
+	public Map<String, Object> productCollectionTables(@RequestParam Map<String, String> params) {
+		return productCollectionService.list(params);
 	}
 
 	@RequestMapping(value = "/addProduct" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String addProduct(@SessionAttribute Employee employeeSession, Model model) {
+	public String addProduct(Model model) {
 
 		model.addAttribute("productCollectionList", safe("productCollectionList", productCollectionService::getList, Collections.emptyList()));
 		model.addAttribute("product", new Product());
@@ -168,15 +83,14 @@ public class ProductManagement {
 	}
 	
 	@RequestMapping(value = "/updateProduct" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateProduct(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Product product, Model model) {
+	public String updateProduct(@ModelAttribute Product product, Model model) {
 
 		model.addAttribute("productCollectionList", safe("productCollectionList", productCollectionService::getList, Collections.emptyList()));
 		model.addAttribute("product", productService.getData(product));
 		return "admin/product/productForm";
 	}
 	
-	@PostMapping(value = "/productAddSubmit")
+	@PostMapping("/productAddSubmit")
 	public String productAddSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute Product product, Model model) {
 
@@ -185,7 +99,7 @@ public class ProductManagement {
 		return addSubmit(model, ADMIN_PRODUCT_LIST, () -> productService.add(product));
 	}
 	
-	@PostMapping(value = "/productUpdateSubmit")
+	@PostMapping("/productUpdateSubmit")
 	public String productUpdateSubmit(@SessionAttribute Employee employeeSession,
 			@ModelAttribute Product product, Model model) {
 
@@ -194,37 +108,33 @@ public class ProductManagement {
 	}
 	
 	@RequestMapping(value = "/addProductCollection" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String addProductCollection(@SessionAttribute Employee employeeSession, Model model) {
+	public String addProductCollection(Model model) {
 
 		model.addAttribute("productCollection", new ProductCollection());
 		return "admin/product/productCollectionForm";
 	}
 	
 	@RequestMapping(value = "/updateProductCollection" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateProductCollection(@SessionAttribute Employee employeeSession,
-			@ModelAttribute ProductCollection productCollection, Model model) {
+	public String updateProductCollection(@ModelAttribute ProductCollection productCollection, Model model) {
 
 		model.addAttribute("productCollection", productCollectionService.getData(productCollection));
 		return "admin/product/productCollectionForm";
 	}
 	
-	@PostMapping(value = "/productCollectionAddSubmit")
-	public String productCollectionAddSubmit(@SessionAttribute Employee employeeSession,
-			@ModelAttribute ProductCollection productCollection, Model model) {
+	@PostMapping("/productCollectionAddSubmit")
+	public String productCollectionAddSubmit(@ModelAttribute ProductCollection productCollection, Model model) {
 
 		return addSubmit(model, ADMIN_PRODUCT_LIST, () -> productCollectionService.add(productCollection));
 	}
 	
-	@PostMapping(value = "/productCollectionUpdateSubmit")
-	public String productCollectionUpdateSubmit(@SessionAttribute Employee employeeSession,
-			@ModelAttribute ProductCollection productCollection, Model model) {
+	@PostMapping("/productCollectionUpdateSubmit")
+	public String productCollectionUpdateSubmit(@ModelAttribute ProductCollection productCollection, Model model) {
 
 		return updateSubmit(model, ADMIN_PRODUCT_LIST, () -> productCollectionService.update(productCollection));
 	}
 	
 	@RequestMapping(value = "/editProductPic" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String editProductPic(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Product product, @ModelAttribute ProductPic productPic, Model model) {
+	public String editProductPic(@ModelAttribute Product product, @ModelAttribute ProductPic productPic, Model model) {
 
 		productPic.setPdId(product.getPdId());
 		model.addAttribute("product", productService.getData(product));
@@ -233,8 +143,7 @@ public class ProductManagement {
 	}
 	
 	@RequestMapping(value = "/addProductPic" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String addProductPic(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Product product, Model model) {
+	public String addProductPic(@ModelAttribute Product product, Model model) {
 
 		Product productData = productService.getData(product);
 		ProductPic productPic = new ProductPic();
@@ -246,17 +155,15 @@ public class ProductManagement {
 	}
 	
 	@RequestMapping(value = "/updateProductPic" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateProductPic(@SessionAttribute Employee employeeSession,
-			@ModelAttribute ProductPic productPic, Model model) {
+	public String updateProductPic(@ModelAttribute ProductPic productPic, Model model) {
 
 		model.addAttribute("productPic", productPicService.getData(productPic));
 		return "admin/product/productPicForm";
 	}
 	
 
-	@PostMapping(value = "/productPicAddSubmit")
-	public String productPicAddSubmit(@SessionAttribute Employee employeeSession,
-			@ModelAttribute ProductPic productPic,
+	@PostMapping("/productPicAddSubmit")
+	public String productPicAddSubmit(@ModelAttribute ProductPic productPic,
 			@RequestParam MultipartFile imageFile, Model model) {
 
 		return addSubmit(model, adminProductPicPath(productPic.getPdId()), () -> {
@@ -267,9 +174,8 @@ public class ProductManagement {
 		});
 	}
 
-	@PostMapping(value = "/productPicUpdateSubmit")
-	public String productPicUpdateSubmit(@SessionAttribute Employee employeeSession,
-			@ModelAttribute ProductPic productPic,
+	@PostMapping("/productPicUpdateSubmit")
+	public String productPicUpdateSubmit(@ModelAttribute ProductPic productPic,
 			@RequestParam MultipartFile imageFile,
 			@RequestParam(required = false) String originalImage, Model model) {
 
@@ -288,9 +194,8 @@ public class ProductManagement {
 	}
 
 	@ResponseBody
-	@PostMapping(value = "/productPicDelete")
-	public String productPicDelete(@SessionAttribute Employee employeeSession,
-			@ModelAttribute ProductPic productPic, Model model, HttpServletRequest request) {
+	@PostMapping("/productPicDelete")
+	public String productPicDelete(@ModelAttribute ProductPic productPic) {
 		
 		productPic = productPicService.getData(productPic);
 		productPicService.delete(productPic);

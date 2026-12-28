@@ -352,6 +352,10 @@
 									<includes>
 										<include>com.holidaydessert.service.ShopService</include>
 										<include>com.holidaydessert.service.SettingService</include>
+										<include>com.holidaydessert.service.RegistrationService</include>
+										<include>com.holidaydessert.service.PasswordResetService</include>
+										<include>com.holidaydessert.service.FullcalendarService</include>
+										<include>com.holidaydessert.service.ReceiptInformationService</include>
 										<include>com.holidaydessert.service.CartService</include>
 										<include>com.holidaydessert.service.MemberService</include>
 										<include>com.holidaydessert.service.MemberCouponService</include>
@@ -367,6 +371,7 @@
 										<include>com.holidaydessert.service.TicketTypeService</include>
 										<include>com.holidaydessert.service.TicketOrderService</include>
 										<include>com.holidaydessert.controller.ShopController</include>
+										<include>com.holidaydessert.controller.RecipientController</include>
 										<include>com.holidaydessert.controller.FrontLoginController</include>
 										<include>com.holidaydessert.controller.MemberController</include>
 										<include>com.holidaydessert.controller.IndexController</include>

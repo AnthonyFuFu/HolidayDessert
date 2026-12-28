@@ -1,147 +1,70 @@
-﻿$(function () {
-	new Vue({
-		el: '#register',
-		data: {
-			// model 屬性
-			memName:'',
-			memEmail: '',
-			memPassword: '',
-			memPhone:'',
-			// 其他屬性
-      		passwordType: 'password',
-      		agreePolicy: false
-		},
-		methods: {
-			checkEmailExist() {
-				return new Promise((resolve, reject) => {
-					axios.post('/member/checkMemberAccountEmail', {
-						memEmail: this.memEmail
-					})
-					.then(response => {
-						let status = response.data.STATUS;
-						let msg = response.data.MSG;
-						if (this.isEmail(this.memEmail)) {
-							if (status == "F") {
-								this.cleanEmailTip();
-								$('.email-block div').append("<span id='emailTip' style='color:red; font-size: smaller;text-align: center;margin:20px'>" + msg + "</span>");
-								resolve({ status: "F"});
-							} else if (status == "T") {
-								this.cleanEmailTip();
-								$('.email-block div').append("<span id='emailTip' style='color:green; font-size: smaller;text-align: center;margin:20px'>" + msg + "</span>");
-								resolve({ status: "T"});
-							}
-						} else {
-							this.cleanEmailTip();
-							$('.email-block div').append("<span id='emailTip' style='color:red; font-size: smaller;text-align: center;margin:20px'>email不符合格式</span>");
-							resolve({ status: "F"});
-						}
-					})
-					.catch(error => {
-						console.log(error);
-						this.warning("執行失敗");
-						reject(error);
-					});
-				});
-			},
-			cleanEmailTip() {
-				if ($("#emailTip") != null) {
-					$("#emailTip").remove();
-				}
-			},
-			isCellphone(cellphone) {
-				//手機格式 正規則
-				return /^[09]{2}[0-9]{8}$/.test(cellphone);
-			},
-			isEmail(email) {
-				//RFC822 正規則
-				return /^([^\x00-\x20\x22\x28\x29\x2c\x2e\x3a-\x3c\x3e\x40\x5b-\x5d\x7f-\xff]+|\x22([^\x0d\x22\x5c\x80-\xff]|\x5c[\x00-\x7f])*\x22)(\x2e([^\x00-\x20\x22\x28\x29\x2c\x2e\x3a-\x3c\x3e\x40\x5b-\x5d\x7f-\xff]+|\x22([^\x0d\x22\x5c\x80-\xff]|\x5c[\x00-\x7f])*\x22))*\x40([^\x00-\x20\x22\x28\x29\x2c\x2e\x3a-\x3c\x3e\x40\x5b-\x5d\x7f-\xff]+|\x5b([^\x0d\x5b-\x5d\x80-\xff]|\x5c[\x00-\x7f])*\x5d)(\x2e([^\x00-\x20\x22\x28\x29\x2c\x2e\x3a-\x3c\x3e\x40\x5b-\x5d\x7f-\xff]+|\x5b([^\x0d\x5b-\x5d\x80-\xff]|\x5c[\x00-\x7f])*\x5d))*$/.test(email);	
-			},
-			checkForm() {
-				//驗證資料
-				if (this.memName == null || this.memName == '') {
-					this.warning("請輸入中文姓名");
-					this.$refs.memName.focus();
-					return false;
-				} else if (this.memPhone == null || this.memPhone == '') {
-					this.warning("請輸入行動電話");
-					this.$refs.memPhone.focus();
-					return false;
-				} else if (!this.isCellphone(this.memPhone)) {
-					this.warning("行動電話格式不正確，請確認行動電話號碼");
-					this.$refs.memPhone.focus();
-					return false;
-				} else if (this.memEmail == null || this.memEmail == '') {
-					this.warning("請輸入電子信箱");
-					this.$refs.memEmail.focus();
-					return false;
-				} else if (!this.isEmail(this.memEmail)) {
-					this.warning("電子信箱格式錯誤,請確認妳的電子信箱是不是合法的");
-					this.$refs.memEmail.focus();
-					return false;
-				} else if (this.memPassword == null || this.memPassword == '') {
-					this.warning("請輸入密碼");
-					this.$refs.memPassword.focus();
-					return false;
-				} else if (this.memPassword.length < 6) {
-					this.warning("密碼必須大於6碼");
-					this.$refs.memPassword.focus();
-					return false;
-				} else if (!this.agreePolicy) {
-					this.warning("請勾選已閱讀會員權利說明");
-					this.$refs.agreePolicy.focus();
-					return false;
-				}
-				return true;
-			},
-			register() {
-				this.checkEmailExist().then(result => {
-					if (result.status === "T") {
-						if (this.checkForm()) {
-							axios.post('/member/register', {
-								memName: this.memName,
-								memPhone: this.memPhone,
-								memEmail: this.memEmail,
-								memPassword: this.memPassword
-							})
-							.then(response => {
-								if (response.data.STATUS == "F") {
-									this.warning(response.data.MSG);
-								} else {
-									$(location).attr("href", "/member/verification.html");
-								}
-							})
-							.catch(error => {
-								console.log(error);
-								this.warning("執行失敗");
-							});
-						}
-					} else {
-						if (this.checkForm()) {
-							this.warning("此email已經註冊,請選擇其他email");
-						}
-					}
-				});
-			},
-			passwordVision(isMouseDown){
-				// 切換密碼可視性
-				if (isMouseDown) {
-					this.passwordType = 'text';
-				} else {
-					this.passwordType = 'password';
-				}
-			},
-			toggleAgree(){
-				this.agreePolicy = !this.agreePolicy;
-			},
-			warning(message) {
-				swal({
-					title: message,
-					type: "warning",
-					confirmButtonColor: "#DD6B55",
-					confirmButtonText: "確定",
-					closeOnConfirm: false
-				});
-			}
-		}
-	});
-});
+$(function () {
+    const { isEmail, warning, phoneRules, emailRules, validate } = FormTool
+    const PASSWORD_MIN_LENGTH = 6
+
+    new Vue({
+        el: '#register',
+        data: {
+            form: { memName: '', memPhone: '', memEmail: '', memPassword: '' },
+            agreePolicy: false,
+            emailTip: null,      // { text, ok }，信箱能不能使用
+            passwordType: 'password',
+            busy: false
+        },
+        methods: {
+            async checkEmail() {
+                if (!isEmail(this.form.memEmail)) {
+                    this.emailTip = { text: 'email不符合格式', ok: false }
+                    return
+                }
+                try {
+                    const { data } = await axios.post('/member/checkMemberAccountEmail', { memEmail: this.form.memEmail })
+                    this.emailTip = { text: data.MSG, ok: data.STATUS === 'T' }
+                } catch (error) {
+                    this.emailTip = { text: '執行失敗，請稍後再試', ok: false }
+                }
+            },
+            checkForm() {
+                const { memName, memPhone, memEmail, memPassword } = this.form
+                return validate(this, [
+                    { field: 'memName', valid: memName, message: '請輸入中文姓名' },
+                    ...phoneRules('memPhone', memPhone),
+                    ...emailRules('memEmail', memEmail),
+                    { field: 'memPassword', valid: memPassword, message: '請輸入密碼' },
+                    { field: 'memPassword', valid: memPassword.length >= PASSWORD_MIN_LENGTH, message: `密碼至少要 ${PASSWORD_MIN_LENGTH} 碼` },
+                    { field: 'agreePolicy', valid: this.agreePolicy, message: '請勾選已閱讀會員權利說明' }
+                ])
+            },
+            async register() {
+                if (this.busy || !this.checkForm()) return
+                this.busy = true
+                await this.checkEmail()
+                if (this.emailTip.ok) {
+                    await this.submit()
+                } else {
+                    warning(this.emailTip.text)
+                }
+                this.busy = false
+            },
+            async submit() {
+                try {
+                    const { data } = await axios.post('/member/register', this.form)
+                    if (data.STATUS === 'T') {
+                        Site.go('/member/verification')
+                    } else {
+                        warning(data.MSG)
+                    }
+                } catch (error) {
+                    warning('執行失敗，請稍後再試')
+                }
+            },
+            // 按住時顯示密碼
+            passwordVision(visible) {
+                this.passwordType = visible ? 'text' : 'password'
+            },
+            toggleAgree() {
+                this.agreePolicy = !this.agreePolicy
+            }
+        }
+    })
+})

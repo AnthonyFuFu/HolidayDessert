@@ -2,6 +2,7 @@ package com.holidaydessert.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -29,10 +30,10 @@ public class ReceiptInformation extends Base{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "RCP_ID")
-	private String rcpId;              // 常用收貨資訊ID
+	private Integer rcpId;             // 常用收貨資訊ID
     
     @Column(name = "MEM_ID")
-	private String memId;              // 會員ID
+	private Integer memId;             // 會員ID
     
     @Column(name = "RCP_NAME")
 	private String rcpName;            // 收貨者姓名
@@ -46,7 +47,7 @@ public class ReceiptInformation extends Base{
     @Column(name = "RCP_PHONE")
 	private String rcpPhone;           // 收件人聯絡電話
     
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "MEM_ID", insertable = false, updatable = false)
     private Member member;			   // 會員
     

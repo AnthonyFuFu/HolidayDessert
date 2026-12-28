@@ -3,21 +3,20 @@ package com.holidaydessert.service;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.holidaydessert.dao.BannerDao;
 import com.holidaydessert.model.Banner;
 import com.holidaydessert.repository.BannerRepository;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class BannerService {
 
-	@Autowired
-	private BannerDao bannerDao;
+	private final BannerDao bannerDao;
 
-    @Autowired
-    private BannerRepository bannerRepository;
+    private final BannerRepository bannerRepository;
 
 	// =============================================
 	// back

@@ -12,10 +12,7 @@ public class AllowedOrigin {
 	public static final int PORT_VUE  = 8081;   // 無 .html
 	
     // CorsConfig 使用（setAllowedOrigins 接受 List<String>）
-	public static final List<String> OFFICAIL = new ArrayList<String>() {{
-        add(OFFICAIL_HOST);
-        add(OFFICAIL_VUE_HOST);
-    }};
+	public static final List<String> OFFICAIL = List.of(OFFICAIL_HOST, OFFICAIL_VUE_HOST);
 	
     // WebSocketConfig 使用（setAllowedOrigins 接受 String...）
     public static final String[] OFFICAIL_ARRAY = OFFICAIL.toArray(new String[0]);
@@ -25,7 +22,7 @@ public class AllowedOrigin {
      * 額外來源由 app.cors.allowed-origins 設定，容器中可用環境變數 APP_CORS_ALLOWEDORIGINS（逗號分隔）。
      */
     public static List<String> withExtra(String[] extraOrigins) {
-        List<String> origins = new ArrayList<String>(OFFICAIL);
+        List<String> origins = new ArrayList<>(OFFICAIL);
         if (extraOrigins != null) {
             for (String origin : extraOrigins) {
                 if (origin != null && !origin.isBlank() && !origins.contains(origin.trim())) {

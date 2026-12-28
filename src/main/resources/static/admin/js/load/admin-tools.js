@@ -58,8 +58,12 @@ const AdminTools = (function () {
 	}
 
 	function post(url, data) {
+		return send('POST', url, data);
+	}
+
+	function send(method, url, data) {
 		return request(url, {
-			method: 'POST',
+			method,
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(data)
 		});
@@ -107,7 +111,7 @@ const AdminTools = (function () {
 		const tasks = [];
 		if (data.orders) tasks.push(item('/admin/order/list?q=未完成', 'payment', 'bg-red', '待處理的訂單', `${data.orders} 筆`));
 		if (data.shipping) tasks.push(item('/admin/order/list?q=配送中', 'local_shipping', 'bg-light-green', '配送中的訂單', `${data.shipping} 筆`));
-		if (data.schedules) tasks.push(item('/admin/calendar/list', 'date_range', 'bg-purple', '等待審核的排班', `${data.schedules} 筆`));
+		if (data.schedules) tasks.push(item('/admin/calendar/list?tab=review', 'date_range', 'bg-purple', '等待審核的假單', `${data.schedules} 筆`));
 		fill('#taskNotice', data.orders + data.shipping + data.schedules, tasks);
 
 		document.title = messages ? `(${messages}) ${pageTitle}` : pageTitle;
@@ -280,5 +284,5 @@ const AdminTools = (function () {
 		start();
 	});
 
-	return { escape, query, get, post, toast, fail, refresh };
+	return { escape, query, get, post, send, toast, fail, refresh };
 })();

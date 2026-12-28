@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:insert="~{admin/load/css :: css}"></head>
-<head th:insert="~{admin/load/css :: datetime-picker}"></head>
 <head>
 <title>[[${@environment.getProperty('html.title')}]] - 排班管理</title>
-<link rel="stylesheet" th:href="@{/admin/css/common.css}" />
+<link rel="stylesheet" th:href="@{/admin/css/calendar.css}" />
 
 <!-- 引入 FullCalendar v5 的 CSS -->
 <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.css" rel="stylesheet" integrity="sha384-7vDViJ0KcsGBK+HHQrvFvQVKuWwgY5idU1C8oW7DWYewwvbGksC14JZXpYtCn2D8" crossorigin="anonymous">
@@ -56,56 +55,21 @@
                                 <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
                                     <!-- Nav tabs -->
                                     <ul class="nav nav-tabs tab-nav-right" role="tablist">
-										<li role="presentation" class="active"><a href="#calendar_animation" data-toggle="tab">排班管理</a></li>
+                                        <li role="presentation" class="active"><a href="#schedule" data-toggle="tab">行事曆</a></li>
+                                        <li role="presentation" th:if="${reviewer}"><a href="#review" data-toggle="tab">假單審核<span id="pendingCount" class="badge bg-pink" hidden></span></a></li>
                                     </ul>
                                     <!-- Tab panes -->
                                     <div class="tab-content">
-										<div role="tabpanel" class="tab-pane fade in active" id="calendar_animation">
-											<div class="table-responsive">
-												<!-- THE CALENDAR -->
-												<div id="calendar"></div>
-												
-												<form class="form-horizontal" role="form" id="calendarForm" method="POST" enctype="multipart/form-data">
-												<input type="hidden" id="calendarTitle" name="title">
-												<input type="hidden" id="calendarEmpId" name="empId">
-												<div class="row clearfix">
-												    <div class="col-lg-2 col-md-2 col-sm-4 col-xs-5 form-control-label"> 
-												        <label for="calendarStart">排休開始時間</label>
-												    </div>
-												    <div class="col-lg-10 col-md-10 col-sm-8 col-xs-7">
-												        <div class="form-group">
-												        	<div class="form-line">
-												            	<input type="text" id="calendarStart" class="datepicker form-control" placeholder="請選擇開始時間" name="start">
-												        	</div>
-												        </div>
-												    </div>
-												</div>
-												<div class="row clearfix">
-												    <div class="col-lg-2 col-md-2 col-sm-4 col-xs-5 form-control-label"> 
-												        <label for="calendarEnd">排休結束時間</label>
-												    </div>
-												    <div class="col-lg-10 col-md-10 col-sm-8 col-xs-7">
-												        <div class="form-group">
-												        	<div class="form-line">
-																<input type="text" id="calendarEnd" class="datepicker form-control" placeholder="請選擇結束時間" name="end">
-												        	</div>
-												        </div>
-												    </div>
-												</div>
-												<div class="row clearfix">
-													<div class="col-lg-2 col-md-2 col-sm-4 col-xs-5 form-control-label"> </div>
-													<div class="row clearfix">
-														<div class="col-lg-offset-2 col-md-offset-2 col-sm-offset-4 col-xs-offset-5">
-															<button id="addCalendar" class="btn btn-primary waves-effect" type="button">新 增</button>
-														</div>
-												    </div>
-												</div>
-												
-												</form>
-												
-											</div>
-										</div>
-
+                                        <div role="tabpanel" class="tab-pane fade in active" id="schedule">
+                                            <div class="schedule-bar">
+                                                <button id="addEvent" class="btn btn-primary waves-effect" type="button"><i class="material-icons">add</i><span>新增行程</span></button>
+                                                <span class="col-grey">點日期可以新增，點行程可以查看內容</span>
+                                            </div>
+                                            <div id="calendar"></div>
+                                        </div>
+                                        <div role="tabpanel" class="tab-pane fade" id="review" th:if="${reviewer}">
+                                            <ul id="reviewList" class="review-list"></ul>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -115,10 +79,87 @@
             </div>
         </div>
     </section>
+
+<!-- 行程內容 -->
+<div class="modal fade" id="detailModal" tabindex="-1" role="dialog" aria-labelledby="detailTitle">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="detailTitle"></h4>
+            </div>
+            <div class="modal-body">
+                <dl class="schedule-detail">
+                    <dt>類型</dt><dd id="detailType"></dd>
+                    <dt>員工</dt><dd id="detailEmployee"></dd>
+                    <dt>時間</dt><dd id="detailTime"></dd>
+                </dl>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger waves-effect" id="deleteEvent"></button>
+                <button type="button" class="btn btn-primary waves-effect" id="editEvent">編輯</button>
+                <button type="button" class="btn btn-link waves-effect" data-dismiss="modal">關閉</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 新增、編輯行程 -->
+<div class="modal fade" id="formModal" tabindex="-1" role="dialog" aria-labelledby="formTitle">
+    <div class="modal-dialog" role="document">
+        <form class="modal-content" id="scheduleForm" novalidate>
+            <div class="modal-header">
+                <h4 class="modal-title" id="formTitle"></h4>
+            </div>
+            <div class="modal-body">
+                <!-- 內建的最高管理者不是員工，不需要排休 -->
+                <div class="form-group" id="typeGroup" th:if="${employeeSession.empId}">
+                    <label class="schedule-label">類型</label>
+                    <input type="radio" class="with-gap" name="type" id="typeSchedule" value="schedule" checked><label for="typeSchedule">行程</label>
+                    <input type="radio" class="with-gap" name="type" id="typeLeave" value="leave"><label for="typeLeave">排休（要由主管審核）</label>
+                </div>
+                <div class="form-group">
+                    <label class="schedule-label" for="eventTitle" id="titleLabel">標題</label>
+                    <div class="form-line"><input type="text" class="form-control" id="eventTitle" maxlength="50" autocomplete="off"></div>
+                </div>
+                <div class="form-group" id="employeeGroup">
+                    <label class="schedule-label" for="eventEmployee">員工</label>
+                    <div class="form-line">
+                        <select class="form-control ms" id="eventEmployee">
+                            <option th:each="employee : ${employees}" th:value="${employee.EMP_ID}" th:text="${employee.EMP_NAME}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <input type="checkbox" class="filled-in" id="eventAllDay"><label for="eventAllDay">全天</label>
+                </div>
+                <div class="schedule-times">
+                    <div class="form-group">
+                        <label class="schedule-label" for="eventStart">開始</label>
+                        <div class="form-line"><input type="datetime-local" class="form-control" id="eventStart"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="schedule-label" for="eventEnd">結束</label>
+                        <div class="form-line"><input type="datetime-local" class="form-control" id="eventEnd"></div>
+                    </div>
+                </div>
+                <div class="form-group" id="colorGroup">
+                    <span class="schedule-label">顏色</span>
+                    <input type="radio" name="color" id="colorBlue" value="#0073b7" class="with-gap radio-col-blue" checked><label for="colorBlue">藍</label>
+                    <input type="radio" name="color" id="colorGreen" value="#00a65a" class="with-gap radio-col-green"><label for="colorGreen">綠</label>
+                    <input type="radio" name="color" id="colorOrange" value="#f39c12" class="with-gap radio-col-orange"><label for="colorOrange">橘</label>
+                    <input type="radio" name="color" id="colorRed" value="#f56954" class="with-gap radio-col-red"><label for="colorRed">紅</label>
+                </div>
+                <p id="formError" class="schedule-error" role="alert" hidden></p>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary waves-effect" id="saveEvent">儲存</button>
+                <button type="button" class="btn btn-link waves-effect" data-dismiss="modal">取消</button>
+            </div>
+        </form>
+    </div>
+</div>
 <div th:insert="~{admin/load/js :: js}"></div>
-<div th:insert="~{admin/load/js :: jquery-datatable}"></div>
 <div th:insert="~{admin/load/js :: chat}"></div>
-<div th:insert="~{admin/load/js :: datetime-picker}"></div>
 
 <script th:src="@{/admin/js/admin.js}"></script>
 <script th:src="@{/admin/js/calendar/calendar.js}"></script>

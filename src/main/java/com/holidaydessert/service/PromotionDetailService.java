@@ -3,7 +3,6 @@ package com.holidaydessert.service;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -15,15 +14,15 @@ import com.holidaydessert.model.Promotion;
 import com.holidaydessert.model.PromotionDetail;
 import com.holidaydessert.repository.PromotionDetailRepository;
 import com.holidaydessert.utils.PageableUtil;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class PromotionDetailService {
 
-	@Autowired
-	private PromotionDetailDao promotionDetailDao;
+	private final PromotionDetailDao promotionDetailDao;
 	
-	@Autowired
-	private PromotionDetailRepository promotionDetailRepository;
+	private final PromotionDetailRepository promotionDetailRepository;
 
 	// =============================================
 	// back

@@ -5,7 +5,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,12 +14,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.bind.annotation.SessionAttributes;
 
 import com.holidaydessert.constant.TicketVenue;
 import com.holidaydessert.model.ApiReturnObject;
-import com.holidaydessert.model.Employee;
 import com.holidaydessert.model.Ticket;
 import com.holidaydessert.model.TicketType;
 import com.holidaydessert.service.TicketOrderService;
@@ -29,6 +26,7 @@ import com.holidaydessert.service.TicketSimulateService;
 import com.holidaydessert.service.TicketTypeService;
 
 import io.swagger.v3.oas.annotations.Hidden;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import static com.holidaydessert.constant.BuildPath.*;
@@ -38,25 +36,22 @@ import static com.holidaydessert.constant.BuildPath.*;
 @RequestMapping("/admin/ticket")
 @SessionAttributes("employeeSession")
 @Hidden
+@RequiredArgsConstructor
 public class TicketManagement {
 
-	@Autowired
-	private TicketService ticketService;
+	private final TicketService ticketService;
 
-	@Autowired
-	private TicketTypeService ticketTypeService;
+	private final TicketTypeService ticketTypeService;
 
-	@Autowired
-	private TicketOrderService ticketOrderService;
+	private final TicketOrderService ticketOrderService;
 
-	@Autowired
-	private TicketSimulateService ticketSimulateService;
+	private final TicketSimulateService ticketSimulateService;
 
 	// =============================================
 	// 活動列表 / 訂單列表
 	// =============================================
 	@RequestMapping(value = "/list", method = { RequestMethod.GET, RequestMethod.POST })
-	public String list(@SessionAttribute Employee employeeSession, Model model) {
+	public String list() {
 		return "admin/ticket/list";
 	}
 
@@ -76,7 +71,7 @@ public class TicketManagement {
 	// 活動新增 / 修改
 	// =============================================
 	@RequestMapping(value = "/addTicket", method = { RequestMethod.GET, RequestMethod.POST })
-	public String addTicket(@SessionAttribute Employee employeeSession, Model model) {
+	public String addTicket(Model model) {
 		Ticket ticket = new Ticket();
 		ticket.setTicketVenue(TicketVenue.TAIPEI_ARENA.name());
 		ticket.setTicketStatus(0);
@@ -86,7 +81,7 @@ public class TicketManagement {
 	}
 
 	@RequestMapping(value = "/updateTicket", method = { RequestMethod.GET, RequestMethod.POST })
-	public String updateTicket(@SessionAttribute Employee employeeSession, @RequestParam Integer ticketId, Model model) {
+	public String updateTicket(@RequestParam Integer ticketId, Model model) {
 		Ticket ticket = ticketService.getData(ticketId);
 		if (ticket == null) {
 			model.addAttribute("MESSAGE", "查無此活動");
@@ -99,7 +94,7 @@ public class TicketManagement {
 	}
 
 	@PostMapping("/ticketAddSubmit")
-	public String ticketAddSubmit(@SessionAttribute Employee employeeSession, @ModelAttribute Ticket ticket, Model model) {
+	public String ticketAddSubmit(@ModelAttribute Ticket ticket, Model model) {
 		String error = ticketService.add(ticket);
 		model.addAttribute("MESSAGE", error != null ? error : "資料新增成功，已依場地自動配置座位與票數");
 		model.addAttribute("PATH", error != null ? ADMIN_TICKET_ADD : ADMIN_TICKET_LIST);
@@ -107,7 +102,7 @@ public class TicketManagement {
 	}
 
 	@PostMapping("/ticketUpdateSubmit")
-	public String ticketUpdateSubmit(@SessionAttribute Employee employeeSession, @ModelAttribute Ticket ticket, Model model) {
+	public String ticketUpdateSubmit(@ModelAttribute Ticket ticket, Model model) {
 		String error = ticketService.update(ticket);
 		model.addAttribute("MESSAGE", error != null ? error : "資料修改成功");
 		model.addAttribute("PATH", error != null ? adminTicketUpdatePath(ticket.getTicketId()) : ADMIN_TICKET_LIST);
@@ -118,7 +113,7 @@ public class TicketManagement {
 	// 座位配置 / 搶票測試
 	// =============================================
 	@RequestMapping(value = "/seatMap", method = { RequestMethod.GET, RequestMethod.POST })
-	public String seatMap(@SessionAttribute Employee employeeSession, @RequestParam Integer ticketId, Model model) {
+	public String seatMap(@RequestParam Integer ticketId, Model model) {
 		Ticket ticket = ticketService.getData(ticketId);
 		if (ticket == null) {
 			model.addAttribute("MESSAGE", "查無此活動");
@@ -133,20 +128,19 @@ public class TicketManagement {
 
 	@ResponseBody
 	@GetMapping("/zones")
-	public ApiReturnObject zones(@SessionAttribute Employee employeeSession, @RequestParam Integer ticketId) {
+	public ApiReturnObject zones(@RequestParam Integer ticketId) {
 		return ApiReturnObject.success("查詢成功", ticketTypeService.listZones(ticketId));
 	}
 
 	@ResponseBody
 	@GetMapping("/zoneSeats")
-	public ApiReturnObject zoneSeats(@SessionAttribute Employee employeeSession, @RequestParam Integer typeId) {
+	public ApiReturnObject zoneSeats(@RequestParam Integer typeId) {
 		return ApiReturnObject.success("查詢成功", ticketTypeService.zoneSeats(typeId));
 	}
 
 	@ResponseBody
 	@PostMapping("/zoneSave")
-	public ApiReturnObject zoneSave(@SessionAttribute Employee employeeSession,
-			@RequestParam Integer ticketId, @ModelAttribute TicketType type) {
+	public ApiReturnObject zoneSave(@RequestParam Integer ticketId, @ModelAttribute TicketType type) {
 		Ticket ticket = ticketService.getData(ticketId);
 		if (ticket == null) return ApiReturnObject.notFound("查無此活動");
 
@@ -161,8 +155,7 @@ public class TicketManagement {
 
 	@ResponseBody
 	@PostMapping("/zoneDelete")
-	public ApiReturnObject zoneDelete(@SessionAttribute Employee employeeSession,
-			@RequestParam Integer ticketId, @RequestParam Integer typeId) {
+	public ApiReturnObject zoneDelete(@RequestParam Integer ticketId, @RequestParam Integer typeId) {
 		String error = ticketTypeService.deleteZone(typeId);
 		if (error != null) return ApiReturnObject.conflict(error);
 		ticketService.evictType(typeId);
@@ -172,7 +165,7 @@ public class TicketManagement {
 
 	@ResponseBody
 	@PostMapping("/init")
-	public ApiReturnObject init(@SessionAttribute Employee employeeSession, @RequestParam Integer ticketId) {
+	public ApiReturnObject init(@RequestParam Integer ticketId) {
 		Ticket ticket = ticketService.getData(ticketId);
 		if (ticket == null) return ApiReturnObject.notFound("查無此活動");
 		String msg = ticketService.initTickets(ticket.getTicketName());
@@ -181,14 +174,14 @@ public class TicketManagement {
 
 	@ResponseBody
 	@PostMapping("/close")
-	public ApiReturnObject close(@SessionAttribute Employee employeeSession, @RequestParam Integer ticketId) {
+	public ApiReturnObject close(@RequestParam Integer ticketId) {
 		String msg = ticketService.closeWarmUp(ticketId, "管理員手動關閉");
 		return msg.contains("查無此活動") ? ApiReturnObject.notFound(msg) : ApiReturnObject.success(msg, null);
 	}
 
 	@ResponseBody
 	@PostMapping("/reset")
-	public ApiReturnObject reset(@SessionAttribute Employee employeeSession, @RequestParam Integer ticketId) {
+	public ApiReturnObject reset(@RequestParam Integer ticketId) {
 		try {
 			return ApiReturnObject.success(ticketService.resetTicket(ticketId), null);
 		} catch (Exception e) {
@@ -199,8 +192,7 @@ public class TicketManagement {
 
 	@ResponseBody
 	@PostMapping("/simulate")
-	public ApiReturnObject simulate(@SessionAttribute Employee employeeSession,
-			@RequestParam Integer ticketId,
+	public ApiReturnObject simulate(@RequestParam Integer ticketId,
 			@RequestParam(defaultValue = "0") Integer typeId,
 			@RequestParam(defaultValue = "500") Integer users,
 			@RequestParam(defaultValue = "0") Integer quantity) {

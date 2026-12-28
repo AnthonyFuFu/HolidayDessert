@@ -2,7 +2,6 @@ package com.holidaydessert.schedule;
 
 import java.time.LocalDateTime;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -10,6 +9,7 @@ import com.holidaydessert.model.Ticket;
 import com.holidaydessert.repository.TicketRepository;
 import com.holidaydessert.service.TicketService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -20,16 +20,15 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class TicketWarmUpSchedule {
 
 	private static final int STATUS_ENDED = 2;
 	private static final int STATUS_CANCELLED = 3;
 
-	@Autowired
-	private TicketRepository ticketRepository;
+	private final TicketRepository ticketRepository;
 
-	@Autowired
-	private TicketService ticketService;
+	private final TicketService ticketService;
 
 	@Scheduled(initialDelay = 60_000, fixedDelay = 60_000)
 	public void closeFinishedWarmUps() {

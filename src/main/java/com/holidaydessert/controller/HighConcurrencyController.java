@@ -1,6 +1,5 @@
 package com.holidaydessert.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -9,15 +8,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.holidaydessert.service.HighConcurrencyService;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestController
 @RequestMapping("/highConcurrency")
+@RequiredArgsConstructor
 public class HighConcurrencyController {
 
-    @Autowired
-    private HighConcurrencyService highConcurrencyService;
+    private final HighConcurrencyService highConcurrencyService;
 
     // =============================================
     // 初始化票池

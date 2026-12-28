@@ -1,25 +1,22 @@
 package com.holidaydessert.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class HighConcurrencyService {
 
-    @Autowired
-    private ConcurrentLinkedQueueService concurrentLinkedQueueService;
+    private final ConcurrentLinkedQueueService concurrentLinkedQueueService;
 
-    @Autowired
-    private ConcurrentListService concurrentListService;
+    private final ConcurrentListService concurrentListService;
 
-    @Autowired
-    private ConcurrentSemaphoreService concurrentSemaphoreService;
+    private final ConcurrentSemaphoreService concurrentSemaphoreService;
 
-    @Autowired
-    private LockService lockService;
+    private final LockService lockService;
 
     // =============================================
     // 初始化票池

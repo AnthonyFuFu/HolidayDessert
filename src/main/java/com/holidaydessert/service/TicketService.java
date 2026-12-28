@@ -36,10 +36,12 @@ import com.holidaydessert.repository.TicketTypeRepository;
 import com.holidaydessert.utils.PageableUtil;
 import com.holidaydessert.utils.RedisLockUtil;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class TicketService {
 
     // ─── JUC 本地防護 ────────────────────────────────────────────
@@ -48,27 +50,21 @@ public class TicketService {
     // Layer 2：本地剩餘計數器（typeId → AtomicInteger）。售罄後直接本地攔截，不打 Redis
     private final ConcurrentHashMap<Integer, AtomicInteger> LOCAL_REMAINING = new ConcurrentHashMap<>();
 
-    @Autowired
-    private StringRedisTemplate stringRedisTemplate;
+    private final StringRedisTemplate stringRedisTemplate;
 
-    @Autowired
-    private RedisLockUtil redisLockUtil;
+    private final RedisLockUtil redisLockUtil;
 
-    @Autowired
-    private TicketTypeRepository ticketTypeRepository;
+    private final TicketTypeRepository ticketTypeRepository;
 
-    @Autowired
-    private TicketOrderService ticketOrderService;
+    private final TicketOrderService ticketOrderService;
 
-    @Autowired
-    private TicketTypeService ticketTypeService;
+    private final TicketTypeService ticketTypeService;
 
-    @Autowired
-    private TicketRepository ticketRepository;
+    private final TicketRepository ticketRepository;
 
-    @Autowired
-    private TicketOrderRepository ticketOrderRepository;
+    private final TicketOrderRepository ticketOrderRepository;
     
+    /** 沒有啟用 kafka profile 時為 null，所以不能放在建構子裡 */
     @Autowired(required = false)
     private TicketOrderProducer ticketOrderProducer;
 
@@ -423,10 +419,8 @@ public class TicketService {
     }
 
     // ────────────────── 管理用途維持 RedisTemplate<String, Object>（存放 Ticket 物件）──────────────────
-    @Autowired
-    private RedisTemplate<String, Object> redisTemplate;
-    @Autowired
-    private ObjectMapper objectMapper;
+    private final RedisTemplate<String, Object> redisTemplate;
+    private final ObjectMapper objectMapper;
     
     /** 管理用：手動存入 Ticket 物件快取 */
     public void saveToRedis(Ticket ticket) {

@@ -45,15 +45,15 @@ class MemberServiceTest {
 	void login_correct_returnsMember() {
 		when(memberRepository.findByMemEmailAndMemPassword("demo@example.com", "secret")).thenReturn(Optional.of(member));
 
-		assertThat(memberService.login(member)).isSameAs(member);
+		assertThat(memberService.login("demo@example.com", "secret")).containsSame(member);
 	}
 
 	@Test
-	@DisplayName("帳號密碼錯誤時回傳 null")
-	void login_wrong_returnsNull() {
+	@DisplayName("帳號密碼錯誤時回傳空值")
+	void login_wrong_returnsEmpty() {
 		when(memberRepository.findByMemEmailAndMemPassword(any(), any())).thenReturn(Optional.empty());
 
-		assertThat(memberService.login(member)).isNull();
+		assertThat(memberService.login("demo@example.com", "wrong")).isEmpty();
 	}
 
 	@Test
@@ -62,7 +62,7 @@ class MemberServiceTest {
 		when(memberRepository.findByMemEmail("demo@example.com")).thenReturn(Optional.empty());
 		when(memberRepository.findByMemGoogleUid("google-1")).thenReturn(Optional.of(member));
 
-		assertThat(memberService.getCheckMemberEmail(member)).isNull();
+		assertThat(memberService.findByEmail("demo@example.com")).isEmpty();
 		assertThat(memberService.getDataByGoogleUid("google-1")).containsSame(member);
 	}
 

@@ -393,3 +393,14 @@
 		width: 100%;
 	}
 }
+
+/* 註冊頁：信箱能不能使用 */
+.email-tip {
+	margin-left: 12px;
+	color: #ff9d94;
+	font-size: smaller;
+}
+
+.email-tip.ok {
+	color: #7ddc9a;
+}

@@ -28,8 +28,7 @@ public class LockService {
     private String lockDemo(int temp) {
         long start = System.currentTimeMillis();
         for (int i = 0; i < temp; i++) {
-            final int num = i;
-            ((Runnable) () -> lockMethod(num)).run();
+            lockMethod();
         }
         long end = System.currentTimeMillis();
         String result = "Lock 耗時：" + (end - start) + "ms（執行次數：" + temp + "）";
@@ -40,8 +39,7 @@ public class LockService {
     private String syncDemo(int temp) {
         long start = System.currentTimeMillis();
         for (int i = 0; i < temp; i++) {
-            final int num = i;
-            ((Runnable) () -> syncMethod(num)).run();
+            syncMethod();
         }
         long end = System.currentTimeMillis();
         String result = "Synchronized 耗時：" + (end - start) + "ms（執行次數：" + temp + "）";
@@ -49,12 +47,12 @@ public class LockService {
         return result;
     }
 
-    private void lockMethod(int i) {
+    private void lockMethod() {
         lock.lock();
         lock.unlock();
     }
 
-    private synchronized void syncMethod(int i) {
+    private synchronized void syncMethod() {
     }
     
 }

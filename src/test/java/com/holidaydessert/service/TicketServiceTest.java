@@ -97,12 +97,7 @@ class TicketServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		// 兩個 RedisTemplate 型別相近，明確指定欄位，避免 @InjectMocks 注入錯誤
-		ticketService = new TicketService();
-		Map.of("stringRedisTemplate", stringRedisTemplate, "redisTemplate", redisTemplate, "redisLockUtil", redisLockUtil,
-				"ticketTypeRepository", ticketTypeRepository, "ticketOrderService", ticketOrderService, "ticketTypeService", ticketTypeService,
-				"ticketRepository", ticketRepository, "ticketOrderRepository", ticketOrderRepository, "objectMapper", new ObjectMapper().findAndRegisterModules())
-				.forEach((field, value) -> ReflectionTestUtils.setField(ticketService, field, value));
+		ticketService = new TicketService(stringRedisTemplate, redisLockUtil, ticketTypeRepository, ticketOrderService, ticketTypeService, ticketRepository, ticketOrderRepository, redisTemplate, new ObjectMapper().findAndRegisterModules());
 		lenient().when(stringRedisTemplate.opsForValue()).thenReturn(values);
 		lenient().when(stringRedisTemplate.opsForHash()).thenReturn(hashes);
 		lenient().when(stringRedisTemplate.opsForList()).thenReturn(lists);

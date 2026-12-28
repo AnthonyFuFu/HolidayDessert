@@ -4,18 +4,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.holidaydessert.model.Authority;
 import com.holidaydessert.model.Employee;
+import lombok.RequiredArgsConstructor;
 
 @Repository
+@RequiredArgsConstructor
 public class AuthorityDao {
 
-	@Autowired
-	private JdbcTemplate jdbcTemplate;
+	private final JdbcTemplate jdbcTemplate;
 	
 	// =============================================
 	// back
@@ -32,12 +32,12 @@ public class AuthorityDao {
 		args.add(authority.getEmpId());
 		List<Map<String, Object>> list = jdbcTemplate.queryForList(sql, args.toArray());
 		
-		if (list != null && list.size() > 0) {
-			return list;
-		} else {
-			return null;
-		}
-
+		return list.isEmpty() ? null : list;
+	}
+	
+	/** 所有啟用中的功能 */
+	public List<Map<String, Object>> listAllFunctions() {
+		return jdbcTemplate.queryForList(" SELECT * FROM holiday_dessert.emp_function WHERE FUNC_STATUS = 1 ORDER BY FUNC_ID ");
 	}
 	
 	public List<Map<String, Object>> getAuthorityList(Authority authority) {
@@ -51,15 +51,10 @@ public class AuthorityDao {
 		args.add(authority.getEmpId());
 		List<Map<String, Object>> list = jdbcTemplate.queryForList(sql, args.toArray());
 		
-		if (list != null && list.size() > 0) {
-			return list;
-		} else {
-			return null;
-		}
-
+		return list.isEmpty() ? null : list;
 	}
 	
-	public int getCount(Authority authority) {
+	public int getCount() {
 		
 		List<Object> args = new ArrayList<>();
 		

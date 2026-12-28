@@ -21,7 +21,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
@@ -34,8 +33,10 @@ import com.holidaydessert.model.ApiReturnObject;
 import com.holidaydessert.model.Employee;
 import com.holidaydessert.model.Message;
 import com.holidaydessert.service.ChatRoomService;
+import com.holidaydessert.service.CurrentMember;
 import com.holidaydessert.service.MessageService;
 import com.holidaydessert.service.ShopService;
+import com.holidaydessert.utils.ApiExceptionAdvice;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ChatRoomController：聊天室 API")
@@ -50,14 +51,14 @@ class ChatRoomControllerTest {
 	@Mock
 	private ShopService shopService;
 
-	@InjectMocks
 	private ChatRoomController chatRoomController;
 
 	private MockMvc mockMvc;
 
 	@BeforeEach
 	void setUp() {
-		mockMvc = MockMvcBuilders.standaloneSetup(chatRoomController).build();
+		chatRoomController = new ChatRoomController(messageService, chatRoomService, shopService, new CurrentMember(shopService));
+		mockMvc = MockMvcBuilders.standaloneSetup(chatRoomController).setControllerAdvice(new ApiExceptionAdvice()).build();
 	}
 
 	@ParameterizedTest(name = "POST {0}")
@@ -71,6 +72,7 @@ class ChatRoomControllerTest {
 	@Test
 	@DisplayName("會員只能取得自己的聊天室與對話")
 	void member_getsOwnRoom() throws Exception {
+		when(shopService.member(1)).thenReturn(Map.of("memId", 1));
 		when(chatRoomService.getChatRoom(1)).thenReturn(ApiReturnObject.success("room", null));
 		when(messageService.getMessageByMem(argThat(message -> message.getMemId() == 1))).thenReturn(ApiReturnObject.success("messages", null));
 

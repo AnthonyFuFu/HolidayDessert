@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
@@ -28,9 +27,11 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.holidaydessert.constant.FrontSession;
 import com.holidaydessert.model.ApiReturnObject;
+import com.holidaydessert.service.CurrentMember;
 import com.holidaydessert.service.SettingService;
 import com.holidaydessert.service.ShopException;
 import com.holidaydessert.service.ShopService;
+import com.holidaydessert.utils.ApiExceptionAdvice;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ShopController：前台商店 API")
@@ -44,14 +45,12 @@ class ShopControllerTest {
 	@Mock
 	private SettingService settingService;
 
-	@InjectMocks
-	private ShopController shopController;
-
 	private MockMvc mockMvc;
 
 	@BeforeEach
 	void setUp() {
-		mockMvc = MockMvcBuilders.standaloneSetup(shopController).build();
+		mockMvc = MockMvcBuilders.standaloneSetup(new ShopController(shopService, settingService, new CurrentMember(shopService)))
+				.setControllerAdvice(new ApiExceptionAdvice()).build();
 	}
 
 	private void givenLogin() {

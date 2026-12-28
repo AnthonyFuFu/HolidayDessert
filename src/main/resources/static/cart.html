@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>購物車｜假日甜點</title>
+    <!-- 個人頁面，不出現在搜尋結果 -->
+    <meta name="robots" content="noindex">
     <link rel="stylesheet" href="/front/css/header.css">
     <link rel="stylesheet" href="/front/css/footer.css">
     <link rel="stylesheet" href="/front/css/all.css">
@@ -17,7 +20,6 @@
     <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js" integrity="sha384-svdnwiXBL+Js+yUneJSRFy24NgGiOfDM/vkQl/vCeVrcbYD6yW8EwPr1FnxTEZsR" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js" integrity="sha384-clKAk7WaYNQiu/pGVWisoFQcSK2VL7YweoI1gim9/HFbMsRvD2ZtLWNoZoL4df65" crossorigin="anonymous"></script>
     <script src="/front/js/site.js"></script>
-    <title>購物車｜假日甜點</title>
 </head>
 <body>
     <div id="header"></div>
@@ -57,6 +59,12 @@
             </section>
             <form class="hs-card hs-form" @submit.prevent="checkout">
                 <h2>收件資料</h2>
+                <label v-if="recipients.length"><span>常用收貨資訊</span>
+                    <select v-model="recipientId" @change="useRecipient">
+                        <option :value="null">自行填寫</option>
+                        <option v-for="item in recipients" :key="item.id" :value="item.id">{{ item.name }}（{{ item.delivery === 1 ? '宅配' : '超商' }}：{{ item.address }}）</option>
+                    </select>
+                </label>
                 <label><span>收件人</span><input v-model="form.recipient" type="text" maxlength="20" autocomplete="name" required></label>
                 <label><span>聯絡電話</span><input v-model="form.phone" type="tel" maxlength="20" autocomplete="tel" required></label>
                 <fieldset>

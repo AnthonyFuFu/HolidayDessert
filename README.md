@@ -60,9 +60,10 @@ HolidayDessert 是一套以甜點電商為情境的全端練習／實戰專案�
 
 ## 🧩 功能模組
 
-### 🛍️ 前台（`controller` / `templates/front`）
+### 🛍️ 前台（`controller` / `static`）
 - 首頁、商品與活動展示（`IndexController`、`HolidayDessertController`）
 - 會員登入註冊、Google 第三方登入（`FrontLoginController`、`MemberController`）
+- 忘記密碼（`PasswordResetService`）：寄出 30 分鐘內有效、只能使用一次的重設連結
 - 收藏清單（`CollectionController`）
 - 表單／留言（`FormController`）
 - 即時客服聊天室（`ChatRoomController`，WebSocket）
@@ -72,7 +73,8 @@ HolidayDessert 是一套以甜點電商為情境的全端練習／實戰專案�
   - 頁面：`products.html`、`news.html`、`guide.html`、`cart.html`、`member/center.html`，共用狀態在 `front/js/site.js`
   - `header.css`、`chat.css`、`shop.css`、`index.css`、`login.css` 與 Vue 專案內容相同，修改時兩邊要一起改
 - 搶票 API（`TicketController`）
-- 公司資訊、通用 CRUD 查詢（`CompanyInformationController`、`CRUDController`）
+- 常用收貨資訊的查詢、新增、修改、刪除，RESTful 寫法範例（`RecipientController`，路徑 `/shop/recipients`）
+- 公司資訊（`CompanyInformationController`）
 
 ### 🗂️ 後台（`controller/admin`）
 - 營運儀表板：營收與成長率、近 30 天營收趨勢、訂單狀態、熱銷商品、會員、排班、票務售出率（`IndexManagement`、`DashboardService`）
@@ -81,7 +83,7 @@ HolidayDessert 是一套以甜點電商為情境的全端練習／實戰專案�
 - 訂單管理（`OrderManagement`）
 - 會員管理與客服聊天（`MemberManagement`）
 - 優惠券／促銷活動管理（`CouponManagement`、`PromotionManagement`）
-- 行事曆（`CalendarManagement`）
+- 行事曆（`CalendarManagement`）：行程由本人或主管安排，排休由主管在「假單審核」分頁處理
 - 最新消息（`NewsManagement`）
 - 票務活動管理、座位配置、搶票測試（`TicketManagement`）
 - 公司資訊管理（`CompanyManagement`）
@@ -201,7 +203,8 @@ src/main/java/com/holidaydessert/
 ├── filter/         # Servlet Filter（JWT 驗證、OAuth2 來源記錄）
 ├── interceptors/   # Spring MVC 攔截器
 ├── kafka/          # Kafka Producer / Consumer（kafka profile 啟用）
-├── model/          # 實體與 DTO
+├── dto/            # 前後端傳遞的資料（record 與 Dto）
+├── model/          # 資料表實體
 ├── repository/     # Spring Data JPA Repository
 ├── schedule/       # 排程任務（含搶票預熱自動關閉）
 ├── service/        # 商業邏輯層
@@ -240,7 +243,7 @@ spring:
     # active: prod,kafka # 加上 kafka 即啟用 Kafka 搶票訂單流程
 ```
 
-各台開發機的資料庫密碼已寫在對應的 profile，切換 `active` 後就能直接執行。寄驗證信需要另外設定環境變數 `APP_MAIL_USERNAME`、`APP_MAIL_PASSWORD`（Gmail 與應用程式密碼），沒設定就不寄信；正式環境的密碼一律由環境變數提供。
+各台開發機的資料庫密碼已寫在對應的 profile，切換 `active` 後就能直接執行。寄驗證信需要另外設定環境變數 `APP_MAIL_USERNAME`、`APP_MAIL_PASSWORD`（Gmail 與應用程式密碼），沒設定就不寄信，本機（`web.path` 是 localhost）會把信件內容印在 log，可以直接複製連結測試；正式環境的密碼一律由環境變數提供。
 
 依實際環境調整資料庫帳密、Redis 連線、S3、上傳檔案路徑（`admin.upload.file.path`）、log 路徑（`logback.logdir`）與 Google OAuth2 用戶端資訊等欄位。
 

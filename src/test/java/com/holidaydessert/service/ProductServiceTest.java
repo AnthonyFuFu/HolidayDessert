@@ -2,6 +2,7 @@ package com.holidaydessert.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -81,14 +82,13 @@ class ProductServiceTest {
 	@Test
 	@DisplayName("後台查詢")
 	void backQueries_returnRows() {
-		when(productDao.list(product)).thenReturn(ROWS);
-		when(productDao.getCount(product)).thenReturn(1);
+		when(productDao.list(argThat(condition -> "可麗露".equals(condition.getSearchText()) && "10".equals(condition.getLength())))).thenReturn(ROWS);
+		when(productDao.getCount(any())).thenReturn(1);
 		when(productDao.getList()).thenReturn(ROWS);
 		when(productDao.getPicList()).thenReturn(ROWS);
 		when(productRepository.issuePromotionList(eq("可麗露"), any())).thenReturn(new PageImpl<>(ROWS));
 
-		assertThat(productService.list(product)).isEqualTo(ROWS);
-		assertThat(productService.getCount(product)).isEqualTo(1);
+		assertThat(productService.list(Map.of("search[value]", "可麗露", "draw", "2"))).containsEntry("data", ROWS).containsEntry("recordsTotal", 1L).containsEntry("draw", 2);
 		assertThat(productService.getList()).isEqualTo(ROWS);
 		assertThat(productService.getPicList()).isEqualTo(ROWS);
 		assertThat(productService.issuePromotionList(Map.of("search[value]", "可麗露"))).containsEntry("recordsTotal", 1L);

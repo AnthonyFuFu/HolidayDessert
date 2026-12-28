@@ -4,11 +4,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.bind.annotation.SessionAttributes;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -31,6 +25,7 @@ import com.holidaydessert.service.DepartmentService;
 import com.holidaydessert.service.EmpFunctionService;
 import com.holidaydessert.service.EmployeeService;
 import io.swagger.v3.oas.annotations.Hidden;
+import lombok.RequiredArgsConstructor;
 import static com.holidaydessert.constant.BuildPath.*;
 import static com.holidaydessert.utils.ControllerUtil.*;
 
@@ -38,49 +33,45 @@ import static com.holidaydessert.utils.ControllerUtil.*;
 @RequestMapping("/admin/employee")
 @SessionAttributes("employeeSession")
 @Hidden
+@RequiredArgsConstructor
 public class EmployeeManagement {
 	
-	@Autowired
-	private AuthorityService authorityService;
+	private final AuthorityService authorityService;
 	
-	@Autowired
-	private EmployeeService employeeService;
+	private final EmployeeService employeeService;
 	
-	@Autowired
-	private EmpFunctionService empFunctionService;
+	private final EmpFunctionService empFunctionService;
 
-	@Autowired
-	private DepartmentService departmentService;
+	private final DepartmentService departmentService;
 	
-	@Autowired
-	private CommonService commonService;
+	private final CommonService commonService;
 	
 	@RequestMapping(value = "/list", method = { RequestMethod.GET, RequestMethod.POST })
-	public String list(@SessionAttribute Employee employeeSession, Model model, HttpServletRequest pRequest, HttpServletResponse pResponse) throws Exception {
+	public String list() {
 		
 		return "admin/employee/list";
 	}
 	
 	@ResponseBody
 	@GetMapping("/employeeTables")
-	public Map<String, Object> employeeTables(@SessionAttribute Employee employeeSession, @RequestParam Map<String, String> params) {
+	public Map<String, Object> employeeTables(@RequestParam Map<String, String> params) {
 		return employeeService.list(params);
 	}
 
 	@ResponseBody
 	@GetMapping("/authorityTables")
-	public Map<String, Object> authorityTables(@SessionAttribute Employee employeeSession, @RequestParam Map<String, String> params) {
+	public Map<String, Object> authorityTables(@RequestParam Map<String, String> params) {
 		return employeeService.authorityList(params);
 	}
 	
 	@ResponseBody
 	@GetMapping("/empFunctionTables")
-	public Map<String, Object> empFunctionTables(@SessionAttribute Employee employeeSession, @RequestParam Map<String, String> params) {
+	public Map<String, Object> empFunctionTables(@RequestParam Map<String, String> params) {
 		return empFunctionService.list(params);
 	}
 	
 	@RequestMapping(value = "/addEmployee" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String addEmployee(@SessionAttribute Employee employeeSession, Model model) {
+	public String addEmployee(Model model) {
 
 		model.addAttribute("departmentList", safe("departmentList", departmentService::getList, Collections.emptyList()));
 		model.addAttribute("employee", new Employee());
@@ -88,17 +79,15 @@ public class EmployeeManagement {
 	}
 	
 	@RequestMapping(value = "/updateEmployee" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateEmployee(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Employee employee, Model model) {
+	public String updateEmployee(@ModelAttribute Employee employee, Model model) {
 
 		model.addAttribute("departmentList", safe("departmentList", departmentService::getList, Collections.emptyList()));
 		model.addAttribute("employee", employeeService.getData(employee));
 		return "admin/employee/employeeForm";
 	}
 	
-	@PostMapping(value = "/employeeAddSubmit")
-	public String employeeAddSubmit(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Employee employee,
+	@PostMapping("/employeeAddSubmit")
+	public String employeeAddSubmit(@ModelAttribute Employee employee,
 			@RequestParam MultipartFile imageFile, Model model) {
 
 		return addSubmit(model, ADMIN_EMPLOYEE_LIST, () -> {
@@ -118,9 +107,8 @@ public class EmployeeManagement {
 		});
 	}
 	
-	@PostMapping(value = "/employeeUpdateSubmit")
-	public String employeeUpdateSubmit(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Employee employee,
+	@PostMapping("/employeeUpdateSubmit")
+	public String employeeUpdateSubmit(@ModelAttribute Employee employee,
 			@RequestParam MultipartFile imageFile,
 			@RequestParam(required = false) String originalImage, Model model) {
 
@@ -139,55 +127,47 @@ public class EmployeeManagement {
 	}
 	
 	@PostMapping("/resignEmployee")
-	public String resignEmployee(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Employee employee, Model model) {
+	public String resignEmployee(@ModelAttribute Employee employee, Model model) {
 
 		return updateSubmit(model, ADMIN_EMPLOYEE_LIST, () -> employeeService.resign(employee));
 	}
 	
 	@RequestMapping(value = "/addEmpFunction" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String addEmpFunction(@SessionAttribute Employee employeeSession, Model model) {
+	public String addEmpFunction(Model model) {
 
 		model.addAttribute("empFunction", new EmpFunction());
 		return "admin/employee/empFunctionForm";
 	}
 	
 	@RequestMapping(value = "/updateEmpFunction" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateEmpFunction(@SessionAttribute Employee employeeSession,
-			@ModelAttribute EmpFunction empFunction, Model model) {
+	public String updateEmpFunction(@ModelAttribute EmpFunction empFunction, Model model) {
 
 		model.addAttribute("empFunction", empFunctionService.getData(empFunction));
 		return "admin/employee/empFunctionForm";
 	}
 	
-	@PostMapping(value = "/empFunctionAddSubmit")
-	public String empFunctionAddSubmit(@SessionAttribute Employee employeeSession,
-			@ModelAttribute EmpFunction empFunction, Model model) {
+	@PostMapping("/empFunctionAddSubmit")
+	public String empFunctionAddSubmit(@ModelAttribute EmpFunction empFunction, Model model) {
 
 		return addSubmit(model, ADMIN_EMPLOYEE_LIST, () -> empFunctionService.add(empFunction));
 	}
 	
-	@PostMapping(value = "/empFunctionUpdateSubmit")
-	public String empFunctionUpdateSubmit(@SessionAttribute Employee employeeSession,
-			@ModelAttribute EmpFunction empFunction, Model model) {
+	@PostMapping("/empFunctionUpdateSubmit")
+	public String empFunctionUpdateSubmit(@ModelAttribute EmpFunction empFunction, Model model) {
 
 		return updateSubmit(model, ADMIN_EMPLOYEE_LIST, () -> empFunctionService.update(empFunction));
 	}
 	
-	@PostMapping(value = "/authUpdateSubmit")
-	public void authUpdateSubmit(HttpServletRequest pRequest, HttpServletResponse pResponse, HttpSession session, Model model) {
-		
-		String empId = pRequest.getParameter("empId")!=null ? pRequest.getParameter("empId") : "";
-		String funcId = pRequest.getParameter("funcId")!=null ? pRequest.getParameter("funcId") : "";
-		String authStatus = pRequest.getParameter("authStatus")!=null ? pRequest.getParameter("authStatus") : "";
-		
+	@ResponseBody
+	@PostMapping("/authUpdateSubmit")
+	public void authUpdateSubmit(@RequestParam(defaultValue = "") String empId, @RequestParam(defaultValue = "") String funcId,
+			@RequestParam(defaultValue = "") String authStatus) {
+
 		Authority authority = new Authority();
 		authority.setEmpId(empId);
 		authority.setFuncId(funcId);
 		authority.setAuthStatus(authStatus);
-		
 		authorityService.update(authority);
-		
 	}
 	
 }

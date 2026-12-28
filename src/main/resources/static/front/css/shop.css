@@ -98,6 +98,17 @@
     opacity: .5;
 }
 
+.hs-btn.plain {
+    border: 1px solid #c9c5bb;
+    background: #fff;
+    color: #201E2D;
+}
+
+.hs-btn.plain:hover {
+    border-color: #201E2D;
+    background: #fff;
+}
+
 .hs-btn .material-icons {
     font-size: 20px;
 }
@@ -419,6 +430,16 @@
 .hs-order p {
     margin: 0 0 4px;
     overflow-wrap: anywhere;
+}
+
+.hs-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.hs-order .hs-actions {
+    margin-top: 14px;
 }
 
 .hs-status {

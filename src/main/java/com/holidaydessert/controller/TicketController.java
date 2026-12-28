@@ -1,6 +1,5 @@
 package com.holidaydessert.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,11 +12,13 @@ import com.holidaydessert.model.ApiReturnObject;
 import com.holidaydessert.service.TicketService;
 import com.holidaydessert.utils.JWTUtil;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestController
 @RequestMapping(value = "/api/tickets", produces = "application/json; charset=UTF-8")
+@RequiredArgsConstructor
 public class TicketController {
 	
 //	用戶                     後端                          DB/Redis
@@ -96,8 +97,7 @@ public class TicketController {
 //	         ├── decrementRemaining(1, 2) → UPDATE ticket_type SET remaining=98
 //	         └── ticketOrderRepository.save(order) → 新訂單，amount=6400，expire=+15min
 
-    @Autowired
-    private TicketService ticketService;
+    private final TicketService ticketService;
     
     // ─── 搶票核心 API ─────────────────────────────────────────────
 

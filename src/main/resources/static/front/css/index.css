@@ -701,6 +701,12 @@
         letter-spacing: 1px;
     }
 
+    /* 一次顯示兩項時，圖片不互相重疊 */
+    .popular-images {
+        width: 150px;
+        height: 150px;
+    }
+
     .new-arrival-carousel {
         gap: 28px 16px;
     }

@@ -4,15 +4,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import lombok.RequiredArgsConstructor;
 
 @Repository
+@RequiredArgsConstructor
 public class TokenDao {
 
-	@Autowired
-	private JdbcTemplate jdbcTemplate;
+	private final JdbcTemplate jdbcTemplate;
 
 	public List<Map<String, Object>> getToken(String memEmail,String memPassword) {
 		
@@ -25,12 +25,7 @@ public class TokenDao {
 
 		List<Map<String, Object>> list = jdbcTemplate.queryForList(sql, args.toArray());
 
-		if (list != null && list.size() > 0) {
-			return list;
-		} else {
-			return null;
-		}
-		
+		return list.isEmpty() ? null : list;
 	}
 
 }

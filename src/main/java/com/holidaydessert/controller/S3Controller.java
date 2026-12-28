@@ -2,7 +2,6 @@ package com.holidaydessert.controller;
 
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -19,17 +18,17 @@ import com.holidaydessert.service.S3Service;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/s3")
 @Tag(name = "S3 檔案管理")
+@RequiredArgsConstructor
 public class S3Controller {
 
-	@Autowired
-	private S3Service s3Service;
+	private final S3Service s3Service;
 	
-	@Autowired
-	private S3MultipartForwardService s3MultipartForwardService;
+	private final S3MultipartForwardService s3MultipartForwardService;
 	
 	// 第 1 步：建立 multipart upload，回傳 uploadId
 	@PostMapping("/multipart/init")

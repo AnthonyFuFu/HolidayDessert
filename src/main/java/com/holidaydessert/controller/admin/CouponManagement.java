@@ -3,7 +3,6 @@ package com.holidaydessert.controller.admin;
 import java.util.Collections;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,17 +12,16 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.bind.annotation.SessionAttributes;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.holidaydessert.model.Coupon;
-import com.holidaydessert.model.Employee;
 import com.holidaydessert.service.CommonService;
 import com.holidaydessert.service.CouponService;
 import com.holidaydessert.service.MemberCouponService;
 import com.holidaydessert.service.MemberService;
 import io.swagger.v3.oas.annotations.Hidden;
+import lombok.RequiredArgsConstructor;
 import static com.holidaydessert.constant.BuildPath.*;
 import static com.holidaydessert.utils.ControllerUtil.*;
 
@@ -31,62 +29,57 @@ import static com.holidaydessert.utils.ControllerUtil.*;
 @RequestMapping("/admin/coupon")
 @SessionAttributes("employeeSession")
 @Hidden
+@RequiredArgsConstructor
 public class CouponManagement {
 
-	@Autowired
-	private CouponService couponService;
+	private final CouponService couponService;
 
-	@Autowired
-	private MemberCouponService memberCouponService;
+	private final MemberCouponService memberCouponService;
 
-	@Autowired
-	private CommonService commonService;
+	private final CommonService commonService;
 	
-	@Autowired
-	private MemberService memberService;
+	private final MemberService memberService;
 	
 	@RequestMapping(value = "/list", method = { RequestMethod.GET, RequestMethod.POST })
-	public String list(@SessionAttribute Employee employeeSession, Model model) throws Exception {
+	public String list() {
 		
 		return "admin/coupon/list";
 	}
 	
 	@ResponseBody
 	@GetMapping("/couponTables")
-	public Map<String, Object> couponTables(@SessionAttribute Employee employeeSession, @RequestParam Map<String, String> params) {
+	public Map<String, Object> couponTables(@RequestParam Map<String, String> params) {
 		return couponService.list(params);
 	}
 
 	@ResponseBody
 	@GetMapping("/memberCouponTables")
-	public Map<String, Object> memberCouponTables(@SessionAttribute Employee employeeSession, @RequestParam Map<String, String> params) {
+	public Map<String, Object> memberCouponTables(@RequestParam Map<String, String> params) {
 		return memberCouponService.list(params);
 	}
 	
 	@ResponseBody
 	@GetMapping("/issueCouponTables")
-	public Map<String, Object> issueCouponTables(@SessionAttribute Employee employeeSession, @RequestParam Map<String, String> params) {
+	public Map<String, Object> issueCouponTables(@RequestParam Map<String, String> params) {
 		return memberService.issueCouponList(params);
 	}
 	
 	@RequestMapping(value = "/addCoupon" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String addCoupon(@SessionAttribute Employee employeeSession, Model model) {
+	public String addCoupon(Model model) {
 
 		model.addAttribute("coupon", new Coupon());
 		return "admin/coupon/couponForm";
 	}
 	
 	@RequestMapping(value = "/updateCoupon" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateCoupon(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Coupon coupon, Model model) {
+	public String updateCoupon(@ModelAttribute Coupon coupon, Model model) {
 
 		model.addAttribute("coupon", couponService.getData(coupon));
 		return "admin/coupon/couponForm";
 	}
 	
-	@PostMapping(value = "/couponAddSubmit")
-	public String couponAddSubmit(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Coupon coupon,
+	@PostMapping("/couponAddSubmit")
+	public String couponAddSubmit(@ModelAttribute Coupon coupon,
 			@RequestParam MultipartFile imageFile, Model model) {
 
 		return addSubmit(model, ADMIN_COUPON_LIST, () -> {
@@ -97,9 +90,8 @@ public class CouponManagement {
 		});
 	}
 	
-	@PostMapping(value = "/couponUpdateSubmit")
-	public String couponUpdateSubmit(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Coupon coupon,
+	@PostMapping("/couponUpdateSubmit")
+	public String couponUpdateSubmit(@ModelAttribute Coupon coupon,
 			@RequestParam MultipartFile imageFile,
 			@RequestParam(required = false) String originalImage, Model model) {
 
@@ -118,15 +110,14 @@ public class CouponManagement {
 	}
 
 	@RequestMapping(value = "/issueCoupon" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String issueCoupon(@SessionAttribute Employee employeeSession, Model model) {
+	public String issueCoupon(Model model) {
 
 		model.addAttribute("couponList", safe("couponList", couponService::getList, Collections.emptyList()));
 		return "admin/coupon/memberCouponForm";
 	}
 
-	@PostMapping(value = "/issueDailyCouponSubmit")
-	public String issueDailyCouponSubmit(@SessionAttribute Employee employeeSession,
-			@RequestParam(required = false) String members,
+	@PostMapping("/issueDailyCouponSubmit")
+	public String issueDailyCouponSubmit(@RequestParam(required = false) String members,
 			@RequestParam(required = false) String couponId, Model model) {
 
 		Coupon coupon = new Coupon();
@@ -134,9 +125,8 @@ public class CouponManagement {
 		return addSubmit(model, ADMIN_COUPON_LIST, () -> memberCouponService.batchAddOneDayCoupon(coupon, members != null ? members.split(",") : null));
 	}
 
-	@PostMapping(value = "/issueWeeklyCouponSubmit")
-	public String issueWeeklyCouponSubmit(@SessionAttribute Employee employeeSession,
-			@RequestParam(required = false) String members,
+	@PostMapping("/issueWeeklyCouponSubmit")
+	public String issueWeeklyCouponSubmit(@RequestParam(required = false) String members,
 			@RequestParam(required = false) String couponId, Model model) {
 
 		Coupon coupon = new Coupon();

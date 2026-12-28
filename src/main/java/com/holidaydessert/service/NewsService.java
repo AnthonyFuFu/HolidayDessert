@@ -3,7 +3,6 @@ package com.holidaydessert.service;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -15,17 +14,17 @@ import com.holidaydessert.model.News;
 import com.holidaydessert.repository.NewsRepository;
 import com.holidaydessert.utils.PageableUtil;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class NewsService {
 
-	@Autowired
-	private NewsDao newsDao;
+	private final NewsDao newsDao;
 	
-	@Autowired
-	private NewsRepository newsRepository;
+	private final NewsRepository newsRepository;
 
 	// =============================================
 	// back
@@ -93,7 +92,7 @@ public class NewsService {
 		return PageableUtil.buildResult(newsPage, newsList);
 	}
 	
-	public List<Map<String, Object>> frontRandList(News news) {
+	public List<Map<String, Object>> frontRandList() {
 	    List<Map<String, Object>> list = newsRepository.frontRandList();
 	    return list.isEmpty() ? null : list;
 	}

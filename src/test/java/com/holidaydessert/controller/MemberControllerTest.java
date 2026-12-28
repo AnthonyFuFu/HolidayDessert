@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -15,6 +16,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.Optional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,7 +25,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
@@ -34,6 +36,8 @@ import com.holidaydessert.constant.BuildPath;
 import com.holidaydessert.model.Member;
 import com.holidaydessert.service.CommonService;
 import com.holidaydessert.service.MemberService;
+import com.holidaydessert.service.PasswordResetService;
+import com.holidaydessert.service.RegistrationService;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("MemberController：會員 API")
@@ -47,14 +51,12 @@ class MemberControllerTest {
 	@Mock
 	private CommonService commonService;
 
-	@InjectMocks
-	private MemberController memberController;
-
 	private MockMvc mockMvc;
 
 	@BeforeEach
 	void setUp() {
-		mockMvc = MockMvcBuilders.standaloneSetup(memberController).build();
+		mockMvc = MockMvcBuilders.standaloneSetup(new MemberController(new RegistrationService(memberService, commonService),
+				new PasswordResetService(memberService, commonService))).build();
 	}
 
 	private static Member member(String verification) {
@@ -69,7 +71,7 @@ class MemberControllerTest {
 	@DisplayName("註冊：建立未驗證的會員並寄出驗證信")
 	void register_newEmail_savesAndSendsMail() throws Exception {
 		when(commonService.generateEncryptedToken(EMAIL)).thenReturn("token+1");
-		when(memberService.getCheckMemberEmail(any())).thenReturn(null);
+		when(memberService.findByEmail(EMAIL)).thenReturn(Optional.empty());
 
 		postJson("/member/register").andExpect(jsonPath("$.STATUS").value("T"));
 
@@ -81,17 +83,24 @@ class MemberControllerTest {
 	@Test
 	@DisplayName("註冊：信箱已經用過時不重複建立")
 	void register_existingEmail_isRejected() throws Exception {
-		when(commonService.generateEncryptedToken(EMAIL)).thenReturn("token");
-		when(memberService.getCheckMemberEmail(any())).thenReturn(member("1"));
+		when(memberService.findByEmail(EMAIL)).thenReturn(Optional.of(member("1")));
 
 		postJson("/member/register").andExpect(jsonPath("$.STATUS").value("F")).andExpect(jsonPath("$.MSG").value("請勿重複註冊"));
 		verify(memberService, never()).register(any());
 	}
 
 	@Test
+	@DisplayName("註冊：寫入失敗時回傳失敗，不會讓畫面誤以為註冊成功")
+	void register_exception_fails() throws Exception {
+		when(memberService.findByEmail(EMAIL)).thenThrow(new IllegalStateException("db down"));
+
+		postJson("/member/register").andExpect(jsonPath("$.STATUS").value("F")).andExpect(jsonPath("$.MSG").value("註冊失敗，請稍後再試"));
+	}
+
+	@Test
 	@DisplayName("檢查信箱是否可以使用")
 	void checkEmail_returnsAvailability() throws Exception {
-		when(memberService.getCheckMemberEmail(any())).thenReturn(null, member("1"));
+		when(memberService.findByEmail(EMAIL)).thenReturn(Optional.empty(), Optional.of(member("1")));
 
 		postJson("/member/checkMemberAccountEmail").andExpect(jsonPath("$.STATUS").value("T"));
 		postJson("/member/checkMemberAccountEmail").andExpect(jsonPath("$.STATUS").value("F"));
@@ -101,17 +110,27 @@ class MemberControllerTest {
 	@CsvSource({ "0, RS", "1, T" })
 	@DisplayName("重寄驗證信：已驗證過的不再寄")
 	void reSendEmail_onlyWhenUnverified(String verification, String expected) throws Exception {
-		when(memberService.getCheckMemberEmail(any())).thenReturn(member(verification));
-		when(commonService.generateEncryptedToken(EMAIL)).thenReturn("token");
+		when(memberService.findByEmail(EMAIL)).thenReturn(Optional.of(member(verification)));
+		lenient().when(commonService.generateEncryptedToken(EMAIL)).thenReturn("token");
+		lenient().when(commonService.sendGmail(any(), any(), any())).thenReturn(true);
 
 		postJson("/member/reSendEmail").andExpect(jsonPath("$.STATUS").value(expected));
 		verify(commonService, "RS".equals(expected) ? org.mockito.Mockito.times(1) : never()).sendGmail(any(), any(), any());
 	}
 
 	@Test
+	@DisplayName("重寄驗證信：信寄不出去時不會顯示已寄出")
+	void reSendEmail_mailFailed_fails() throws Exception {
+		when(memberService.findByEmail(EMAIL)).thenReturn(Optional.of(member("0")));
+		when(commonService.generateEncryptedToken(EMAIL)).thenReturn("token");
+
+		postJson("/member/reSendEmail").andExpect(jsonPath("$.STATUS").value("F"));
+	}
+
+	@Test
 	@DisplayName("重寄驗證信：找不到會員時回傳失敗")
 	void reSendEmail_unknownMember_fails() throws Exception {
-		when(memberService.getCheckMemberEmail(any())).thenReturn(null);
+		when(memberService.findByEmail(EMAIL)).thenReturn(Optional.empty());
 
 		postJson("/member/reSendEmail").andExpect(jsonPath("$.STATUS").value("F"));
 	}
@@ -121,7 +140,7 @@ class MemberControllerTest {
 	void verificationEmail_valid_redirectsToSuccess() throws Exception {
 		Member saved = member("0");
 		when(commonService.decryptToken("ok")).thenReturn(EMAIL);
-		when(memberService.getCheckMemberEmail(any())).thenReturn(saved);
+		when(memberService.findByEmail(EMAIL)).thenReturn(Optional.of(saved));
 
 		mockMvc.perform(get("/member/verificationEmail").param("code", "ok"))
 				.andExpect(redirectedUrl(BuildPath.FRONT_MEMBER_VERIFICATION_SUCCESS_HTML));
@@ -153,7 +172,7 @@ class MemberControllerTest {
 	@DisplayName("已驗證的會員再點驗證連結不會更新狀態，停權的人不能藉此解除停權")
 	void verificationEmail_alreadyVerified_keepsStatus() throws Exception {
 		when(commonService.decryptToken("ok")).thenReturn(EMAIL);
-		when(memberService.getCheckMemberEmail(any())).thenReturn(member("1"));
+		when(memberService.findByEmail(EMAIL)).thenReturn(Optional.of(member("1")));
 
 		mockMvc.perform(get("/member/verificationEmail").param("code", "ok")).andExpect(redirectedUrl(BuildPath.FRONT_MEMBER_VERIFICATION_SUCCESS_HTML));
 		verify(memberService, never()).verificationEmail(any());

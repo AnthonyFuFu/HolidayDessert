@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,18 +14,17 @@ import com.holidaydessert.model.ChatRoom;
 import com.holidaydessert.model.Employee;
 import com.holidaydessert.model.Message;
 import com.holidaydessert.repository.ChatRoomRepository;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class ChatRoomService {
 
-	@Autowired
-	private ChatRoomDao chatRoomDao;
+	private final ChatRoomDao chatRoomDao;
 	
-    @Autowired
-    private ChatRoomRepository chatRoomRepository;
+    private final ChatRoomRepository chatRoomRepository;
 
-	@Autowired
-	private MessageService messageService;
+	private final MessageService messageService;
 
 	// =============================================
 	// back

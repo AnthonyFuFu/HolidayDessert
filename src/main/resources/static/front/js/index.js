@@ -1,183 +1,130 @@
-﻿$(function() {
-	new Vue({
-		el: '#mainProduct',
-		data: {
-			// model 屬性
-			mainProductList:[],
-        	activeIndex: 0 // 用來追踪當前選中的按鈕
-		},
-		created(){
-			this.getMainProductList()
-		},
-		methods: {
-			getMainProductList() {
-				axios.post('/getMainProductList')
-				.then(response => {
-					this.mainProductList = response.data.result;
-				})
-				.catch(error => {
-					console.log(error);
-					this.warning("執行失敗");
-				});
-			},
-			setActive(index) {
-				this.activeIndex = index;
-			},
-			split(description) {
-				return description.split('\n');
-			}
-		}
-	});
-	
-	new Vue({
-		el: '#newArrival',
-		data: {
-			// model 屬性
-			popularList:[],
-			newArrivalList:[],
-			commentList:[]
-		},
-		created(){
-			this.getNewArrivalList()
-		},
-		methods: {
-			getNewArrivalList() {
-				axios.post('/getNewArrivalList')
-				.then(response => {
-					this.newArrivalList = response.data.result;
-				})
-				.catch(error => {
-					console.log(error);
-					this.warning("執行失敗");
-				});
-			}
-		}
-	});
-	new Vue({
-		el: '#popular',
-		data: {
-			// model 屬性
-			popularList:[]
-		},
-		created(){
-			this.getPopularList()
-		},
-		methods: {
-			getPopularList() {
-				axios.post('/getPopularList')
-				.then(response => {
-					this.popularList = response.data.result;
-					this.$nextTick(() => {
-						this.initializeOwlCarousel();
-					});
-				})
-				.catch(error => {
-					console.log(error);
-					this.warning("執行失敗");
-				});
-			},
-			initializeOwlCarousel() {
-				var popularCarousel = $('.popular-carousel');
-            	// 销毁之前的实例，防止重复初始化
-            	popularCarousel.trigger('destroy.owl.carousel');
-            	popularCarousel.find('.owl-stage-outer').children().unwrap();
-            	popularCarousel.removeClass("owl-center owl-loaded owl-text-select-on");
-				popularCarousel.children().each(function(index) {
-					$(this).attr('data-position', index);
-				});
-				popularCarousel.owlCarousel({
-					center: true,
-					nav: false,
-					dots: true,
-					loop: true,
-					responsiveClass: true,
-					responsive: {
-						0:		{items: 2},
-						480:	{items: 2},
-						768:	{items: 3},
-						1024:	{items: 5},
-						1600:	{items: 7}
-					}
-				});
-				$(document).on('click', '.owl-item>.popular-item', function() {
-					popularCarousel.trigger('to.owl.carousel', [$(this).data('position'), 300]);
-				});
-    		}
-		}
-	});
-	new Vue({
-		el: '#comment',
-		data: {
-			// model 屬性
-			commentList:[]
-		},
-		created(){
-			this.getCommentList()
-    		window.addEventListener('resize', this.handleResize);
-		},
-		beforeDestroy() {
-			window.removeEventListener('resize', this.handleResize);
-			this.destroyOwlCarousel();
-		},
-		methods: {
-			getCommentList() {
-				axios.post('/getCommentList')
-				.then(response => {
-					this.commentList = response.data.result;
-					this.$nextTick(() => {
-						this.checkWidth();
-					});
-				})
-				.catch(error => {
-					console.log(error);
-					this.warning("執行失敗");
-				});
-			},
-			initializeOwlCarousel() {
-				var commentMessage = $('.comment-message');
-            	// 销毁之前的实例，防止重复初始化
-            	commentMessage.trigger('destroy.owl.carousel');
-            	commentMessage.find('.owl-stage-outer').children().unwrap();
-            	commentMessage.removeClass("owl-center owl-loaded owl-text-select-on");
-				commentMessage.children().each(function(index) {
-					$(this).attr('data-position', index);
-				});
-				commentMessage.owlCarousel({
-					loop: true,
-					nav: false,
-					margin: 0,
-					autoWidth: true,
-					center: true,
-					dots: false,
-					responsiveClass: true,
-					responsive: {
-						0:		{items: 1},
-						480:	{items: 2},
-						768:	{items: 3},
-						1024:	{items: 3}
-					}
-				});
-				$(document).on('click', '.owl-item>.commenter-block', function() {
-					commentMessage.trigger('to.owl.carousel', [$(this).data('position'), 300]);
-				});
-    		},
-			destroyOwlCarousel() {
-				$(this.$el).find(".owl-carousel").trigger('destroy.owl.carousel');
-			},
-			checkWidth() {
-				if (window.innerWidth < 480) {
-					this.destroyOwlCarousel();
-					$(this.$el).find(".comment-message").removeClass("owl-carousel owl-theme");
-				} else {
-					this.initializeOwlCarousel();
-					$(this.$el).find(".comment-message").addClass("owl-carousel owl-theme");
-				}
-			},
-			handleResize() {
-				this.checkWidth();
-			}
-		}
-	});
-});
+$(function () {
+    const { imageUrl, toast } = Site
 
+    /** 讀取首頁的一個區塊；失敗時該區塊留空，不影響其他區塊 */
+    async function fetchList(path) {
+        try {
+            const response = await axios.post(path)
+            return response.data.result || []
+        } catch (error) {
+            toast('部分內容讀取失敗，請稍後再試', true)
+            return []
+        }
+    }
 
+    /** 點選輪播的項目時，把它移到中間 */
+    function centerOnClick($carousel) {
+        $carousel.on('click', '.owl-item > *', event => {
+            $carousel.trigger('to.owl.carousel', [$(event.currentTarget).data('position'), 300])
+        })
+    }
+
+    function startCarousel($carousel, options) {
+        $carousel.children().each((index, item) => { $(item).attr('data-position', index) })
+        $carousel.addClass('owl-carousel owl-theme').owlCarousel({ center: true, loop: true, nav: false, responsiveClass: true, ...options })
+    }
+
+    function stopCarousel($carousel) {
+        $carousel.trigger('destroy.owl.carousel').removeClass('owl-carousel owl-theme')
+    }
+
+    new Vue({
+        el: '#mainProduct',
+        data: {
+            products: [],
+            activeIndex: 0
+        },
+        computed: {
+            active() {
+                return this.products[this.activeIndex] || null
+            },
+            descriptions() {
+                return this.active ? (this.active.PD_DESCRIPTION || '').split('\n') : []
+            }
+        },
+        methods: {
+            imageUrl
+        },
+        async created() {
+            this.products = await fetchList('/getMainProductList')
+        }
+    })
+
+    new Vue({
+        el: '#newArrival',
+        data: {
+            products: []
+        },
+        methods: {
+            imageUrl
+        },
+        async created() {
+            this.products = await fetchList('/getNewArrivalList')
+        }
+    })
+
+    new Vue({
+        el: '#popular',
+        data: {
+            products: []
+        },
+        methods: {
+            imageUrl
+        },
+        async mounted() {
+            this.products = await fetchList('/getPopularList')
+            await this.$nextTick()
+            const $carousel = $(this.$el).find('.popular-carousel')
+            centerOnClick($carousel)
+            startCarousel($carousel, {
+                dots: true,
+                responsive: {
+                    0: { items: 2 },
+                    768: { items: 3 },
+                    1024: { items: 5 },
+                    1600: { items: 7 }
+                }
+            })
+        }
+    })
+
+    new Vue({
+        el: '#comment',
+        data: {
+            comments: [],
+            isCarousel: false
+        },
+        methods: {
+            // 手機直接列出留言，較寬的畫面才用輪播
+            arrange() {
+                const isWide = window.innerWidth >= 480
+                if (isWide === this.isCarousel) return
+                this.isCarousel = isWide
+                const $messages = $(this.$el).find('.comment-message')
+                if (isWide) {
+                    startCarousel($messages, {
+                        margin: 0,
+                        autoWidth: true,
+                        dots: false,
+                        responsive: {
+                            480: { items: 2 },
+                            768: { items: 3 }
+                        }
+                    })
+                } else {
+                    stopCarousel($messages)
+                }
+            }
+        },
+        async mounted() {
+            this.comments = await fetchList('/getCommentList')
+            await this.$nextTick()
+            centerOnClick($(this.$el).find('.comment-message'))
+            this.arrange()
+            window.addEventListener('resize', this.arrange)
+        },
+        beforeDestroy() {
+            window.removeEventListener('resize', this.arrange)
+        }
+    })
+})

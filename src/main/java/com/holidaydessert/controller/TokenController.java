@@ -8,7 +8,6 @@ import java.util.Map;
 
 import jakarta.security.auth.message.AuthException;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,12 +23,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestController
 @RequestMapping("/token")
 @Tag(name = "api拿token")
+@RequiredArgsConstructor
 public class TokenController {
 
 	// 時效30分鐘
@@ -41,14 +42,13 @@ public class TokenController {
 	// token subject
 	private static String subject = "holidaydessertAPI";
 
-	@Autowired
-	private TokenService tokenService;
+	private final TokenService tokenService;
 
 	@PostMapping("/getToken")
 	@Operation(summary = "獲取token", description = "token時限30分鐘")
 	public ResponseEntity<?> getToken(
-			@Parameter(name = "memEmail", description = "MEM_EMAIL", required = true) @RequestParam(required = true) String memEmail,
-			@Parameter(name = "memPassword", description = "MEM_PASSWORD", required = true) @RequestParam(required = true) String memPassword) {
+			@Parameter(name = "memEmail", description = "MEM_EMAIL", required = true) @RequestParam String memEmail,
+			@Parameter(name = "memPassword", description = "MEM_PASSWORD", required = true) @RequestParam String memPassword) {
 		Map<String, Object> returnMap = new HashMap<>();
 		try {
 			List<Map<String, Object>> tokenList = new ArrayList<>();
@@ -71,7 +71,7 @@ public class TokenController {
 			returnMap.put("message", "獲取TOKEN失敗");
 			return new ResponseEntity<>(returnMap, HttpStatus.BAD_REQUEST);
 		}
-		return new ResponseEntity<Map<String, Object>>(returnMap, HttpStatus.OK);
+		return ResponseEntity.ok(returnMap);
 	}
 
 	@PostMapping("/refresh")
@@ -87,7 +87,7 @@ public class TokenController {
 			Date date = new Date();
 			String now_time = String.valueOf(date.getTime()).substring(0, 10);
 
-			Map<String, Object> result = new HashMap<String, Object>();
+			Map<String, Object> result = new HashMap<>();
 			// refresh token過期(請使用者重新登入)
 			if (Integer.parseInt(claims.get("exp").toString()) < Integer.parseInt(now_time)) {
 				returnMap.put("status", "401");
@@ -110,7 +110,7 @@ public class TokenController {
 				}
 				result.put("access", access);
 				result.put("refresh", newRefresh);
-				return new ResponseEntity<Map<String, Object>>(result, HttpStatus.OK);
+				return ResponseEntity.ok(result);
 			}
 		} catch (AuthException e) {
 			log.error("處理失敗", e);

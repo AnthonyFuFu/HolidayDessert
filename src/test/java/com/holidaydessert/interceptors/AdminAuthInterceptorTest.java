@@ -88,7 +88,7 @@ class AdminAuthInterceptorTest {
 	@DisplayName("員工只能使用有權限的功能")
 	void employee_needsAuthority() throws Exception {
 		login("2");
-		when(authorityService.list(argThat(authority -> "2".equals(authority.getEmpId())))).thenReturn(List.of(Map.of("FUNC_LINK", "/admin/order/list")));
+		when(authorityService.functions(argThat(employee -> "2".equals(employee.getEmpId())))).thenReturn(List.of(Map.of("FUNC_LINK", "/admin/order/list")));
 
 		assertThat(visit("/admin/order/status")).isTrue();
 		assertThat(visit("/admin/employee/authUpdateSubmit")).isFalse();
@@ -99,19 +99,10 @@ class AdminAuthInterceptorTest {
 	@DisplayName("沒有任何權限的員工只能使用共用功能")
 	void employeeWithoutAuthority_onlyCommonPages() throws Exception {
 		login("2");
-		when(authorityService.list(argThat(authority -> true))).thenReturn(null);
+		when(authorityService.functions(argThat(employee -> true))).thenReturn(List.of());
 
 		assertThat(visit("/admin/company/list")).isFalse();
 		assertThat(visit("/admin/index")).isTrue();
-	}
-
-	@Test
-	@DisplayName("內建的最高管理者可以使用全部功能")
-	void builtInAdmin_hasEverything() throws Exception {
-		login(null);
-
-		assertThat(visit("/admin/employee/list")).isTrue();
-		verifyNoInteractions(authorityService);
 	}
 
 }

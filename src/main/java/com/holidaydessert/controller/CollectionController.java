@@ -1,7 +1,5 @@
 package com.holidaydessert.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,30 +12,31 @@ import com.holidaydessert.service.ProductCollectionService;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/collection")
 @Tag(name = "商品分類")
+@RequiredArgsConstructor
 public class CollectionController {
 
-	@Autowired
-	private ProductCollectionService productCollectionService;
+	private final ProductCollectionService productCollectionService;
 	
-	@PostMapping(value = "/getAllPdcList")
+	@PostMapping("/getAllPdcList")
 	@Operation(summary = "全部商品分類", description = "列出全部商品分類")
 	public ResponseEntity<?> getAllPdcList() {
 		
 		ApiReturnObject apiReturnObject = productCollectionService.getAllPdcList();
-		return new ResponseEntity<ApiReturnObject>(apiReturnObject,HttpStatus.OK);
+		return ResponseEntity.ok(apiReturnObject);
 		
 	}
 	
-	@GetMapping(value = "/{pdcName}")
+	@GetMapping("/{pdcName}")
 	@Operation(summary = "商品分類", description = "在商品分類路徑下查詢商品")
 	public ResponseEntity<?> getPdByPdcName(@PathVariable String pdcName) {
 		
 		ApiReturnObject apiReturnObject = productCollectionService.getPdByPdcName(pdcName);
-		return new ResponseEntity<ApiReturnObject>(apiReturnObject,HttpStatus.OK);
+		return ResponseEntity.ok(apiReturnObject);
 		
 	}
 	

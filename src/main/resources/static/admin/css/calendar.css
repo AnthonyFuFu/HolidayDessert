@@ -1,0 +1,153 @@
+/* 排班行事曆 */
+.schedule-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	margin: 10px 0 20px;
+}
+
+.tab-nav-right .badge {
+	margin-left: 6px;
+}
+
+#calendar .fc-event {
+	cursor: pointer;
+}
+
+/* 還沒審核或不准假的排休 */
+#calendar .leave-pending {
+	opacity: .75;
+}
+
+#calendar .leave-rejected .fc-event-title {
+	text-decoration: line-through;
+}
+
+.schedule-detail {
+	display: grid;
+	grid-template-columns: 4em 1fr;
+	gap: 10px 12px;
+	margin: 0;
+}
+
+.schedule-detail dt {
+	color: #666;
+	font-weight: normal;
+}
+
+.schedule-detail dd {
+	overflow-wrap: anywhere;
+}
+
+.schedule-label {
+	display: block;
+	margin-bottom: 4px;
+}
+
+#typeGroup label:not(.schedule-label),
+#colorGroup label {
+	margin-right: 18px;
+}
+
+.schedule-times {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0 20px;
+}
+
+.schedule-error {
+	margin: 0;
+	color: #c62828;
+}
+
+/* 假單審核 */
+.review-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.review-list li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 16px;
+	padding: 14px 0;
+	border-bottom: 1px solid #eee;
+}
+
+.review-list .review-main {
+	flex: 1 1 220px;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.review-list .review-empty {
+	justify-content: center;
+	padding: 40px 0;
+	border: 0;
+	color: #666;
+}
+
+@media (max-width: 767px) {
+	#calendar .fc-header-toolbar {
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 10px;
+	}
+
+	#calendar .fc-toolbar-title {
+		font-size: 1.4em;
+		text-align: center;
+	}
+
+	.schedule-times {
+		grid-template-columns: 1fr;
+	}
+
+	/* 套件的清單會撐出卡片：改成一筆兩行，時間在上、內容在下 */
+	#calendar .fc-list-table,
+	#calendar .fc-list-table tbody {
+		display: block;
+	}
+
+	#calendar .fc-list-table tr {
+		display: grid;
+		grid-template-columns: 30px 1fr;
+	}
+
+	#calendar .fc-list-day th {
+		grid-column: 1 / -1;
+	}
+
+	#calendar .fc-list-event td {
+		border: 0;
+	}
+
+	#calendar .fc-list-event {
+		border-bottom: 1px solid #ddd;
+	}
+
+	#calendar .fc-list-event-time {
+		grid-area: 1 / 2;
+		padding: 8px 8px 0 0;
+		color: #666;
+	}
+
+	#calendar .fc-list-event-graphic {
+		grid-area: 1 / 1;
+		padding: 8px 0 0 10px;
+	}
+
+	#calendar .fc-list-event-title {
+		grid-area: 2 / 2;
+		padding: 2px 8px 8px 0;
+		overflow-wrap: anywhere;
+	}
+
+	#calendar .fc-timegrid .fc-col-header-cell-cushion {
+		padding: 2px 0;
+		font-size: 11px;
+	}
+}

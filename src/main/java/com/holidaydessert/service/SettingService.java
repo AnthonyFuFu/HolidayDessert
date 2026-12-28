@@ -2,24 +2,24 @@ package com.holidaydessert.service;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /** 後台「設定」的內容，存在 system_setting */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class SettingService {
 
 	private static final String DELIVERY_FEE = "shop.deliveryFee";
 	private static final String CHAT_ONLINE = "shop.chatOnline";
 
-	@Autowired
-	private JdbcTemplate jdbcTemplate;
+	private final JdbcTemplate jdbcTemplate;
 
 	/** 後台還沒設定過運費時的預設值 */
 	@Value("${shop.delivery-fee:100}")

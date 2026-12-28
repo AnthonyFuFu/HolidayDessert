@@ -48,29 +48,27 @@ import org.opensearch.search.SearchHit;
 import org.opensearch.search.builder.SearchSourceBuilder;
 import org.opensearch.search.sort.FieldSortBuilder;
 import org.opensearch.search.sort.SortOrder;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.holidaydessert.config.OpenSearchProperties;
 import com.holidaydessert.model.ApiReturnObject;
 import com.holidaydessert.model.Member;
-import com.holidaydessert.model.SearchConditionDto;
+import com.holidaydessert.dto.SearchConditionDto;
 import com.holidaydessert.repository.MemberRepository;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class OpenSearchService {
 
-    @Autowired
-    private RestHighLevelClient restHighLevelClient;
+    private final RestHighLevelClient restHighLevelClient;
 
-    @Autowired
-    private MemberRepository memberRepository;
+    private final MemberRepository memberRepository;
 
-    @Autowired
-    private OpenSearchProperties openSearchProperties;
+    private final OpenSearchProperties openSearchProperties;
 
     public ApiReturnObject OpenSearch(List<SearchConditionDto> conditionList) throws Exception {
         try {

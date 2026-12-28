@@ -3,7 +3,6 @@ package com.holidaydessert.service;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -15,25 +14,25 @@ import com.holidaydessert.model.ApiReturnObject;
 import com.holidaydessert.model.Product;
 import com.holidaydessert.repository.ProductRepository;
 import com.holidaydessert.utils.PageableUtil;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class ProductService {
 
-	@Autowired
-	private ProductDao productDao;
+	private final ProductDao productDao;
 	
-	@Autowired
-	private ProductRepository productRepository;
+	private final ProductRepository productRepository;
 	
 	// =============================================
 	// back
 	// =============================================
-	public List<Map<String, Object>> list(Product product) {
-		return productDao.list(product);
-	}
-	
-	public int getCount(Product product) {
-		return productDao.getCount(product);
+	public Map<String, Object> list(Map<String, String> dataTableParams) {
+		Product condition = new Product();
+		condition.setStart(dataTableParams.getOrDefault("start", "0"));
+		condition.setLength(dataTableParams.getOrDefault("length", "10"));
+		condition.setSearchText(PageableUtil.getSearchValue(dataTableParams));
+		return PageableUtil.buildDataTable(productDao.list(condition), productDao.getCount(condition), PageableUtil.getDraw(dataTableParams));
 	}
 	
 	public void add(Product product) {

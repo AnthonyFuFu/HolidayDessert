@@ -1,24 +1,20 @@
 package com.holidaydessert.controller.admin;
 
-import java.util.List;
-import java.util.Map;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-import com.holidaydessert.model.Authority;
 import com.holidaydessert.model.Employee;
 import com.holidaydessert.service.AuthorityService;
 
 import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
 
 @ControllerAdvice(basePackages = "com.holidaydessert.controller.admin")
+@RequiredArgsConstructor
 public class AdminModelAdvice {
 
-	@Autowired
-    private AuthorityService authorityService;
+	private final AuthorityService authorityService;
 	
     @ModelAttribute
     public void addAuthorityList(Model model, HttpSession session) {
@@ -27,9 +23,6 @@ public class AdminModelAdvice {
         if (!(employee instanceof Employee employeeSession)) {
             return;
         }
-        Authority authority = new Authority();
-        authority.setEmpId(employeeSession.getEmpId());
-		List<Map<String, Object>> authorityList = authorityService.list(authority);
-        model.addAttribute("authorityList", authorityList);
+        model.addAttribute("authorityList", authorityService.functions(employeeSession));
     }
 }

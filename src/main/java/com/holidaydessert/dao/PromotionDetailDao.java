@@ -3,7 +3,6 @@ package com.holidaydessert.dao;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -11,15 +10,15 @@ import com.holidaydessert.model.Product;
 import com.holidaydessert.model.Promotion;
 import com.holidaydessert.model.PromotionDetail;
 import com.holidaydessert.service.ProductService;
+import lombok.RequiredArgsConstructor;
 
 @Repository
+@RequiredArgsConstructor
 public class PromotionDetailDao {
 
-	@Autowired
-	private JdbcTemplate jdbcTemplate;
+	private final JdbcTemplate jdbcTemplate;
 
-	@Autowired
-	private ProductService productService;
+	private final ProductService productService;
 	
 	// =============================================
 	// back

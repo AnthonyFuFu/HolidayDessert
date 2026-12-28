@@ -1,6 +1,5 @@
 package com.holidaydessert.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -10,8 +9,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.holidaydessert.interceptors.AdminAuthInterceptor;
 import com.holidaydessert.interceptors.LogInterceptor;
 import com.holidaydessert.service.AuthorityService;
+import lombok.RequiredArgsConstructor;
 
 @Configuration
+@RequiredArgsConstructor
 public class InterceptorConfig implements WebMvcConfigurer {
 
 	private final String[] excludePath = {"/static/**","/user/login", "/swagger-ui.html",
@@ -22,11 +23,9 @@ public class InterceptorConfig implements WebMvcConfigurer {
 		return new LogInterceptor();
 	}
 	
-	@Autowired
-	private AuthorityService authorityService;
+	private final AuthorityService authorityService;
 
-	@Autowired
-	private ObjectMapper objectMapper;
+	private final ObjectMapper objectMapper;
 
 	@Override
 	public void addInterceptors(InterceptorRegistry registry) {

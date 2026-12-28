@@ -1,6 +1,6 @@
 package com.holidaydessert.kafka;
 
-import com.holidaydessert.model.TicketOrderMessageDto;
+import com.holidaydessert.dto.TicketOrderMessageDto;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.beans.factory.annotation.Value;

@@ -114,10 +114,15 @@ public final class PageableUtil {
 	 * @return Map 含 draw / recordsTotal / recordsFiltered / data
 	 */
 	public static <T> Map<String, Object> buildDataTable(Page<?> page, List<T> dtoList, String draw) {
+		return buildDataTable(dtoList, page.getTotalElements(), draw);
+	}
+
+	/** 同上，給不是用 Page 查詢的 DAO 使用；total 為符合條件的總筆數 */
+	public static <T> Map<String, Object> buildDataTable(List<T> dtoList, long total, String draw) {
 		Map<String, Object> resultMap = new HashMap<>();
 		resultMap.put("draw", parseInt(draw, 0));
-		resultMap.put("recordsTotal", page.getTotalElements());
-		resultMap.put("recordsFiltered", page.getTotalElements());
+		resultMap.put("recordsTotal", total);
+		resultMap.put("recordsFiltered", total);
 		resultMap.put("data", dtoList);
 		return resultMap;
 	}

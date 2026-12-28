@@ -2,12 +2,12 @@ package com.holidaydessert.kafka;
 
 import com.holidaydessert.constant.TicketConstant;
 import com.holidaydessert.model.TicketOrder;
-import com.holidaydessert.model.TicketOrderMessageDto;
+import com.holidaydessert.dto.TicketOrderMessageDto;
 import com.holidaydessert.repository.MemberRepository;
 import com.holidaydessert.repository.TicketOrderRepository;
 import com.holidaydessert.repository.TicketTypeRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
@@ -18,16 +18,14 @@ import java.time.LocalDateTime;
 @Slf4j
 @Service
 @Profile("kafka")
+@RequiredArgsConstructor
 public class TicketOrderConsumer {
 
-    @Autowired
-    private TicketTypeRepository ticketTypeRepository;
+    private final TicketTypeRepository ticketTypeRepository;
 
-    @Autowired
-    private TicketOrderRepository ticketOrderRepository;
+    private final TicketOrderRepository ticketOrderRepository;
 
-    @Autowired
-    private MemberRepository memberRepository;
+    private final MemberRepository memberRepository;
 
     /**
      * 消費 ticket-order Topic，寫入 DB

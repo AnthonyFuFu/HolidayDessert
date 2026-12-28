@@ -3,21 +3,20 @@ package com.holidaydessert.service;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.holidaydessert.dao.FormDao;
 import com.holidaydessert.model.Form;
 import com.holidaydessert.repository.FormRepository;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class FormService {
 
-	@Autowired
-	private FormDao formdao;
+	private final FormDao formdao;
 	
-	@Autowired
-	private FormRepository formRepository;
+	private final FormRepository formRepository;
 
 	// =============================================
 	// back

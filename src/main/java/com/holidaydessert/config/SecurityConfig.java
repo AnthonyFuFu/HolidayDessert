@@ -10,9 +10,9 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -50,10 +50,10 @@ import static com.holidaydessert.constant.BuildPath.*;
 @Slf4j
 @Configuration
 @EnableWebSecurity
+@RequiredArgsConstructor
 public class SecurityConfig {
 
-	@Autowired
-	private MemberService memberService;
+	private final MemberService memberService;
 
 	@Bean
 	@Order(2)
@@ -75,15 +75,14 @@ public class SecurityConfig {
                                 // 獲取HttpSession對象
                                 HttpSession session = pRequest.getSession();
 
-                                if (principal instanceof OAuth2User) {
-                                    OAuth2User oAuth2User = (OAuth2User) principal;
+                                if (principal instanceof OAuth2User oAuth2User) {
                                     String oAuth2UserSub = (String) oAuth2User.getAttribute("sub");
                                     String oAuth2UserName = (String) oAuth2User.getAttribute("name");
                                     String oAuth2UserEmail = (String) oAuth2User.getAttribute("email");
 
                                     Optional<Member> optional = memberService.getDataByGoogleUid(oAuth2UserSub);
                                     log.info(ip + "-" + session + "-" + oAuth2UserName + "-" + oAuth2UserEmail + "-" + oAuth2UserSub);
-                                    if (!optional.isPresent()) {
+                                    if (optional.isEmpty()) {
                                         Member member = new Member();
                                         member.setMemName(oAuth2UserName);
                                         member.setMemAccount(oAuth2UserEmail);
@@ -184,8 +183,7 @@ public class SecurityConfig {
 	
 	// JWT 驗證
 	private static final String JWT_ISSUER = "holidaydesserAPIKey";
-	@Autowired
-	private ObjectMapper objectMapper;
+	private final ObjectMapper objectMapper;
 	@Bean
 	SecretKey jwtSecretKey() {
 		return JWTUtil.getSigningKey();

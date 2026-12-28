@@ -63,7 +63,7 @@ class FrontLoginControllerTest {
 	@Test
 	@DisplayName("帳號密碼正確：登入成功並記住會員 ID")
 	void login_correct_storesMemberId() throws Exception {
-		when(memberService.login(any())).thenReturn(member("1", "1"));
+		when(memberService.login(any(), any())).thenReturn(Optional.of(member("1", "1")));
 
 		login("{\"memEmail\":\"demo@example.com\",\"memPassword\":\"secret\"}")
 				.andExpect(status().isOk())
@@ -75,7 +75,7 @@ class FrontLoginControllerTest {
 	@CsvSource({ "0, 1, 帳號未啟用", "1, 0, 信箱認證未通過" })
 	@DisplayName("帳號停用或信箱未驗證時不能登入")
 	void login_notAllowed_isRejected(String memStatus, String verification, String message) throws Exception {
-		when(memberService.login(any())).thenReturn(member(memStatus, verification));
+		when(memberService.login(any(), any())).thenReturn(Optional.of(member(memStatus, verification)));
 
 		login("{\"memPassword\":\"secret\"}")
 				.andExpect(jsonPath("$.STATUS").value("N"))
@@ -86,7 +86,7 @@ class FrontLoginControllerTest {
 	@Test
 	@DisplayName("帳號或密碼錯誤")
 	void login_wrong_isRejected() throws Exception {
-		when(memberService.login(any())).thenReturn(null);
+		when(memberService.login(any(), any())).thenReturn(Optional.empty());
 
 		login("{\"memPassword\":\"wrong\"}").andExpect(jsonPath("$.MSG").value("帳號或密碼輸入錯誤！"));
 	}
@@ -102,7 +102,7 @@ class FrontLoginControllerTest {
 	@Test
 	@DisplayName("服務異常時回傳錯誤訊息，不洩漏細節")
 	void login_exception_returnsGenericMessage() throws Exception {
-		when(memberService.login(any())).thenThrow(new IllegalStateException("db down"));
+		when(memberService.login(any(), any())).thenThrow(new IllegalStateException("db down"));
 
 		login("{\"memPassword\":\"secret\"}").andExpect(status().isOk()).andExpect(jsonPath("$.MSG").value("伺服器錯誤"));
 	}

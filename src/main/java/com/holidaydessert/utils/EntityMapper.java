@@ -81,7 +81,7 @@ public class EntityMapper {
                     targetField.set(dto, value);
                 } else {
                     if (id.get(sourceEntity) != null) {
-                        mapAssociatedEntityFields(id, id.get(sourceEntity), targetClazz, dto);
+                        mapAssociatedEntityFields(id.get(sourceEntity), targetClazz, dto);
                         entityToDto(targetClazz, id.get(sourceEntity));
                     }
                 }
@@ -95,7 +95,7 @@ public class EntityMapper {
         return dto;
     }
 
-    private static <T> void mapAssociatedEntityFields(Field sourceField, Object associatedEntity, Class<T> targetClazz, T dto) throws Exception {
+    private static <T> void mapAssociatedEntityFields(Object associatedEntity, Class<T> targetClazz, T dto) throws Exception {
         Field[] associatedFields = associatedEntity.getClass().getDeclaredFields();
         for (Field associatedField : associatedFields) {
             associatedField.setAccessible(true);

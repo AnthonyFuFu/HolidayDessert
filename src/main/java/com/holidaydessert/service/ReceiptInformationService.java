@@ -1,9 +1,11 @@
 package com.holidaydessert.service;
 
+import static com.holidaydessert.model.ApiReturnObject.CONFLICT;
+import static com.holidaydessert.model.ApiReturnObject.NOT_FOUND;
+
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -11,15 +13,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.holidaydessert.constant.SortFieldsConstant;
+import com.holidaydessert.dto.Recipient;
+import com.holidaydessert.dto.RecipientForm;
 import com.holidaydessert.model.ReceiptInformation;
 import com.holidaydessert.repository.ReceiptInformationRepository;
 import com.holidaydessert.utils.PageableUtil;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class ReceiptInformationService {
 
-	@Autowired
-	private ReceiptInformationRepository receiptInformationRepository;
+	private static final int MAX_PER_MEMBER = 10;
+
+	private final ReceiptInformationRepository receiptInformationRepository;
 
 	// =============================================
 	// back
@@ -42,27 +49,47 @@ public class ReceiptInformationService {
 	}
 
 	// =============================================
-	// front
+	// front：會員只能看到、修改自己的資料
 	// =============================================
-	public List<Map<String, Object>> frontList(ReceiptInformation receiptInformation) {
-	    List<Map<String, Object>> list = receiptInformationRepository.frontList(receiptInformation.getMemId());
-	    return list.isEmpty() ? null : list;
+	public List<Recipient> recipients(Integer memId) {
+		return receiptInformationRepository.findByMemIdOrderByRcpId(memId).stream().map(Recipient::from).toList();
 	}
-	
+
 	@Transactional
-	public void add(ReceiptInformation receiptInformation) {
-	    receiptInformationRepository.save(receiptInformation);
+	public Recipient create(Integer memId, RecipientForm form) {
+		if (receiptInformationRepository.countByMemId(memId) >= MAX_PER_MEMBER) {
+			throw new ShopException(CONFLICT, "常用收貨資訊最多 " + MAX_PER_MEMBER + " 筆");
+		}
+		ReceiptInformation recipient = new ReceiptInformation();
+		recipient.setMemId(memId);
+		apply(form, recipient);
+		return Recipient.from(receiptInformationRepository.save(recipient));
 	}
-	
+
 	@Transactional
-	public void edit(ReceiptInformation receiptInformation) {
-	    receiptInformationRepository.edit(
-	        receiptInformation.getRcpId(),
-	        receiptInformation.getRcpName(),
-	        receiptInformation.getRcpCvs(),
-	        receiptInformation.getRcpAddress(),
-	        receiptInformation.getRcpPhone()
-	    );
+	public Recipient update(Integer memId, Integer rcpId, RecipientForm form) {
+		ReceiptInformation recipient = find(memId, rcpId);
+		apply(form, recipient);
+		return Recipient.from(receiptInformationRepository.save(recipient));
 	}
-	
+
+	@Transactional
+	public void delete(Integer memId, Integer rcpId) {
+		receiptInformationRepository.delete(find(memId, rcpId));
+	}
+
+	private ReceiptInformation find(Integer memId, Integer rcpId) {
+		return receiptInformationRepository.findByRcpIdAndMemId(rcpId, memId)
+				.orElseThrow(() -> new ShopException(NOT_FOUND, "找不到這筆收貨資訊"));
+	}
+
+	private static void apply(RecipientForm form, ReceiptInformation recipient) {
+		boolean homeDelivery = form.delivery() == Recipient.HOME_DELIVERY;
+		String address = form.address().trim();
+		recipient.setRcpName(form.name().trim());
+		recipient.setRcpPhone(form.phone());
+		recipient.setRcpAddress(homeDelivery ? address : null);
+		recipient.setRcpCvs(homeDelivery ? null : address);
+	}
+
 }

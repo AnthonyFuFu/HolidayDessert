@@ -12,16 +12,17 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.holidaydessert.model.Authority;
+import com.holidaydessert.dto.SearchItem;
 import com.holidaydessert.model.Employee;
+import lombok.RequiredArgsConstructor;
 
 /** 後台每一頁共用的提醒、搜尋與個人設定，以及訂單、會員、留言的處理 */
 @Service
+@RequiredArgsConstructor
 public class AdminToolService {
 
 	public static final String MEMBER = "/admin/member/list";
@@ -30,26 +31,19 @@ public class AdminToolService {
 
 	private static final String FORM_SEEN = "shop.formSeenId";
 
-	@Autowired
-	private JdbcTemplate jdbcTemplate;
+	private final JdbcTemplate jdbcTemplate;
 
-	@Autowired
-	private AuthorityService authorityService;
+	private final AuthorityService authorityService;
 
-	@Autowired
-	private SettingService settingService;
+	private final SettingService settingService;
+
+	private final FullcalendarService fullcalendarService;
 
 	// =============================================
 	// 權限
 	// =============================================
-	private List<Map<String, Object>> functions(Employee employee) {
-		Authority authority = new Authority();
-		authority.setEmpId(employee.getEmpId());
-		return Objects.requireNonNullElse(authorityService.list(authority), List.of());
-	}
-
 	private Set<String> links(Employee employee) {
-		return functions(employee).stream().map(row -> String.valueOf(row.get("FUNC_LINK"))).collect(Collectors.toSet());
+		return authorityService.functions(employee).stream().map(row -> String.valueOf(row.get("FUNC_LINK"))).collect(Collectors.toSet());
 	}
 
 	/** 沒有該功能的權限時不能執行 */
@@ -76,9 +70,7 @@ public class AdminToolService {
 		result.put("forms", member ? count("SELECT COUNT(*) FROM holiday_dessert.form WHERE FORM_ID > ?", formSeenId()) : 0);
 		result.put("orders", links.contains(ORDER) ? count("SELECT COUNT(*) FROM holiday_dessert.main_order WHERE ORD_STATUS = 0") : 0);
 		result.put("shipping", links.contains(ORDER) ? count("SELECT COUNT(*) FROM holiday_dessert.main_order WHERE ORD_STATUS = 2") : 0);
-		result.put("schedules", employee.getEmpId() == null ? 0 : count(
-				"SELECT COUNT(*) FROM holiday_dessert.fullcalendar f JOIN holiday_dessert.employee e ON e.EMP_ID = f.EMP_ID " +
-				"WHERE f.isApproved = 0 AND IFNULL(f.end, f.start) >= CURDATE() AND e.EMP_MANAGER_ID = ?", employee.getEmpId()));
+		result.put("schedules", fullcalendarService.countPendingLeaves(employee));
 		return result;
 	}
 
@@ -89,16 +81,13 @@ public class AdminToolService {
 	// =============================================
 	// 搜尋
 	// =============================================
-	public record SearchItem(String type, String title, String detail, String url) {
-	}
-
 	public List<SearchItem> search(Employee employee, String text) {
 		String keyword = text.trim();
 		List<SearchItem> items = new ArrayList<>();
 		if (keyword.isEmpty()) {
 			return items;
 		}
-		List<Map<String, Object>> functions = functions(employee);
+		List<Map<String, Object>> functions = authorityService.functions(employee);
 		Set<String> links = functions.stream().map(row -> String.valueOf(row.get("FUNC_LINK"))).collect(Collectors.toSet());
 		functions.stream().filter(row -> String.valueOf(row.get("FUNC_NAME")).contains(keyword))
 				.forEach(row -> items.add(new SearchItem("功能", String.valueOf(row.get("FUNC_NAME")), "", String.valueOf(row.get("FUNC_LINK")))));
@@ -147,16 +136,20 @@ public class AdminToolService {
 	}
 
 	private boolean personal(Employee employee, String name, String defaultValue) {
-		return "1".equals(settingService.get("emp." + employee.getEmpId() + "." + name, defaultValue));
+		return "1".equals(settingService.get(personalKey(employee, name), defaultValue));
+	}
+
+	private static String personalKey(Employee employee, String name) {
+		return "emp." + Objects.requireNonNullElse(employee.getEmpId(), "admin") + "." + name;
 	}
 
 	private boolean isManager(Employee employee) {
-		return employee.getEmpId() != null && "0".equals(employee.getEmpLevel());
+		return "0".equals(employee.getEmpLevel());
 	}
 
 	public void updateSetting(Employee employee, String name, String value) {
 		switch (name == null ? "" : name) {
-			case "popup", "sound", "desktop" -> settingService.put("emp." + employee.getEmpId() + "." + name, "1".equals(value) ? "1" : "0");
+			case "popup", "sound", "desktop" -> settingService.put(personalKey(employee, name), "1".equals(value) ? "1" : "0");
 			case "chatOnline" -> {
 				require(employee, MEMBER);
 				settingService.setChatOnline("1".equals(value));

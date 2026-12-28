@@ -1,6 +1,5 @@
 package com.holidaydessert.constant;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class MemberSearchCondition {
@@ -33,66 +32,26 @@ public class MemberSearchCondition {
     public static final String UPDATE_TIME = "update_time";             // 更新時間
 
     // 日期型欄位
-    public static final List<String> DATE_COLUMN_LIST = new ArrayList<String>() {{
-        add(MEM_BIRTHDAY);
-        add(CREATE_TIME);
-        add(UPDATE_TIME);
-    }};
+    public static final List<String> DATE_COLUMN_LIST = List.of(MEM_BIRTHDAY, CREATE_TIME, UPDATE_TIME);
 
     // 完整性欄位
-    public static final List<String> INTEGRITY_COLUMN_LIST = new ArrayList<String>() {{
-        add(MEM_ID);
-        add(MEM_NAME);
-        add(MEM_ACCOUNT);
-        add(MEM_EMAIL);
-        add(MEM_STATUS);
-        add(CREATE_BY);
-        add(CREATE_TIME);
-        add(UPDATE_BY);
-        add(UPDATE_TIME);
-    }};
+    public static final List<String> INTEGRITY_COLUMN_LIST = List.of(MEM_ID, MEM_NAME, MEM_ACCOUNT, MEM_EMAIL, MEM_STATUS, CREATE_BY, CREATE_TIME, UPDATE_BY, UPDATE_TIME);
 
     // 模糊搜尋欄位
-    public static final List<String> FUZZY_COLUMN_LIST = new ArrayList<String>() {{
-        add(MEM_NAME);
-        add(MEM_ACCOUNT);
-        add(MEM_PHONE);
-        add(MEM_EMAIL);
-        add(MEM_ADDRESS);
-    }};
+    public static final List<String> FUZZY_COLUMN_LIST = List.of(MEM_NAME, MEM_ACCOUNT, MEM_PHONE, MEM_EMAIL, MEM_ADDRESS);
 
     // 多值欄位 (可能用於IN查詢)
-    public static final List<String> MULTIPLE_COLUMN_LIST = new ArrayList<String>() {{
-        add(MEM_STATUS);
-        add(MEM_VERIFICATION_STATUS);
-        add(MEM_GENDER);
-    }};
+    public static final List<String> MULTIPLE_COLUMN_LIST = List.of(MEM_STATUS, MEM_VERIFICATION_STATUS, MEM_GENDER);
 
-    // 數值型欄位
-    public static final List<String> NUM_COLUMN_LIST = new ArrayList<String>() {{
-        // 根據Member類別，沒有明確的數值型欄位
-        // 如果MEM_ID是數值型，可以加入：add(MEM_ID);
-    }};
+    // 數值型欄位（目前沒有；MEM_ID 若改成數值型可以加進來）
+    public static final List<String> NUM_COLUMN_LIST = List.of();
 
     // 布林型欄位
-    public static final List<String> BOOL_COLUMN_LIST = new ArrayList<String>() {{
-        // 根據Member類別，可以視為布林的欄位
-        add(MEM_STATUS);
-        add(MEM_VERIFICATION_STATUS);
-    }};
+    public static final List<String> BOOL_COLUMN_LIST = List.of(MEM_STATUS, MEM_VERIFICATION_STATUS);
     
     // 精確匹配欄位 精確過濾 全字完全一致
-    public static final List<String> EXACT_MATCH_COLUMN_LIST = new ArrayList<String>() {{
-        add(MEM_ID);
-        add(MEM_ACCOUNT);
-        add(MEM_EMAIL);
-        add(MEM_GOOGLE_UID);
-    }};
+    public static final List<String> EXACT_MATCH_COLUMN_LIST = List.of(MEM_ID, MEM_ACCOUNT, MEM_EMAIL, MEM_GOOGLE_UID);
     // 通配符搜尋欄位 Wildcard (通配符) 是一種模糊查詢功能，允許使用特殊字元「*」（匹配零個或多個字元）和「?」（匹配單個字元）來搜尋包含特定模式的字串。類似SQL中LIKE操作
-    public static final List<String> WILDCARD_COLUMN_LIST = new ArrayList<String>() {{
-        add(MEM_NAME);
-        add(MEM_PHONE);
-        add(MEM_ADDRESS);
-    }};
+    public static final List<String> WILDCARD_COLUMN_LIST = List.of(MEM_NAME, MEM_PHONE, MEM_ADDRESS);
 
 }

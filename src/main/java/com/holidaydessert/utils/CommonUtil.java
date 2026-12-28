@@ -63,7 +63,7 @@ public class CommonUtil {
 			byte[] byteContent = content.getBytes("utf-8");
 			cipher.init(Cipher.ENCRYPT_MODE, secretKeySpec);
 			byte[] byteRresult = cipher.doFinal(byteContent);
-			StringBuffer sb = new StringBuffer();
+			StringBuilder sb = new StringBuilder();
 			for (int i = 0; i < byteRresult.length; i++) {
 				String hex = Integer.toHexString(byteRresult[i] & 0xFF);
 				if (hex.length() == 1) {

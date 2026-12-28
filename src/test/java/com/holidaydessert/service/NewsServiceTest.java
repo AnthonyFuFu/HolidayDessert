@@ -61,7 +61,7 @@ class NewsServiceTest {
 	void frontRandList_empty_returnsNull() {
 		when(newsRepository.frontRandList()).thenReturn(List.of());
 
-		assertThat(newsService.frontRandList(news)).isNull();
+		assertThat(newsService.frontRandList()).isNull();
 	}
 
 	@Test

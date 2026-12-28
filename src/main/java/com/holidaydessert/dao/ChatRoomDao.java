@@ -3,15 +3,15 @@ package com.holidaydessert.dao;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import lombok.RequiredArgsConstructor;
 
 @Repository
+@RequiredArgsConstructor
 public class ChatRoomDao {
 
-	@Autowired
-	private JdbcTemplate jdbcTemplate;
+	private final JdbcTemplate jdbcTemplate;
 
 	// =============================================
 	// back
@@ -28,12 +28,7 @@ public class ChatRoomDao {
 		
 		List<Map<String, Object>> list = jdbcTemplate.queryForList(sql);
 		
-		if (list != null && list.size() > 0) {
-			return list;
-		} else {
-			return null;
-		}
-		
+		return list.isEmpty() ? null : list;
 	}
 	
 }

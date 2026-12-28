@@ -3,7 +3,6 @@ package com.holidaydessert.service;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -14,15 +13,15 @@ import com.holidaydessert.dao.EmpFunctionDao;
 import com.holidaydessert.model.EmpFunction;
 import com.holidaydessert.repository.EmpFunctionRepository;
 import com.holidaydessert.utils.PageableUtil;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class EmpFunctionService {
 
-	@Autowired
-	private EmpFunctionRepository empFunctionRepository;
+	private final EmpFunctionRepository empFunctionRepository;
 
-	@Autowired
-	private EmpFunctionDao empFunctionDao;
+	private final EmpFunctionDao empFunctionDao;
 
 	// =============================================
 	// back

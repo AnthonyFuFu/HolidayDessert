@@ -11,14 +11,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.holidaydessert.dto.CheckoutForm;
+import com.holidaydessert.dto.MemberProfile;
+
+import lombok.RequiredArgsConstructor;
+
 /** 前台的商品、最新消息、購物車與結帳 */
 @Service
+@RequiredArgsConstructor
 public class ShopService {
 
 	/** 每項商品最多可以買的數量 */
@@ -38,11 +43,9 @@ public class ShopService {
 
 	private static final String ON_SALE = "p.PD_STATUS = 1 AND p.PD_IS_DEL = 0 AND pdc.PDC_STATUS = 1 ";
 
-	@Autowired
-	private JdbcTemplate jdbcTemplate;
+	private final JdbcTemplate jdbcTemplate;
 
-	@Autowired
-	private SettingService settingService;
+	private final SettingService settingService;
 
 	// =============================================
 	// 商品、最新消息
@@ -157,15 +160,33 @@ public class ShopService {
 		return orders;
 	}
 
-	public record Checkout(String recipient, String phone, Integer delivery, String address, String note, Integer couponId, Integer payable) {
-	}
-
 	/**
 	 * 以貨到付款成立訂單並清空購物車，回傳訂單編號。
 	 * payable 是會員在畫面上看到的應付金額，和目前算出來的不同時不成立，請會員重新確認
 	 */
 	@Transactional
-	public Integer checkout(Integer memId, Checkout form) {
+	public Integer checkout(Integer memId, CheckoutForm form) {
+		CheckoutForm order = validated(form);
+		lockMember(memId);
+		Map<String, Object> cart = cart(memId);
+		List<Map<String, Object>> items = items(cart);
+		if (items.isEmpty()) {
+			throw new ShopException(BAD_REQUEST, "購物車是空的");
+		}
+		int subtotal = number(cart, "subtotal");
+		int total = subtotal - discount(memId, order.couponId(), subtotal);
+		int deliveryFee = settingService.deliveryFee();
+		if (order.payable() == null || order.payable() != total + deliveryFee) {
+			throw new ShopException(CONFLICT, "商品或價格剛剛有變動，請重新確認金額");
+		}
+		Integer ordId = insertOrder(memId, order, subtotal, total, deliveryFee);
+		moveCartToOrder(memId, ordId, items);
+		useCoupon(order.couponId());
+		return ordId;
+	}
+
+	/** 檢查結帳資料，回傳去除前後空白的內容 */
+	private static CheckoutForm validated(CheckoutForm form) {
 		String recipient = required(form.recipient(), "收件人", 20);
 		String phone = required(form.phone(), "聯絡電話", 20);
 		if (!phone.matches("09\\d{8}|0\\d{1,2}-?\\d{6,8}")) {
@@ -176,52 +197,60 @@ public class ShopService {
 		}
 		String address = required(form.address(), form.delivery() == 0 ? "取貨門市" : "收件地址", 100);
 		String note = optional(form.note(), "備註", 100);
+		return new CheckoutForm(recipient, phone, form.delivery(), address, note, form.couponId(), form.payable());
+	}
 
-		// 鎖定會員：連按兩次或開兩個分頁時，第二次會等第一次完成，看到的就是空的購物車
+	/** 連按兩次或開兩個分頁時，第二次會等第一次完成，看到的就是空的購物車 */
+	private void lockMember(Integer memId) {
 		jdbcTemplate.queryForList("SELECT MEM_ID FROM holiday_dessert.member WHERE MEM_ID = ? FOR UPDATE", memId);
-		Map<String, Object> cart = cart(memId);
-		@SuppressWarnings("unchecked")
-		List<Map<String, Object>> items = (List<Map<String, Object>>) cart.get("items");
-		if (items.isEmpty()) {
-			throw new ShopException(BAD_REQUEST, "購物車是空的");
-		}
-		int subtotal = number(cart, "subtotal");
-		int discount = 0;
-		if (form.couponId() != null) {
-			Map<String, Object> coupon = coupons(memId).stream()
-					.filter(item -> number(item, "MEM_CP_ID") == form.couponId()).findFirst()
-					.orElseThrow(() -> new ShopException(CONFLICT, "這張優惠券已經不能使用，請重新選擇"));
-			discount = Math.min(subtotal, number(coupon, "CP_DISCOUNT"));
-		}
-		int total = subtotal - discount;
-		int deliveryFee = settingService.deliveryFee();
-		if (form.payable() == null || form.payable() != total + deliveryFee) {
-			throw new ShopException(CONFLICT, "商品或價格剛剛有變動，請重新確認金額");
-		}
+	}
 
+	@SuppressWarnings("unchecked")
+	private static List<Map<String, Object>> items(Map<String, Object> cart) {
+		return (List<Map<String, Object>>) cart.get("items");
+	}
+
+	/** 優惠券可以折抵的金額，最多折到 0 元；沒有使用優惠券時為 0 */
+	private int discount(Integer memId, Integer couponId, int subtotal) {
+		if (couponId == null) {
+			return 0;
+		}
+		Map<String, Object> coupon = coupons(memId).stream()
+				.filter(item -> number(item, "MEM_CP_ID") == couponId).findFirst()
+				.orElseThrow(() -> new ShopException(CONFLICT, "這張優惠券已經不能使用，請重新選擇"));
+		return Math.min(subtotal, number(coupon, "CP_DISCOUNT"));
+	}
+
+	private Integer insertOrder(Integer memId, CheckoutForm order, int subtotal, int total, int deliveryFee) {
 		GeneratedKeyHolder key = new GeneratedKeyHolder();
 		jdbcTemplate.update(connection -> {
 			PreparedStatement statement = connection.prepareStatement(
 					"INSERT INTO holiday_dessert.main_order (MEM_ID, MEM_CP_ID, ORD_SUBTOTAL, ORD_TOTAL, ORD_STATUS, ORD_RECIPIENT, " +
 					"ORD_RECIPIENT_PHONE, ORD_PAYMENT, ORD_DELIVERY, ORD_ADDRESS, ORD_NOTE, ORD_DELIVERY_FEE, ORD_CREATE) " +
 					"VALUES (?, ?, ?, ?, 0, ?, ?, 0, ?, ?, ?, ?, " + NOW + ")", Statement.RETURN_GENERATED_KEYS);
-			Object[] values = { memId, form.couponId(), subtotal, total, recipient, phone, form.delivery(), address, note, deliveryFee };
+			Object[] values = { memId, order.couponId(), subtotal, total, order.recipient(), order.phone(),
+					order.delivery(), order.address(), order.note(), deliveryFee };
 			for (int i = 0; i < values.length; i++) {
 				statement.setObject(i + 1, values[i]);
 			}
 			return statement;
 		}, key);
-		Integer ordId = key.getKey().intValue();
+		return key.getKey().intValue();
+	}
+
+	private void moveCartToOrder(Integer memId, Integer ordId, List<Map<String, Object>> items) {
 		for (Map<String, Object> item : items) {
 			jdbcTemplate.update(
 					"INSERT INTO holiday_dessert.order_detail (ORD_ID, PD_ID, ORDD_NUMBER, ORDD_PRICE, ORDD_DISCOUNT_PRICE) VALUES (?, ?, ?, ?, ?)",
 					ordId, item.get("PD_ID"), item.get("QUANTITY"), item.get("PD_PRICE"), item.get("SALE_PRICE"));
 			jdbcTemplate.update("DELETE FROM holiday_dessert.cart WHERE MEM_ID = ? AND PD_ID = ?", memId, item.get("PD_ID"));
 		}
-		if (form.couponId() != null) {
-			jdbcTemplate.update("UPDATE holiday_dessert.member_coupon SET MEM_CP_STATUS = 0, MEM_CP_RECORD = " + NOW + " WHERE MEM_CP_ID = ?", form.couponId());
+	}
+
+	private void useCoupon(Integer couponId) {
+		if (couponId != null) {
+			jdbcTemplate.update("UPDATE holiday_dessert.member_coupon SET MEM_CP_STATUS = 0, MEM_CP_RECORD = " + NOW + " WHERE MEM_CP_ID = ?", couponId);
 		}
-		return ordId;
 	}
 
 	// =============================================
@@ -241,11 +270,8 @@ public class ShopService {
 		return member;
 	}
 
-	public record Profile(String memName, String memPhone, String memGender, String memAddress, String memBirthday) {
-	}
-
 	@Transactional
-	public Map<String, Object> updateProfile(Integer memId, Profile form) {
+	public Map<String, Object> updateProfile(Integer memId, MemberProfile form) {
 		String name = required(form.memName(), "姓名", 45);
 		String phone = optional(form.memPhone(), "電話", 20);
 		if (phone != null && !phone.matches("09\\d{8}")) {

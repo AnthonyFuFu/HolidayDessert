@@ -66,10 +66,13 @@ const Site = (function () {
         site.chatOpen = false
     }
 
-    /** 成功時回傳 result；失敗時丟出可以直接顯示的訊息，登入過期會先導向登入頁 */
-    async function api(path, data) {
+    /**
+     * 成功時回傳 result；失敗時丟出可以直接顯示的訊息，登入過期會先導向登入頁。
+     * 沒有資料時預設用 GET，有資料時預設用 POST；修改與刪除請指定 'put'、'delete'
+     */
+    async function api(path, data, method = data === undefined ? 'get' : 'post') {
         try {
-            const response = await (data === undefined ? axios.get(path) : axios.post(path, data))
+            const response = await axios({ url: path, method, data })
             return response.data.result
         } catch (error) {
             const response = error.response
@@ -131,7 +134,6 @@ const Site = (function () {
 
     $(function () {
         $('<div id="chat">').appendTo('body').load('/load/chat.html')
-        // 首頁輪播會複製商品卡，複製出來的按鈕沒有 Vue 事件，所以統一在這裡處理
         // 網址的 # 目標（聯絡表單、消息、說明）是後來才載入的，等它出現再捲動
         const target = location.hash.slice(1)
         let tries = 30

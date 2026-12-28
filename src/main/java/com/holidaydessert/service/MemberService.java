@@ -3,7 +3,6 @@ package com.holidaydessert.service;
 import java.util.Map;
 import java.util.Optional;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -14,12 +13,13 @@ import com.holidaydessert.constant.SortFieldsConstant;
 import com.holidaydessert.model.Member;
 import com.holidaydessert.repository.MemberRepository;
 import com.holidaydessert.utils.PageableUtil;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class MemberService {
 
-    @Autowired
-    private MemberRepository memberRepository;
+    private final MemberRepository memberRepository;
     
 	// back
 	public Map<String, Object> list(Map<String, String> dataTableParams) {
@@ -86,9 +86,9 @@ public class MemberService {
 	    memberRepository.verificationEmail(member.getMemId());
 	}
 	
-    public Member getCheckMemberEmail(Member member) {
-        return memberRepository.findByMemEmail(member.getMemEmail()).orElse(null);
-    }
+	public Optional<Member> findByEmail(String email) {
+		return memberRepository.findByMemEmail(email);
+	}
     
 	@Transactional
 	public void updateVerification(Member member) {
@@ -106,11 +106,9 @@ public class MemberService {
 	    );
 	}
 	
-	public Member login(Member member) {
-	    return memberRepository.findByMemEmailAndMemPassword(
-	        member.getMemEmail(),
-	        member.getMemPassword()
-	    ).orElse(null);
+	/** 帳號或密碼錯誤時為空值 */
+	public Optional<Member> login(String email, String password) {
+		return memberRepository.findByMemEmailAndMemPassword(email, password);
 	}
 	
     public Optional<Member> getDataByGoogleUid(String googleUid) {

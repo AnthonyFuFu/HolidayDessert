@@ -3,7 +3,6 @@ package com.holidaydessert.service;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -14,12 +13,13 @@ import com.holidaydessert.constant.SortFieldsConstant;
 import com.holidaydessert.model.OrderDetail;
 import com.holidaydessert.repository.OrderDetailRepository;
 import com.holidaydessert.utils.PageableUtil;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class OrderDetailService {
 
-	@Autowired
-	private OrderDetailRepository orderDetailRepository;
+	private final OrderDetailRepository orderDetailRepository;
 
 	// =============================================
 	// back

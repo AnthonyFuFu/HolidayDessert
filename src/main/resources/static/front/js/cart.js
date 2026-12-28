@@ -7,6 +7,8 @@
             return {
                 site,
                 coupons: [],
+                recipients: [],
+                recipientId: null,
                 form: { recipient: '', phone: '', delivery: 1, address: '', store: '', note: '', couponId: null },
                 busy: false,
                 orderId: null
@@ -31,6 +33,7 @@
                     this.form.phone = this.form.phone || member.memPhone || ''
                     this.form.address = this.form.address || member.memAddress || ''
                     this.loadCoupons()
+                    this.loadRecipients()
                 }
             }
         },
@@ -43,6 +46,20 @@
                 } catch (error) {
                     toast(error.message, true)
                 }
+            },
+            async loadRecipients() {
+                try {
+                    this.recipients = await api('/shop/recipients')
+                } catch (error) {
+                    toast(error.message, true)
+                }
+            },
+            /** 把選到的常用收貨資訊填進表單 */
+            useRecipient() {
+                const recipient = this.recipients.find(item => item.id === this.recipientId)
+                if (!recipient) return
+                const { name, phone, delivery, address } = recipient
+                Object.assign(this.form, { recipient: name, phone, delivery, [delivery === 1 ? 'address' : 'store']: address })
             },
             async save(path, data) {
                 this.busy = true

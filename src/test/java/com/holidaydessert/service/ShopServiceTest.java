@@ -37,9 +37,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.PreparedStatementCreator;
 import org.springframework.jdbc.support.KeyHolder;
 
+import com.holidaydessert.dto.CheckoutForm;
+import com.holidaydessert.dto.MemberProfile;
 import com.holidaydessert.model.ApiReturnObject;
-import com.holidaydessert.service.ShopService.Checkout;
-import com.holidaydessert.service.ShopService.Profile;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ShopService：購物車、結帳與會員資料")
@@ -189,8 +189,8 @@ class ShopServiceTest {
 	@DisplayName("結帳")
 	class CheckoutOrder {
 
-		private static Checkout form(Integer couponId, Integer payable) {
-			return new Checkout(" 王小明 ", "0912345678", 1, "桃園市楊梅區", "", couponId, payable);
+		private static CheckoutForm form(Integer couponId, Integer payable) {
+			return new CheckoutForm(" 王小明 ", "0912345678", 1, "桃園市楊梅區", "", couponId, payable);
 		}
 
 		/** 結帳時會先鎖定會員，再讀取購物車 */
@@ -309,7 +309,7 @@ class ShopServiceTest {
 				"王小明,     0912345678, 1, null,   請填寫收件地址" })
 		@DisplayName("收件資料不正確時說明原因，不碰資料庫")
 		void checkout_invalidForm_throwsBadRequest(String recipient, String phone, Integer delivery, String address, String message) {
-			Checkout form = new Checkout(recipient, phone, delivery, address, null, null, 100);
+			CheckoutForm form = new CheckoutForm(recipient, phone, delivery, address, null, null, 100);
 
 			assertShopError(() -> shopService.checkout(MEM_ID, form), ApiReturnObject.BAD_REQUEST, message);
 			verifyNoInteractions(jdbcTemplate);
@@ -318,7 +318,7 @@ class ShopServiceTest {
 		@Test
 		@DisplayName("備註超過長度時拒絕")
 		void checkout_noteTooLong_throwsBadRequest() {
-			Checkout form = new Checkout("王小明", "03-1234567", 1, "桃園市", "字".repeat(101), null, 100);
+			CheckoutForm form = new CheckoutForm("王小明", "03-1234567", 1, "桃園市", "字".repeat(101), null, 100);
 
 			assertShopError(() -> shopService.checkout(MEM_ID, form), ApiReturnObject.BAD_REQUEST, "備註最多 100 個字");
 		}
@@ -359,7 +359,7 @@ class ShopServiceTest {
 		void updateProfile_blankOptional_savesNull() {
 			givenMember(1);
 
-			shopService.updateProfile(MEM_ID, new Profile(" 林小晴 ", "", " ", null, ""));
+			shopService.updateProfile(MEM_ID, new MemberProfile(" 林小晴 ", "", " ", null, ""));
 
 			verify(jdbcTemplate).update(contains("UPDATE holiday_dessert.member SET MEM_NAME"),
 					eq("林小晴"), eq(null), eq(null), eq(null), eq(null), eq(MEM_ID));
@@ -370,7 +370,7 @@ class ShopServiceTest {
 		void updateProfile_valid_savesAll() {
 			givenMember(1);
 
-			Map<String, Object> member = shopService.updateProfile(MEM_ID, new Profile("林小晴", "0912345678", "f", "桃園市", "1995-05-20"));
+			Map<String, Object> member = shopService.updateProfile(MEM_ID, new MemberProfile("林小晴", "0912345678", "f", "桃園市", "1995-05-20"));
 
 			assertThat(member).containsEntry("memId", MEM_ID);
 			verify(jdbcTemplate).update(anyString(), eq("林小晴"), eq("0912345678"), eq("f"), eq("桃園市"), eq("1995-05-20"), eq(MEM_ID));
@@ -385,7 +385,7 @@ class ShopServiceTest {
 				"林小晴, null,       null, 1899-12-31, 生日不正確" })
 		@DisplayName("個人資料不正確時拒絕")
 		void updateProfile_invalid_throwsBadRequest(String name, String phone, String gender, String birthday, String message) {
-			assertShopError(() -> shopService.updateProfile(MEM_ID, new Profile(name, phone, gender, null, birthday)),
+			assertShopError(() -> shopService.updateProfile(MEM_ID, new MemberProfile(name, phone, gender, null, birthday)),
 					ApiReturnObject.BAD_REQUEST, message);
 			verifyNoInteractions(jdbcTemplate);
 		}
@@ -395,7 +395,7 @@ class ShopServiceTest {
 		void updateProfile_futureBirthday_throwsBadRequest() {
 			String future = LocalDate.now().plusDays(2).toString();
 
-			assertShopError(() -> shopService.updateProfile(MEM_ID, new Profile("林小晴", null, null, null, future)),
+			assertShopError(() -> shopService.updateProfile(MEM_ID, new MemberProfile("林小晴", null, null, null, future)),
 					ApiReturnObject.BAD_REQUEST, "生日不正確");
 		}
 	}

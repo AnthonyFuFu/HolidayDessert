@@ -3,7 +3,6 @@ package com.holidaydessert.service;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -12,15 +11,15 @@ import com.holidaydessert.dao.ProductPicDao;
 import com.holidaydessert.model.ProductPic;
 import com.holidaydessert.repository.ProductPicRepository;
 import com.holidaydessert.utils.PageableUtil;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class ProductPicService {
 
-	@Autowired
-	private ProductPicDao productPicDao;
+	private final ProductPicDao productPicDao;
 	
-	@Autowired
-	private ProductPicRepository productPicRepository;
+	private final ProductPicRepository productPicRepository;
 
 	// =============================================
 	// back

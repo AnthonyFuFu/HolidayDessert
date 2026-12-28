@@ -5,16 +5,15 @@ import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.Locale;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.bind.annotation.SessionAttributes;
 
@@ -23,6 +22,7 @@ import com.holidaydessert.service.DashboardService;
 import com.holidaydessert.service.EmployeeService;
 
 import io.swagger.v3.oas.annotations.Hidden;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import static com.holidaydessert.utils.ControllerUtil.*;
@@ -32,16 +32,15 @@ import static com.holidaydessert.utils.ControllerUtil.*;
 @RequestMapping("/admin")
 @SessionAttributes("employeeSession")
 @Hidden
+@RequiredArgsConstructor
 public class IndexManagement {
 	
-	@Autowired
-	private EmployeeService employeeService;
+	private final EmployeeService employeeService;
 	
-	@Autowired
-	private DashboardService dashboardService;
+	private final DashboardService dashboardService;
 	
 	@RequestMapping(value = "/index", method = { RequestMethod.GET, RequestMethod.POST })
-	public String index(@SessionAttribute Employee employeeSession, Model model, HttpServletRequest pRequest, HttpServletResponse pResponse) {
+	public String index(Model model) {
 		
 		LocalDateTime now = LocalDateTime.now();
 		int hour = now.getHour();
@@ -67,20 +66,17 @@ public class IndexManagement {
 	}
 	
 
-	@PostMapping(value = "/updateTheme")
-	public void updateTheme(@SessionAttribute Employee employeeSession, HttpServletRequest pRequest, HttpServletResponse pResponse, HttpSession session, Model model) {
-		
-		String empTheme = pRequest.getParameter("empTheme")!=null ? pRequest.getParameter("empTheme") : "";
+	@ResponseBody
+	@PostMapping("/updateTheme")
+	public void updateTheme(@SessionAttribute Employee employeeSession, @RequestParam(defaultValue = "") String empTheme, HttpSession session) {
 		
 		Employee employee = new Employee();
 		employee.setEmpId(employeeSession.getEmpId()); // 只能改自己的主題
 		employee.setEmpTheme(empTheme);
-		
 		employeeService.updateTheme(employee);
 		
 		employeeSession.setEmpTheme(empTheme);
-		session.setAttribute("employeeSession",employeeSession);
-		
+		session.setAttribute("employeeSession", employeeSession);
 	}
 	
 }

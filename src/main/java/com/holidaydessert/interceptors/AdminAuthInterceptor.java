@@ -1,8 +1,6 @@
 package com.holidaydessert.interceptors;
 
 import java.io.IOException;
-import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import org.springframework.http.MediaType;
@@ -11,7 +9,6 @@ import org.springframework.web.servlet.HandlerInterceptor;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.holidaydessert.model.ApiReturnObject;
-import com.holidaydessert.model.Authority;
 import com.holidaydessert.model.Employee;
 import com.holidaydessert.service.AuthorityService;
 
@@ -55,15 +52,11 @@ public class AdminAuthInterceptor implements HandlerInterceptor {
 	private boolean allowed(Employee employee, String path) {
 		String[] parts = path.split("/"); // ["", "admin", 功能, ...]
 		String function = parts.length > 2 ? parts[2] : "";
-		// 內建的最高管理者不在員工資料裡，沒有權限紀錄，視為擁有全部功能
-		if (!FUNCTIONS.contains(function) || employee.getEmpId() == null) {
+		if (!FUNCTIONS.contains(function)) {
 			return true;
 		}
-		Authority authority = new Authority();
-		authority.setEmpId(employee.getEmpId());
-		List<Map<String, Object>> authorities = authorityService.list(authority);
 		String link = "/admin/" + function + "/list";
-		return authorities != null && authorities.stream().anyMatch(row -> link.equals(row.get("FUNC_LINK")));
+		return authorityService.functions(employee).stream().anyMatch(row -> link.equals(row.get("FUNC_LINK")));
 	}
 
 	/** 開啟頁面時導向指定網址；程式呼叫的 API 回傳狀態碼與 JSON */

@@ -75,10 +75,8 @@ public interface MemberRepository extends JpaRepository<Member, Integer> {
            nativeQuery = true)
     Page<Map<String, Object>> backList(@Param("keyword") String keyword, Pageable pageable);
 	
-	// CRUDController Use
+	// OpenSearchService 使用
 	List<Member> findByMemName(String name);
-	List<Member> findByMemNameAndMemEmail(String name, String email);
-    List<Member> findByMemEmailContaining(String memEmail); // 模糊搜尋
 
     // 搶票測試用：取得測試會員 ID（帳號前綴相同）
     @Query("SELECT m.memId FROM Member m WHERE m.memAccount LIKE CONCAT(:prefix, '%') ORDER BY m.memId")
@@ -124,7 +122,7 @@ public interface MemberRepository extends JpaRepository<Member, Integer> {
     void verificationEmail(@Param("memId") Integer memId);
 
     // =============================================
-    // getCheckMemberEmail：依 Email 查詢會員
+    // findByMemEmail：依 Email 查詢會員
     // Spring Data JPA 命名規則自動產生，不需要 @Query
     // =============================================
     Optional<Member> findByMemEmail(String memEmail);

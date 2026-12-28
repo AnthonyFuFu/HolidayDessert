@@ -3,32 +3,32 @@ package com.holidaydessert.service;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.holidaydessert.dao.ProductCollectionDao;
 import com.holidaydessert.model.ApiReturnObject;
 import com.holidaydessert.model.ProductCollection;
 import com.holidaydessert.repository.ProductCollectionRepository;
+import com.holidaydessert.utils.PageableUtil;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class ProductCollectionService {
 
-	@Autowired
-	private ProductCollectionDao productCollectionDao;
+	private final ProductCollectionDao productCollectionDao;
 	
-	@Autowired
-	private ProductCollectionRepository productCollectionRepository;
+	private final ProductCollectionRepository productCollectionRepository;
 	
 	// =============================================
 	// back
 	// =============================================
-	public List<Map<String, Object>> list(ProductCollection productCollection) {
-		return productCollectionDao.list(productCollection);
-	}
-	
-	public int getCount(ProductCollection productCollection) {
-		return productCollectionDao.getCount(productCollection);
+	public Map<String, Object> list(Map<String, String> dataTableParams) {
+		ProductCollection condition = new ProductCollection();
+		condition.setStart(dataTableParams.getOrDefault("start", "0"));
+		condition.setLength(dataTableParams.getOrDefault("length", "10"));
+		condition.setSearchText(PageableUtil.getSearchValue(dataTableParams));
+		return PageableUtil.buildDataTable(productCollectionDao.list(condition), productCollectionDao.getCount(condition), PageableUtil.getDraw(dataTableParams));
 	}
 	
 	public void add(ProductCollection productCollection) {

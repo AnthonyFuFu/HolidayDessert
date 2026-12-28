@@ -7,10 +7,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import software.amazon.awssdk.core.ResponseInputStream;
 import software.amazon.awssdk.core.sync.RequestBody;
@@ -34,6 +34,7 @@ import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignReques
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class S3Util {
 
 	private static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
@@ -41,11 +42,9 @@ public class S3Util {
 	// 每個分片大小；過程中同一時間只會有一個分片的內容留在記憶體中，不受檔案總大小影響
 	private static final long MULTIPART_CHUNK_SIZE = 20L * 1024 * 1024;
 	
-	@Autowired
-	private S3Client s3Client;
+	private final S3Client s3Client;
 
-	@Autowired
-	private S3Presigner s3Presigner;
+	private final S3Presigner s3Presigner;
 
 	// 取得 S3 預簽名下載網址
 	public String getPresignedGetObject(String bucketName, String objectKey) {

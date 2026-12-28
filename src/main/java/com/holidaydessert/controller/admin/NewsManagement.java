@@ -4,9 +4,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.servlet.http.HttpServletRequest;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,12 +13,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.bind.annotation.SessionAttributes;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.holidaydessert.model.Banner;
-import com.holidaydessert.model.Employee;
 import com.holidaydessert.model.News;
 import com.holidaydessert.service.BannerService;
 import com.holidaydessert.service.CommonService;
@@ -31,28 +26,26 @@ import static com.holidaydessert.constant.BuildPath.*;
 import static com.holidaydessert.utils.ControllerUtil.*;
 
 import io.swagger.v3.oas.annotations.Hidden;
+import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequestMapping("/admin/news")
 @SessionAttributes("employeeSession")
 @Hidden
+@RequiredArgsConstructor
 public class NewsManagement {
 	
-	@Autowired
-	private NewsService newsService;
+	private final NewsService newsService;
 
-	@Autowired
-	private PromotionService promotionService;
+	private final PromotionService promotionService;
 	
-	@Autowired
-	private BannerService bannerService;
+	private final BannerService bannerService;
 
-	@Autowired
-	private CommonService commonService;
+	private final CommonService commonService;
 
 	
 	@RequestMapping(value = "/list", method = { RequestMethod.GET, RequestMethod.POST })
-	public String list(@SessionAttribute Employee employeeSession, Model model) throws Exception {
+	public String list(Model model) {
 		
 		List<Map<String, Object>> newsList = newsService.getListForBanner();
 		
@@ -74,7 +67,7 @@ public class NewsManagement {
 	}
 
 	@RequestMapping(value = "/addNews" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String addNews(@SessionAttribute Employee employeeSession, Model model) {
+	public String addNews(Model model) {
 
 		model.addAttribute("promotionList", safe("promotionList", promotionService::getList, Collections.emptyList()));
 		model.addAttribute("news", new News());
@@ -82,30 +75,27 @@ public class NewsManagement {
 	}
 	
 	@RequestMapping(value = "/updateNews" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateNews(@SessionAttribute Employee employeeSession, @ModelAttribute News news, Model model) {
+	public String updateNews(@ModelAttribute News news, Model model) {
 
 		model.addAttribute("promotionList", safe("promotionList", promotionService::getList, Collections.emptyList()));
 		model.addAttribute("news", newsService.getData(news));
 		return "admin/news/newsForm";
 	}
 	
-	@PostMapping(value = "/newsAddSubmit")
-	public String newsAddSubmit(@SessionAttribute Employee employeeSession,
-			@ModelAttribute News news, Model model) {
+	@PostMapping("/newsAddSubmit")
+	public String newsAddSubmit(@ModelAttribute News news, Model model) {
 
 		return addSubmit(model, ADMIN_NEWS_LIST, () -> newsService.add(news));
 	}
 	
-	@PostMapping(value = "/newsUpdateSubmit")
-	public String newsUpdateSubmit(@SessionAttribute Employee employeeSession,
-			@ModelAttribute News news, Model model) {
+	@PostMapping("/newsUpdateSubmit")
+	public String newsUpdateSubmit(@ModelAttribute News news, Model model) {
 
 		return updateSubmit(model, ADMIN_NEWS_LIST, () -> newsService.update(news));
 	}
 
 	@RequestMapping(value = "/editBanner" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String editBanner(@SessionAttribute Employee employeeSession,
-			@ModelAttribute News news, @ModelAttribute Banner banner, Model model) {
+	public String editBanner(@ModelAttribute News news, @ModelAttribute Banner banner, Model model) {
 
 		banner.setNewsId(news.getNewsId());
 		model.addAttribute("news", newsService.getData(news));
@@ -114,8 +104,7 @@ public class NewsManagement {
 	}
 
 	@RequestMapping(value = "/addBanner" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String addBanner(@SessionAttribute Employee employeeSession,
-			@ModelAttribute News news, Model model) {
+	public String addBanner(@ModelAttribute News news, Model model) {
 
 		News newsData = newsService.getData(news);
 		Banner banner = new Banner();
@@ -127,17 +116,15 @@ public class NewsManagement {
 	}
 	
 	@RequestMapping(value = "/updateBanner" , method = {RequestMethod.GET, RequestMethod.POST})
-	public String updateBanner(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Banner banner, Model model) {
+	public String updateBanner(@ModelAttribute Banner banner, Model model) {
 
 		model.addAttribute("banner", bannerService.getData(banner));
 		return "admin/news/bannerForm";
 	}
 	
 
-	@PostMapping(value = "/bannerAddSubmit")
-	public String bannerAddSubmit(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Banner banner,
+	@PostMapping("/bannerAddSubmit")
+	public String bannerAddSubmit(@ModelAttribute Banner banner,
 			@RequestParam MultipartFile imageFile, Model model) {
 
 		return addSubmit(model, adminBannerPath(banner.getNewsId()), () -> {
@@ -148,9 +135,8 @@ public class NewsManagement {
 		});
 	}
 
-	@PostMapping(value = "/bannerUpdateSubmit")
-	public String bannerUpdateSubmit(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Banner banner,
+	@PostMapping("/bannerUpdateSubmit")
+	public String bannerUpdateSubmit(@ModelAttribute Banner banner,
 			@RequestParam MultipartFile imageFile,
 			@RequestParam(required = false) String originalImage, Model model) {
 
@@ -169,9 +155,8 @@ public class NewsManagement {
 	}
 
 	@ResponseBody
-	@PostMapping(value = "/bannerDelete")
-	public String bannerDelete(@SessionAttribute Employee employeeSession,
-			@ModelAttribute Banner banner, Model model, HttpServletRequest request) {
+	@PostMapping("/bannerDelete")
+	public String bannerDelete(@ModelAttribute Banner banner) {
 		
 		banner = bannerService.getData(banner);
 		bannerService.delete(banner);

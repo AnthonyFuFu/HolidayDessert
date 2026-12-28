@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 import org.springframework.data.redis.connection.RedisConnection;
@@ -19,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import com.holidaydessert.constant.TicketVenue;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -27,22 +27,19 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class DashboardService {
 
 	private static final String TEST_MEMBER_FILTER = "MEM_ACCOUNT NOT LIKE 'tkt\\_sim\\_%'";
 	private static final int TREND_DAYS = 30;
 
-	@Autowired
-	private JdbcTemplate jdbcTemplate;
+	private final JdbcTemplate jdbcTemplate;
 
-	@Autowired
-	private StringRedisTemplate stringRedisTemplate;
+	private final StringRedisTemplate stringRedisTemplate;
 
-	@Autowired
-	private TicketService ticketService;
+	private final TicketService ticketService;
 
-	@Autowired
-	private Environment environment;
+	private final Environment environment;
 
 	// =============================================
 	// 營收 / 訂單

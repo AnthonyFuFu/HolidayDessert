@@ -3,9 +3,7 @@ package com.holidaydessert.service;
 import java.io.IOException;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -14,22 +12,20 @@ import com.holidaydessert.config.S3Properties;
 import com.holidaydessert.model.PendingUpload;
 import com.holidaydessert.utils.S3Util;
 
-import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import software.amazon.awssdk.services.s3.model.CompletedPart;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class S3Service {
 
-	@Autowired
-	private S3Properties s3Properties;
+	private final S3Properties s3Properties;
 
-	@Autowired
-	private S3Util s3Util;
+	private final S3Util s3Util;
 
-	@Autowired
-	private PendingUploadRegistry pendingUploadRegistry;
+	private final PendingUploadRegistry pendingUploadRegistry;
 
 	@Transactional(rollbackFor = Exception.class)
 	public String uploadFile(MultipartFile file, String key) throws IOException {
@@ -37,7 +33,7 @@ public class S3Service {
 		return key;
 	}
 
-	public String downloadFile(String key, HttpServletRequest httpRequest) {
+	public String downloadFile(String key) {
 		return s3Util.getPresignedGetObject(s3Properties.getBucketName(), key);
 	}
 
@@ -87,7 +83,7 @@ public class S3Service {
 		List<CompletedPart> completedParts = pendingUpload.getParts()
 		        .stream()
 		        .sorted(Comparator.comparingInt(CompletedPart::partNumber))
-		        .collect(Collectors.toList());
+		        .toList();
 
 		try {
 			s3Util.completeMultipartUpload(s3Properties.getBucketName(), pendingUpload.getObjectKey(), uploadId, completedParts);

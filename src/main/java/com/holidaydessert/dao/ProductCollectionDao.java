@@ -4,17 +4,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.holidaydessert.model.ProductCollection;
+import lombok.RequiredArgsConstructor;
 
 @Repository
+@RequiredArgsConstructor
 public class ProductCollectionDao {
 
-	@Autowired
-	private JdbcTemplate jdbcTemplate;
+	private final JdbcTemplate jdbcTemplate;
 
 	// =============================================
 	// back
@@ -58,12 +58,7 @@ public class ProductCollectionDao {
 
 		List<Map<String, Object>> list = jdbcTemplate.queryForList(sql, args.toArray());
 		
-		if (list != null && list.size() > 0) {
-			return list;
-		} else {
-			return null;
-		}
-
+		return list;
 	}
 
 	public int getCount(ProductCollection productCollection) {
@@ -146,12 +141,7 @@ public class ProductCollectionDao {
 
 		List<Map<String, Object>> list = jdbcTemplate.queryForList(sql, args.toArray());
 		
-		if (list != null && list.size() > 0) {
-			return list;
-		} else {
-			return null;
-		}
-
+		return list.isEmpty() ? null : list;
 	}
 	
 }

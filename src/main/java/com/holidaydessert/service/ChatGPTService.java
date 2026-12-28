@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -28,14 +27,15 @@ import com.azure.core.util.BinaryData;
 import com.holidaydessert.model.ApiReturnObject;
 import com.holidaydessert.model.AzureOpenAIConfig;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ChatGPTService {
 
-    @Autowired
-    private AzureOpenAIConfig azureOpenAIConfig;
+    private final AzureOpenAIConfig azureOpenAIConfig;
     
 	public ApiReturnObject getChat(String prompt) {
 		

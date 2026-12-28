@@ -80,7 +80,6 @@ public class BuildPath {
     // 後台導向路徑（model.addAttribute("PATH", ...)）
     // 需要帶參數的頁面請用下方 adminXxxPath() 方法
     // =============================================
-    public static final String ADMIN_CALENDAR_LIST  = adminPath(CALENDAR,  LIST);
     public static final String ADMIN_COMPANY_LIST   = adminPath(COMPANY,   LIST);
     public static final String ADMIN_COUPON_LIST    = adminPath(COUPON,    LIST);
     public static final String ADMIN_EMPLOYEE_LIST  = adminPath(EMPLOYEE,  LIST);
@@ -100,6 +99,7 @@ public class BuildPath {
 
     public static final String FRONT_MEMBER_UPDATE                    = frontPath(MEMBER, "update");
     public static final String FRONT_MEMBER_VERIFICATION_HTML         = frontPath(MEMBER, "verification") + HTML;
+    public static final String FRONT_MEMBER_RESET_PASSWORD_HTML       = frontPath(MEMBER, "reset-password") + HTML;
     public static final String FRONT_MEMBER_VERIFICATION_SUCCESS_HTML = frontPath(MEMBER, "verificationSuccess") + HTML;
 
     // =============================================

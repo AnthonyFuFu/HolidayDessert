@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /admin/
+Allow: /admin/upload/
+Disallow: /api/
+Disallow: /shop/
+Disallow: /swagger-ui/
+
+Sitemap: https://holiday-dessert.anthonyfu.duckdns.org/sitemap.xml

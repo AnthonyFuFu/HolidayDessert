@@ -1,8 +1,8 @@
 package com.holidaydessert.kafka;
 
-import com.holidaydessert.model.TicketOrderMessageDto;
+import com.holidaydessert.dto.TicketOrderMessageDto;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
@@ -13,10 +13,10 @@ import java.util.concurrent.CompletableFuture;
 @Slf4j
 @Service
 @Profile("kafka")
+@RequiredArgsConstructor
 public class TicketOrderProducer {
 
-    @Autowired
-    private KafkaTemplate<String, TicketOrderMessageDto> ticketOrderKafkaTemplate;
+    private final KafkaTemplate<String, TicketOrderMessageDto> ticketOrderKafkaTemplate;
 
     /**
      * 將搶票成功的訂單資訊送入 Kafka

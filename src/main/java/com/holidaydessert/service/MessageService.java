@@ -3,7 +3,6 @@ package com.holidaydessert.service;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,15 +10,15 @@ import com.holidaydessert.dao.MessageDao;
 import com.holidaydessert.model.ApiReturnObject;
 import com.holidaydessert.model.Message;
 import com.holidaydessert.repository.MessageRepository;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class MessageService {
 
-	@Autowired
-	private MessageDao messageDao;
+	private final MessageDao messageDao;
 	
-	@Autowired
-	private MessageRepository messageRepository;
+	private final MessageRepository messageRepository;
 	
 	// back
 	public ApiReturnObject getMessageByEmp(Message message) {

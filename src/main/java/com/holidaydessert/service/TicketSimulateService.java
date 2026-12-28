@@ -14,7 +14,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +22,7 @@ import com.holidaydessert.model.TicketType;
 import com.holidaydessert.repository.MemberRepository;
 import com.holidaydessert.repository.TicketTypeRepository;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -32,6 +32,7 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class TicketSimulateService {
 
 	public static final int MAX_USERS = 50000;
@@ -41,17 +42,13 @@ public class TicketSimulateService {
 	private static final int INSERT_BATCH_SIZE = 1000;
 	private static final String TEST_ACCOUNT_PREFIX = "tkt_sim_";
 
-	@Autowired
-	private TicketService ticketService;
+	private final TicketService ticketService;
 
-	@Autowired
-	private TicketTypeRepository ticketTypeRepository;
+	private final TicketTypeRepository ticketTypeRepository;
 
-	@Autowired
-	private MemberRepository memberRepository;
+	private final MemberRepository memberRepository;
 
-	@Autowired
-	private JdbcTemplate jdbcTemplate;
+	private final JdbcTemplate jdbcTemplate;
 
 	/** 同時只允許一場測試，避免重複點擊時互相搶資源、結果失真 */
 	private final AtomicBoolean running = new AtomicBoolean();

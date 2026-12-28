@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +18,7 @@ import com.holidaydessert.model.TicketType;
 import com.holidaydessert.repository.TicketOrderRepository;
 import com.holidaydessert.repository.TicketTypeRepository;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -26,18 +26,16 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class TicketTypeService {
 
 	public static final int DEFAULT_MAX_PER_PERSON = 4;
 
-	@Autowired
-	private TicketTypeRepository ticketTypeRepository;
+	private final TicketTypeRepository ticketTypeRepository;
 
-	@Autowired
-	private TicketOrderRepository ticketOrderRepository;
+	private final TicketOrderRepository ticketOrderRepository;
 
-	@Autowired
-	private StringRedisTemplate stringRedisTemplate;
+	private final StringRedisTemplate stringRedisTemplate;
 
 	/** 依場地模板建立分區（尚未儲存） */
 	public List<TicketType> buildZones(Ticket ticket, TicketVenue venue) {

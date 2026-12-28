@@ -4,18 +4,17 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.holidaydessert.model.ReceiptInformation;
 
 @Repository
-public interface ReceiptInformationRepository extends JpaRepository<ReceiptInformation, String> {
+public interface ReceiptInformationRepository extends JpaRepository<ReceiptInformation, Integer> {
 
     // =============================================
     // backList：後台 DataTables 分頁 - 收件資訊
@@ -35,30 +34,12 @@ public interface ReceiptInformationRepository extends JpaRepository<ReceiptInfor
     Page<Map<String, Object>> backList(@Param("keyword") String keyword, Pageable pageable);
 
     // =============================================
-    // frontList
+    // 前台：會員自己的常用收貨資訊，由 Spring Data JPA 依方法名稱產生
     // =============================================
-    @Query(value = "SELECT * FROM holiday_dessert.receipt_information " +
-                   "WHERE MEM_ID = :memId",
-           nativeQuery = true)
-    List<Map<String, Object>> frontList(@Param("memId") String memId);
+    List<ReceiptInformation> findByMemIdOrderByRcpId(Integer memId);
 
-    // =============================================
-    // add → save() 內建，不需要額外方法
-    // =============================================
+    Optional<ReceiptInformation> findByRcpIdAndMemId(Integer rcpId, Integer memId);
 
-    // =============================================
-    // edit
-    // =============================================
-    @Modifying
-    @Transactional
-    @Query(value = "UPDATE holiday_dessert.receipt_information " +
-                   "SET RCP_NAME = :rcpName, RCP_CVS = :rcpCvs, " +
-                   "    RCP_ADDRESS = :rcpAddress, RCP_PHONE = :rcpPhone " +
-                   "WHERE RCP_ID = :rcpId",
-           nativeQuery = true)
-    void edit(@Param("rcpId")      String rcpId,
-              @Param("rcpName")    String rcpName,
-              @Param("rcpCvs")     String rcpCvs,
-              @Param("rcpAddress") String rcpAddress,
-              @Param("rcpPhone")   String rcpPhone);
+    long countByMemId(Integer memId);
+
 }

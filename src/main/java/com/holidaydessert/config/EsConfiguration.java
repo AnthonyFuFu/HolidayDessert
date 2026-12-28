@@ -21,11 +21,12 @@ import org.opensearch.client.RestClientBuilder;
 import org.opensearch.client.RestClientBuilder.HttpClientConfigCallback;
 import org.opensearch.client.RestClientBuilder.RequestConfigCallback;
 import org.opensearch.client.RestHighLevelClient;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import lombok.RequiredArgsConstructor;
 
 @Configuration
+@RequiredArgsConstructor
 public class EsConfiguration {
     private static String schema = "https";
     private static ArrayList<HttpHost> hostList = null;
@@ -37,8 +38,7 @@ public class EsConfiguration {
     private static int maxConnectNum = 100;
     private static int maxConnectPerRoute = 100;
 
-    @Autowired
-    private OpenSearchProperties openSearchProperties;
+    private final OpenSearchProperties openSearchProperties;
     
     @Bean
     RestHighLevelClient client() throws Exception {

@@ -1,10 +1,45 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>假日甜點 HolidayDessert｜可麗露、蛋糕、馬卡龍線上訂購</title>
+    <!-- SEO：搜尋結果與分享連結時顯示的文字，修改時 Vue 專案的 src/constants/seo.js 要一起改 -->
+    <meta name="description" content="假日甜點是只營業於假日的神秘小店，提供可麗露、蛋糕、馬卡龍與杯子甜點。線上訂購，可宅配到府或超商取貨，貨到付款。">
+    <meta name="keywords" content="假日甜點,HolidayDessert,甜點,可麗露,蛋糕,馬卡龍,杯子甜點,甜點禮盒,甜點宅配,桃園甜點,楊梅甜點">
+    <link rel="canonical" href="https://holiday-dessert.anthonyfu.duckdns.org/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="假日甜點">
+    <meta property="og:locale" content="zh_TW">
+    <meta property="og:title" content="假日甜點 HolidayDessert｜可麗露、蛋糕、馬卡龍線上訂購">
+    <meta property="og:description" content="假日甜點是只營業於假日的神秘小店，提供可麗露、蛋糕、馬卡龍與杯子甜點。線上訂購，可宅配到府或超商取貨，貨到付款。">
+    <meta property="og:url" content="https://holiday-dessert.anthonyfu.duckdns.org/">
+    <meta property="og:image" content="https://holiday-dessert.anthonyfu.duckdns.org/front/images/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Bakery",
+        "name": "假日甜點",
+        "alternateName": "HolidayDessert",
+        "description": "假日甜點是只營業於假日的神秘小店，提供可麗露、蛋糕、馬卡龍與杯子甜點。線上訂購，可宅配到府或超商取貨，貨到付款。",
+        "url": "https://holiday-dessert.anthonyfu.duckdns.org/",
+        "logo": "https://holiday-dessert.anthonyfu.duckdns.org/front/images/logo.svg",
+        "image": "https://holiday-dessert.anthonyfu.duckdns.org/front/images/og-image.jpg",
+        "telephone": "+886-3-4782389",
+        "email": "holidaydessert@gmail.com",
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "甡甡路",
+            "addressLocality": "楊梅區",
+            "addressRegion": "桃園市",
+            "addressCountry": "TW"
+        }
+    }
+    </script>
     <link rel="stylesheet" href="/front/css/header.css">
     <link rel="stylesheet" href="/front/css/footer.css">
     <link rel="stylesheet" href="/front/css/all.css">
@@ -32,7 +67,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css" integrity="sha384-8/AzSKHReNfZT4HGFTyRyJ1jXhhx/ZMnmX08Cy6TeaKWj0Vzho0AabG06C8mh02i" crossorigin="anonymous"/>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js" integrity="sha384-l/y5WJTphApmSlx76Ev6k4G3zxu/+19CVvn9OTKI7gs4Yu5Hm8mjpdtdr5oyhnNo" crossorigin="anonymous"></script>
     
-    <title>假日甜點官方網站HolidayDessert</title>
 </head>
 <body>
 	<div id="header"></div>
@@ -57,17 +91,16 @@
             <div class="white-block">
                 <div class="white-inside">
                     <div class="white-left">
-                        <img v-if="mainProductList[activeIndex] && mainProductList[activeIndex].PD_PICTURE" :src="'/'+mainProductList[activeIndex].PD_PICTURE" :alt="mainProductList[activeIndex].PD_NAME" />
-                        <img v-else src="/front/images/no-image.svg" alt="尚無圖片" />
+                        <img :src="imageUrl(active && active.PD_PICTURE)" :alt="active ? active.PD_NAME : '尚無圖片'">
                     </div>
                     <div class="white-right">
                         <div class="white-right-top">
-                            <div v-for="(mainProduct, index) in mainProductList" :key="index" :class="['white-right-btn', activeIndex === index ? 'active' : '']" @click="setActive(index)">{{mainProduct.PD_NAME}}</div>
+                            <div v-for="(product, index) in products" :key="index" class="white-right-btn" :class="{ active: activeIndex === index }" @click="activeIndex = index">{{ product.PD_NAME }}</div>
                         </div>
-                        <div class="white-right-body" v-if="mainProductList.length > 0 && mainProductList[activeIndex]">
+                        <div v-if="active" class="white-right-body">
                             <div class="white-right-title">甜點描述</div>
                             <div class="white-right-description">
-                                <li v-for="(description, index) in split(mainProductList[activeIndex].PD_DESCRIPTION)" :key="index" >{{description}}</li>
+                                <li v-for="(description, index) in descriptions" :key="index">{{ description }}</li>
                             </div>
                         </div>
                     </div>
@@ -78,14 +111,13 @@
         <div id="popular" class="popular-block">
             <div class="popular-title">熱門推薦</div>
             <div class="popular-carousel owl-carousel owl-theme">
-                <div v-for="popular in popularList" class="popular-item item">
+                <div v-for="product in products" :key="product.PD_ID" class="popular-item item">
                     <div class="popular-images">
-                    	<img v-if="popular.PD_PICTURE" :src="'/'+popular.PD_PICTURE" :alt="popular.PD_NAME" />
-                    	<img v-else src="/front/images/no-image.svg" alt="尚無圖片" />
+                    	<img :src="imageUrl(product.PD_PICTURE)" :alt="product.PD_NAME">
                     </div>
                     <div class="popular-info">
-                        <div class="popular-name"><a class="product-link" :href="'/products.html?q=' + encodeURIComponent(popular.PD_NAME)">{{popular.PD_NAME}}</a></div>
-                        <div class="popular-price">${{popular.PD_PRICE}}</div>
+                        <div class="popular-name"><a class="product-link" :href="'/products.html?q=' + encodeURIComponent(product.PD_NAME)">{{ product.PD_NAME }}</a></div>
+                        <div class="popular-price">${{ product.PD_PRICE }}</div>
                     </div>
                 </div>
             </div>
@@ -95,14 +127,13 @@
             <div class="new-arrival-background"><img src="/front/images/new-arrival-background.jpg" /></div>
             <div class="new-arrival-title">新品上市</div>
             <div class="new-arrival-carousel">
-                <div v-for="newArrival in newArrivalList" class="new-arrival-item">
+                <div v-for="product in products" :key="product.PD_ID" class="new-arrival-item">
                     <div class="new-arrival-images">
-                    	<img v-if="newArrival.PD_PICTURE" :src="'/'+newArrival.PD_PICTURE" :alt="newArrival.PD_NAME" />
-                    	<img v-else src="/front/images/no-image.svg" alt="尚無圖片" />
+                    	<img :src="imageUrl(product.PD_PICTURE)" :alt="product.PD_NAME">
                     </div>
                     <div class="new-arrival-info">
-                        <div class="new-arrival-name"><a class="product-link" :href="'/products.html?q=' + encodeURIComponent(newArrival.PD_NAME)">{{newArrival.PD_NAME}}</a></div>
-                        <div class="new-arrival-price">${{newArrival.PD_PRICE}}</div>
+                        <div class="new-arrival-name"><a class="product-link" :href="'/products.html?q=' + encodeURIComponent(product.PD_NAME)">{{ product.PD_NAME }}</a></div>
+                        <div class="new-arrival-price">${{ product.PD_PRICE }}</div>
                     </div>
                 </div>
             </div>
@@ -111,12 +142,11 @@
         <div id="comment" class="comment-block">
             <div class="comment-title">假日甜點<br>Holiday Desserts</div>
             <div class="comment-description">只屬於你的快樂時光，請你和我們一起悠閒品嘗。</div>
-            <div class="comment-message owl-carousel owl-theme">
-                <div v-for="comment in commentList" class="commenter-block item">
+            <div class="comment-message">
+                <div v-for="(comment, index) in comments" :key="index" class="commenter-block item">
                     <div class="commenter">
                         <div class="commenter-images">
-                    		<img v-if="comment.CMT_PICTURE" :src="'/' + comment.CMT_PICTURE" :alt="comment.CMT_CONTENT" />
-                    		<img v-else src="/front/images/no-avatar.svg" alt="" />
+                    		<img :src="comment.CMT_PICTURE ? '/' + comment.CMT_PICTURE : '/front/images/no-avatar.svg'" alt="">
                         </div>
                         <div class="commenter-details">
                             <div class="commenter-name">{{comment.CMT_CREATE_BY}}</div>
@@ -139,5 +169,6 @@
 		$("#form").load("/load/form.html");
 	});
 </script>
+<script src="/front/js/form.js"></script>
 <script src="/front/js/index.js"></script>
 </html>

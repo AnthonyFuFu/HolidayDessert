@@ -532,7 +532,7 @@ CREATE TABLE fullcalendar (
     end DATETIME DEFAULT NULL COMMENT '事件的結束日期/時間',
     allDay INT(1) NOT NULL DEFAULT 0 COMMENT '是否為全天事件',
     url VARCHAR(2083) DEFAULT NULL COMMENT '點擊事件後開啟的連結',
-    classNames VARCHAR(5000) DEFAULT NULL COMMENT '自訂的 CSS 類別名稱',
+    classNames VARCHAR(5000) DEFAULT NULL COMMENT '自訂的 CSS 類別名稱，leave 代表假單',
     editable INT(1) NOT NULL DEFAULT 0 COMMENT '是否允許該事件被拖動或調整大小',
     startEditable INT(1) NOT NULL DEFAULT 0 COMMENT '是否允許調整事件開始時間',
     durationEditable INT(1) NOT NULL DEFAULT 0 COMMENT '是否允許改變事件的持續時間',
@@ -543,7 +543,7 @@ CREATE TABLE fullcalendar (
     textColor VARCHAR(7) DEFAULT NULL COMMENT '文字顏色',
     groupId VARCHAR(255) DEFAULT NULL COMMENT '群組 ID，用於將多個事件歸為同一群組',
     extendedProps VARCHAR(5000) DEFAULT NULL COMMENT '自訂屬性',
-    isApproved INT(1) NOT NULL DEFAULT 0 COMMENT '是否已審核 (由管理員控制)',
+    isApproved INT(1) NOT NULL DEFAULT 0 COMMENT '假單審核結果(0:待審核 1:准假 2:不准假)',
     EMP_ID INT DEFAULT NULL COMMENT '事件擁有者 ID，對應 employee 表的 EMP_ID',
     CONSTRAINT calendar_employee_fk FOREIGN KEY (EMP_ID) REFERENCES employee(EMP_ID) ON DELETE CASCADE
 ) COMMENT='排班管理';
@@ -560,6 +560,10 @@ VALUES ('開店準備', CONCAT(CURDATE() + INTERVAL 0 DAY, ' 09:00:00'), CONCAT(
        ('食材進貨', CONCAT(CURDATE() + INTERVAL 8 DAY, ' 08:30:00'), CONCAT(CURDATE() + INTERVAL 8 DAY, ' 10:00:00'), 0, '#f39c12', '#f39c12', 2),
        ('客服值班', CONCAT(CURDATE() + INTERVAL 9 DAY, ' 13:00:00'), CONCAT(CURDATE() + INTERVAL 9 DAY, ' 18:00:00'), 0, '#0073b7', '#0073b7', 3),
        ('當月檢討會議', CONCAT(CURDATE() + INTERVAL 14 DAY, ' 15:00:00'), CONCAT(CURDATE() + INTERVAL 14 DAY, ' 16:30:00'), 0, '#f56954', '#f56954', 1);
+-- 假單：一筆待審核、一筆已准假
+INSERT INTO fullcalendar (title, start, end, allDay, classNames, backgroundColor, borderColor, isApproved, EMP_ID)
+VALUES ('排休', CONCAT(CURDATE() + INTERVAL 5 DAY, ' 00:00:00'), CONCAT(CURDATE() + INTERVAL 5 DAY, ' 23:59:59'), 1, 'leave', '#808080', '#808080', 0, 2),
+       ('家庭聚會', CONCAT(CURDATE() + INTERVAL 7 DAY, ' 00:00:00'), CONCAT(CURDATE() + INTERVAL 7 DAY, ' 23:59:59'), 1, 'leave', '#32CD32', '#32CD32', 1, 3);
       
 -- 活動資料表
 CREATE TABLE ticket (

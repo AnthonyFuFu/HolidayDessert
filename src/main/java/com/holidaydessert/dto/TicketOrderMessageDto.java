@@ -1,4 +1,4 @@
-package com.holidaydessert.model;
+package com.holidaydessert.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

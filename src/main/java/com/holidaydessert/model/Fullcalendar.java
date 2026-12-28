@@ -50,7 +50,7 @@ public class Fullcalendar {
 	private String url; // 點擊事件後開啟的連結
 
 	@Column(name = "classNames")
-	private String classNames; // 自訂的 CSS 類別名稱 (JSON 格式)
+	private String classNames; // 自訂的 CSS 類別名稱，leave 代表假單
 
 	@Column(name = "editable")
 	private String editable; // 是否允許該事件被拖動或調整大小
@@ -83,7 +83,7 @@ public class Fullcalendar {
 	private String extendedProps; // 自訂屬性
 
 	@Column(name = "isApproved", nullable = false)
-	private String isApproved; // 是否已審核
+	private String isApproved; // 假單審核結果(0:待審核 1:准假 2:不准假)
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "EMP_ID", nullable = false)
