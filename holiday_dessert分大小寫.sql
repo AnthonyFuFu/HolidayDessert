@@ -60,14 +60,7 @@ MEM_VERIFICATION_CODE VARCHAR(100) COMMENT '會員驗證碼',
 MEM_GOOGLE_UID VARCHAR(100) COMMENT '會員googleUid',
 CONSTRAINT unikey_MEM_ACCOUNT UNIQUE(MEM_ACCOUNT)
 ) COMMENT='會員';
-INSERT INTO `member`(MEM_NAME, MEM_ACCOUNT, MEM_PASSWORD, MEM_GENDER, MEM_PHONE, MEM_EMAIL,MEM_ADDRESS, MEM_BIRTHDAY,MEM_STATUS,MEM_VERIFICATION_STATUS,MEM_GOOGLE_UID)
-VALUES  ('傅勝宏', 'FU830917', '830917', 'm', '0999000000','s9017611@gmail.com','台北市中正區博愛路36號',STR_TO_DATE('1994-09-17','%Y-%m-%d'),1,1,NULL),
-		('阿勝', 'ASHENG', '830917', 'f', '0988000000','s9017622@gmail.com','台北市中正區博愛路36號',STR_TO_DATE('1994-09-17','%Y-%m-%d'),1,1,NULL),
-        ('傅', 'FU30917', '830917', 'm', '0999000000','s9017633@gmail.com','台北市中正區博愛路36號',STR_TO_DATE('1994-09-17','%Y-%m-%d'),1,1,NULL),
-        ('勝', 'FU83917', '830917', 'm', '0999000000','s9017644@gmail.com','台北市中正區博愛路36號',STR_TO_DATE('1994-09-17','%Y-%m-%d'),1,1,NULL),
-        ('宏', 'FU83097', '830917', 'm', '0999000000','s9017655@gmail.com','台北市中正區博愛路36號',STR_TO_DATE('1994-09-17','%Y-%m-%d'),1,1,NULL)
-        ;
--- 以下 6 位是示範會員（虛構人物，信箱使用不會寄達的 example.com），密碼都是 demo1234
+-- 6 位示範會員（虛構人物，信箱使用不會寄達的 example.com），密碼都是 demo1234
 INSERT INTO `member`(MEM_NAME, MEM_ACCOUNT, MEM_PASSWORD, MEM_GENDER, MEM_PHONE, MEM_EMAIL,MEM_ADDRESS, MEM_BIRTHDAY,MEM_PICTURE,MEM_IMAGE,MEM_STATUS,MEM_VERIFICATION_STATUS)
 VALUES  ('林小晴', 'demo01', 'demo1234', 'f', '0900000001', 'demo01@example.com', '桃園市中壢區示範路1號', '1996-03-12', 'admin/upload/images/member/demo01.jpg', 'demo01.jpg', 1, 1),
         ('陳柏宇', 'demo02', 'demo1234', 'm', '0900000002', 'demo02@example.com', '桃園市楊梅區示範路2號', '1990-07-25', 'admin/upload/images/member/demo02.jpg', 'demo02.jpg', 1, 1),
@@ -87,9 +80,8 @@ RCP_PHONE VARCHAR(20) NOT NULL COMMENT '收件人聯絡電話',
 CONSTRAINT receipt_information_member_fk FOREIGN KEY (MEM_ID) REFERENCES member(MEM_ID)
 ) COMMENT='常用收貨資訊';
 INSERT INTO receipt_information(MEM_ID,RCP_NAME,RCP_CVS,RCP_ADDRESS,RCP_PHONE)
-VALUES (1,'傅勝宏','全家中壢中山店',NULL,'0999000000'),
-       (6,'林小晴',NULL,'桃園市中壢區示範路1號','0900000001'),
-       (7,'陳柏宇',NULL,'桃園市楊梅區示範路2號','0900000002');
+VALUES (1,'林小晴',NULL,'桃園市中壢區示範路1號','0900000001'),
+       (2,'陳柏宇',NULL,'桃園市楊梅區示範路2號','0900000002');
 
 -- ================== CREATE TABLE(管理員相關）================== --
 
@@ -215,9 +207,8 @@ CREATE TABLE chat_room(
     CONSTRAINT chat_room_employee_fk FOREIGN KEY (EMP_ID) REFERENCES employee(EMP_ID) ON DELETE SET NULL
 ) COMMENT='聊天室';
 INSERT INTO chat_room (MEM_ID,EMP_ID,ROOM_URL,ROOM_STATUS,ROOM_UPDATE_STATUS,ROOM_LAST_UPDATE)
-VALUES (1,1,UUID(),1,0,NOW() - INTERVAL 1 DAY),
-       (6,2,UUID(),1,2,NOW() - INTERVAL 20 MINUTE),
-       (7,1,UUID(),1,0,NOW() - INTERVAL 3 DAY);
+VALUES (1,2,UUID(),1,2,NOW() - INTERVAL 20 MINUTE),
+       (2,1,UUID(),1,0,NOW() - INTERVAL 3 DAY);
 
 -- 客服聊天紀錄 --
 CREATE TABLE message(
@@ -234,14 +225,11 @@ CREATE TABLE message(
     CONSTRAINT message_chat_room_fk FOREIGN KEY (ROOM_ID) REFERENCES chat_room(ROOM_ID)
 ) COMMENT='客服聊天紀錄';
 INSERT INTO message (EMP_ID,MEM_ID,ROOM_ID,MSG_CONTENT,MSG_TIME,MSG_DIRECTION)
-VALUES (1,1,1,'您好，請問馬卡龍禮盒可以附提袋嗎？',NOW() - INTERVAL 1470 MINUTE,1),
-       (1,1,1,'您好，可以的！結帳時在備註寫上「需要提袋」就可以了。',NOW() - INTERVAL 1450 MINUTE,0),
-       (1,1,1,'好的，謝謝！',NOW() - INTERVAL 1440 MINUTE,1),
-       (2,6,2,'哈囉，想問一下我的訂單什麼時候會出貨？',NOW() - INTERVAL 25 MINUTE,1),
-       (2,6,2,'如果方便的話，希望週末前可以收到，謝謝。',NOW() - INTERVAL 20 MINUTE,1),
-       (1,7,3,'請問可麗露可以放隔天吃嗎？',NOW() - INTERVAL 4345 MINUTE,1),
-       (1,7,3,'可以的，隔天用烤箱稍微回烤，外殼就會恢復酥脆。',NOW() - INTERVAL 4330 MINUTE,0),
-       (1,7,3,'了解，那我下單了！',NOW() - INTERVAL 4320 MINUTE,1);
+VALUES (2,1,1,'哈囉，想問一下我的訂單什麼時候會出貨？',NOW() - INTERVAL 25 MINUTE,1),
+       (2,1,1,'如果方便的話，希望週末前可以收到，謝謝。',NOW() - INTERVAL 20 MINUTE,1),
+       (1,2,2,'請問可麗露可以放隔天吃嗎？',NOW() - INTERVAL 4345 MINUTE,1),
+       (1,2,2,'可以的，隔天用烤箱稍微回烤，外殼就會恢復酥脆。',NOW() - INTERVAL 4330 MINUTE,0),
+       (1,2,2,'了解，那我下單了！',NOW() - INTERVAL 4320 MINUTE,1);
 
 -- 商品分類 --
 CREATE TABLE product_collection(
@@ -369,12 +357,9 @@ CREATE TABLE member_coupon(
 ) COMMENT='會員優惠券';
 -- 狀態 0 並且有使用紀錄的，是已經用在下面訂單的優惠券
 INSERT INTO member_coupon(MEM_ID, CP_ID, MEM_CP_START,MEM_CP_END, MEM_CP_STATUS, MEM_CP_RECORD)
-VALUES (1, 1, CURDATE() - INTERVAL 1 DAY, CONCAT(CURDATE() + INTERVAL 60 DAY, ' 23:59:59'), 1, NULL),
-       (1, 3, CURDATE() - INTERVAL 1 DAY, CONCAT(CURDATE() + INTERVAL 30 DAY, ' 23:59:59'), 1, NULL),
-       (1, 4, CURDATE() - INTERVAL 60 DAY, CONCAT(CURDATE() - INTERVAL 30 DAY, ' 23:59:59'), 1, NULL),
-       (6, 3, CURDATE() - INTERVAL 40 DAY, CONCAT(CURDATE() + INTERVAL 20 DAY, ' 23:59:59'), 0, CONCAT(CURDATE() - INTERVAL 26 DAY, ' 11:20:00')),
-       (7, 1, CURDATE() - INTERVAL 30 DAY, CONCAT(CURDATE() + INTERVAL 30 DAY, ' 23:59:59'), 0, CONCAT(CURDATE() - INTERVAL 12 DAY, ' 20:05:00')),
-       (8, 1, CURDATE() - INTERVAL 1 DAY, CONCAT(CURDATE() + INTERVAL 60 DAY, ' 23:59:59'), 1, NULL);
+VALUES (1, 3, CURDATE() - INTERVAL 40 DAY, CONCAT(CURDATE() + INTERVAL 20 DAY, ' 23:59:59'), 0, CONCAT(CURDATE() - INTERVAL 26 DAY, ' 11:20:00')),
+       (2, 1, CURDATE() - INTERVAL 30 DAY, CONCAT(CURDATE() + INTERVAL 30 DAY, ' 23:59:59'), 0, CONCAT(CURDATE() - INTERVAL 12 DAY, ' 20:05:00')),
+       (3, 1, CURDATE() - INTERVAL 1 DAY, CONCAT(CURDATE() + INTERVAL 60 DAY, ' 23:59:59'), 1, NULL);
 
 -- ================== CREATE TABLE(商品相關）================== --
 
@@ -388,7 +373,7 @@ CREATE TABLE cart(
     PRIMARY KEY(MEM_ID, PD_ID)
 ) COMMENT='購物車';
 INSERT INTO cart(MEM_ID, PD_ID, CART_PD_QUANTITY)
-VALUES (1, 1, 2), (1, 8, 1), (6, 3, 1), (8, 7, 2);
+VALUES (1, 3, 1), (3, 7, 2);
 
 -- 訂單 --
 CREATE TABLE main_order(
@@ -411,40 +396,35 @@ CREATE TABLE main_order(
 ) COMMENT='訂單';
 -- 近兩個月的示範訂單，讓後台儀表板的營收與排行有內容；收件資料與金額在訂單明細之後補上
 INSERT INTO main_order(ORD_ID, MEM_ID, MEM_CP_ID, ORD_SUBTOTAL, ORD_TOTAL, ORD_STATUS, ORD_CREATE, ORD_RECIPIENT, ORD_RECIPIENT_PHONE, ORD_PAYMENT, ORD_DELIVERY, ORD_ADDRESS, ORD_NOTE, ORD_DELIVERY_FEE)
-VALUES (1, 6, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 58 DAY, ' 10:12:00'), '', '', 0, 1, '', NULL, 100),
-       (2, 7, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 55 DAY, ' 19:40:00'), '', '', 0, 0, '', NULL, 100),
-       (3, 8, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 52 DAY, ' 14:05:00'), '', '', 0, 1, '', NULL, 100),
-       (4, 1, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 49 DAY, ' 21:18:00'), '', '', 0, 0, '', NULL, 100),
-       (5, 9, NULL, 0, 0, 3, CONCAT(CURDATE() - INTERVAL 47 DAY, ' 12:30:00'), '', '', 0, 1, '', '臨時有事，先取消', 100),
-       (6, 10, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 44 DAY, ' 16:22:00'), '', '', 0, 1, '', NULL, 100),
-       (7, 6, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 41 DAY, ' 09:48:00'), '', '', 0, 1, '', NULL, 100),
-       (8, 7, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 38 DAY, ' 20:11:00'), '', '', 0, 0, '', NULL, 100),
-       (9, 8, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 35 DAY, ' 13:27:00'), '', '', 0, 1, '', NULL, 100),
-       (10, 9, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 33 DAY, ' 18:09:00'), '', '', 0, 0, '', NULL, 100),
-       (11, 10, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 30 DAY, ' 11:55:00'), '', '', 0, 1, '', NULL, 100),
-       (12, 1, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 28 DAY, ' 15:36:00'), '', '', 0, 0, '', NULL, 100),
-       (13, 6, 4, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 26 DAY, ' 11:20:00'), '', '', 0, 1, '', '請附提袋', 100),
-       (14, 7, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 24 DAY, ' 17:42:00'), '', '', 0, 1, '', NULL, 100),
-       (15, 8, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 22 DAY, ' 10:03:00'), '', '', 0, 0, '', NULL, 100),
-       (16, 9, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 20 DAY, ' 19:15:00'), '', '', 0, 1, '', NULL, 100),
-       (17, 10, NULL, 0, 0, 3, CONCAT(CURDATE() - INTERVAL 19 DAY, ' 14:48:00'), '', '', 0, 0, '', NULL, 100),
-       (18, 6, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 17 DAY, ' 20:30:00'), '', '', 0, 1, '', NULL, 100),
-       (19, 1, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 15 DAY, ' 12:12:00'), '', '', 0, 0, '', NULL, 100),
-       (20, 8, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 14 DAY, ' 16:40:00'), '', '', 0, 1, '', NULL, 100),
-       (21, 7, 5, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 12 DAY, ' 20:05:00'), '', '', 0, 1, '', NULL, 100),
-       (22, 9, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 11 DAY, ' 09:33:00'), '', '', 0, 0, '', NULL, 100),
-       (23, 10, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 9 DAY, ' 18:51:00'), '', '', 0, 1, '', NULL, 100),
-       (24, 6, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 8 DAY, ' 13:14:00'), '', '', 0, 1, '', NULL, 100),
-       (25, 7, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 6 DAY, ' 21:02:00'), '', '', 0, 0, '', NULL, 100),
-       (26, 8, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 5 DAY, ' 11:46:00'), '', '', 0, 1, '', NULL, 100),
-       (27, 1, NULL, 0, 0, 2, CONCAT(CURDATE() - INTERVAL 4 DAY, ' 15:20:00'), '', '', 0, 1, '', NULL, 100),
-       (28, 9, NULL, 0, 0, 2, CONCAT(CURDATE() - INTERVAL 3 DAY, ' 10:37:00'), '', '', 0, 1, '', NULL, 100),
-       (29, 10, NULL, 0, 0, 2, CONCAT(CURDATE() - INTERVAL 3 DAY, ' 19:58:00'), '', '', 0, 0, '', NULL, 100),
-       (30, 6, NULL, 0, 0, 2, CONCAT(CURDATE() - INTERVAL 2 DAY, ' 12:41:00'), '', '', 0, 1, '', NULL, 100),
-       (31, 7, NULL, 0, 0, 0, CONCAT(CURDATE() - INTERVAL 1 DAY, ' 09:26:00'), '', '', 0, 1, '', '下午較方便收件', 100),
-       (32, 8, NULL, 0, 0, 0, CONCAT(CURDATE() - INTERVAL 1 DAY, ' 20:44:00'), '', '', 0, 0, '', NULL, 100),
-       (33, 6, NULL, 0, 0, 0, NOW() - INTERVAL 40 MINUTE, '', '', 0, 1, '', '希望週末前收到', 100),
-       (34, 1, NULL, 0, 0, 0, NOW() - INTERVAL 10 MINUTE, '', '', 0, 0, '', NULL, 100);
+VALUES (1, 1, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 58 DAY, ' 10:12:00'), '', '', 0, 1, '', NULL, 100),
+       (2, 2, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 55 DAY, ' 19:40:00'), '', '', 0, 0, '', NULL, 100),
+       (3, 3, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 52 DAY, ' 14:05:00'), '', '', 0, 1, '', NULL, 100),
+       (4, 4, NULL, 0, 0, 3, CONCAT(CURDATE() - INTERVAL 47 DAY, ' 12:30:00'), '', '', 0, 1, '', '臨時有事，先取消', 100),
+       (5, 5, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 44 DAY, ' 16:22:00'), '', '', 0, 1, '', NULL, 100),
+       (6, 1, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 41 DAY, ' 09:48:00'), '', '', 0, 1, '', NULL, 100),
+       (7, 2, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 38 DAY, ' 20:11:00'), '', '', 0, 0, '', NULL, 100),
+       (8, 3, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 35 DAY, ' 13:27:00'), '', '', 0, 1, '', NULL, 100),
+       (9, 4, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 33 DAY, ' 18:09:00'), '', '', 0, 0, '', NULL, 100),
+       (10, 5, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 30 DAY, ' 11:55:00'), '', '', 0, 1, '', NULL, 100),
+       (11, 1, 1, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 26 DAY, ' 11:20:00'), '', '', 0, 1, '', '請附提袋', 100),
+       (12, 2, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 24 DAY, ' 17:42:00'), '', '', 0, 1, '', NULL, 100),
+       (13, 3, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 22 DAY, ' 10:03:00'), '', '', 0, 0, '', NULL, 100),
+       (14, 4, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 20 DAY, ' 19:15:00'), '', '', 0, 1, '', NULL, 100),
+       (15, 5, NULL, 0, 0, 3, CONCAT(CURDATE() - INTERVAL 19 DAY, ' 14:48:00'), '', '', 0, 0, '', NULL, 100),
+       (16, 1, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 17 DAY, ' 20:30:00'), '', '', 0, 1, '', NULL, 100),
+       (17, 3, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 14 DAY, ' 16:40:00'), '', '', 0, 1, '', NULL, 100),
+       (18, 2, 2, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 12 DAY, ' 20:05:00'), '', '', 0, 1, '', NULL, 100),
+       (19, 4, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 11 DAY, ' 09:33:00'), '', '', 0, 0, '', NULL, 100),
+       (20, 5, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 9 DAY, ' 18:51:00'), '', '', 0, 1, '', NULL, 100),
+       (21, 1, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 8 DAY, ' 13:14:00'), '', '', 0, 1, '', NULL, 100),
+       (22, 2, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 6 DAY, ' 21:02:00'), '', '', 0, 0, '', NULL, 100),
+       (23, 3, NULL, 0, 0, 1, CONCAT(CURDATE() - INTERVAL 5 DAY, ' 11:46:00'), '', '', 0, 1, '', NULL, 100),
+       (24, 4, NULL, 0, 0, 2, CONCAT(CURDATE() - INTERVAL 3 DAY, ' 10:37:00'), '', '', 0, 1, '', NULL, 100),
+       (25, 5, NULL, 0, 0, 2, CONCAT(CURDATE() - INTERVAL 3 DAY, ' 19:58:00'), '', '', 0, 0, '', NULL, 100),
+       (26, 1, NULL, 0, 0, 2, CONCAT(CURDATE() - INTERVAL 2 DAY, ' 12:41:00'), '', '', 0, 1, '', NULL, 100),
+       (27, 2, NULL, 0, 0, 0, CONCAT(CURDATE() - INTERVAL 1 DAY, ' 09:26:00'), '', '', 0, 1, '', '下午較方便收件', 100),
+       (28, 3, NULL, 0, 0, 0, CONCAT(CURDATE() - INTERVAL 1 DAY, ' 20:44:00'), '', '', 0, 0, '', NULL, 100),
+       (29, 1, NULL, 0, 0, 0, NOW() - INTERVAL 40 MINUTE, '', '', 0, 1, '', '希望週末前收到', 100);
        
 -- 訂單明細 --
 CREATE TABLE order_detail(
@@ -458,16 +438,15 @@ CREATE TABLE order_detail(
 	PRIMARY KEY(ORD_ID, PD_ID)
 ) COMMENT='訂單明細';
 INSERT INTO order_detail(ORD_ID, PD_ID, ORDD_NUMBER, ORDD_PRICE, ORDD_DISCOUNT_PRICE)
-VALUES (1, 1, 2, 300, 300), (2, 8, 1, 680, 680), (3, 2, 1, 500, 500), (3, 5, 2, 160, 160), (4, 4, 2, 220, 220),
-       (5, 8, 2, 680, 680), (6, 7, 3, 260, 260), (7, 3, 2, 180, 180), (7, 6, 2, 150, 150), (8, 1, 1, 300, 300),
-       (8, 2, 1, 500, 500), (9, 8, 1, 680, 612), (9, 4, 1, 220, 220), (10, 5, 3, 160, 160), (11, 1, 3, 300, 300),
-       (12, 7, 2, 260, 260), (13, 8, 1, 680, 680), (13, 1, 1, 300, 300), (14, 2, 1, 500, 500), (15, 3, 3, 180, 180),
-       (16, 4, 2, 220, 220), (16, 6, 1, 150, 150), (17, 5, 1, 160, 160), (18, 7, 2, 260, 260), (18, 8, 1, 680, 680),
-       (19, 1, 2, 300, 300), (20, 8, 2, 680, 680), (21, 2, 1, 500, 500), (21, 3, 2, 180, 180), (22, 6, 4, 150, 150),
-       (23, 4, 1, 220, 220), (23, 7, 1, 260, 260), (24, 1, 2, 300, 300), (24, 5, 2, 160, 160), (25, 8, 1, 680, 680),
-       (26, 2, 2, 500, 500), (27, 8, 1, 680, 680), (27, 4, 1, 220, 220), (28, 3, 2, 180, 180), (29, 7, 3, 260, 260),
-       (30, 1, 2, 300, 264), (30, 6, 2, 150, 132), (31, 8, 2, 680, 680), (32, 5, 2, 160, 160), (32, 4, 1, 220, 220),
-       (33, 1, 1, 300, 264), (33, 3, 1, 180, 158), (33, 8, 1, 680, 680), (34, 6, 2, 150, 132);
+VALUES (1, 1, 2, 300, 300), (2, 8, 1, 680, 680), (3, 2, 1, 500, 500), (3, 5, 2, 160, 160), (4, 8, 2, 680, 680),
+       (5, 7, 3, 260, 260), (6, 3, 2, 180, 180), (6, 6, 2, 150, 150), (7, 1, 1, 300, 300), (7, 2, 1, 500, 500),
+       (8, 8, 1, 680, 612), (8, 4, 1, 220, 220), (9, 5, 3, 160, 160), (10, 1, 3, 300, 300), (11, 8, 1, 680, 680),
+       (11, 1, 1, 300, 300), (12, 2, 1, 500, 500), (13, 3, 3, 180, 180), (14, 4, 2, 220, 220), (14, 6, 1, 150, 150),
+       (15, 5, 1, 160, 160), (16, 7, 2, 260, 260), (16, 8, 1, 680, 680), (17, 8, 2, 680, 680), (18, 2, 1, 500, 500),
+       (18, 3, 2, 180, 180), (19, 6, 4, 150, 150), (20, 4, 1, 220, 220), (20, 7, 1, 260, 260), (21, 1, 2, 300, 300),
+       (21, 5, 2, 160, 160), (22, 8, 1, 680, 680), (23, 2, 2, 500, 500), (24, 3, 2, 180, 180), (25, 7, 3, 260, 260),
+       (26, 1, 2, 300, 264), (26, 6, 2, 150, 132), (27, 8, 2, 680, 680), (28, 5, 2, 160, 160), (28, 4, 1, 220, 220),
+       (29, 1, 1, 300, 264), (29, 3, 1, 180, 158), (29, 8, 1, 680, 680);
 
 -- 收件人用會員自己的資料；小計由明細加總，總計再扣掉優惠券（運費另外記錄，和結帳功能的算法相同）
 UPDATE main_order o
@@ -502,9 +481,7 @@ FORM_CREATE_BY VARCHAR(50) COMMENT '送單人',
 FORM_CREATE_TIME DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '送單創建時間'
 ) COMMENT='表單';
 INSERT INTO form(FORM_PHONE,FORM_EMAIL,FORM_CONTENT,FORM_CREATE_BY,FORM_CREATE_TIME)
-VALUES ('0911064756','s9017611@gmail.com','我想購買 怎麼聯繫您們','傅勝宏',NOW() - INTERVAL 20 DAY),
-       ('0911064756','s9017688@gmail.com','我想購買','AnthonyFuFu',NOW() - INTERVAL 15 DAY),
-       ('0900000003','demo03@example.com','公司下個月有活動，想訂 30 份馬卡龍禮盒，請問需要提前多久預訂？','張雅筑',NOW() - INTERVAL 6 DAY),
+VALUES ('0900000003','demo03@example.com','公司下個月有活動，想訂 30 份馬卡龍禮盒，請問需要提前多久預訂？','張雅筑',NOW() - INTERVAL 6 DAY),
        ('0900000004','demo04@example.com','請問蛋糕含有堅果嗎？家人對堅果過敏。','黃子軒',NOW() - INTERVAL 2 DAY),
        ('0900000005','demo05@example.com','想請問門市有沒有內用座位？','吳佳穎',NOW() - INTERVAL 5 HOUR);
        
@@ -521,13 +498,12 @@ CMT_CREATE_TIME DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) COMMENT='留言';
 -- 示範留言；最後兩則還沒審核，用來示範後台的留言審核
 INSERT INTO `comment`(MEM_ID,CMT_PICTURE,CMT_CONTENT,CMT_CHECK,CMT_CREATE_BY,CMT_CREATE_TIME)
-VALUES (1,NULL,'只屬於你的快樂時光，請你和我們一起悠閒品嘗。',1,'傅勝宏',NOW() - INTERVAL 40 DAY),
-       (6,'admin/upload/images/member/demo01.jpg','可麗露外殼很脆，裡面濕潤又不會太甜，配奶茶剛剛好。',1,'林小晴',NOW() - INTERVAL 33 DAY),
-       (7,'admin/upload/images/member/demo02.jpg','馬卡龍禮盒的顏色很漂亮，帶去聚會大家都搶著拍照。',1,'陳柏宇',NOW() - INTERVAL 21 DAY),
-       (8,'admin/upload/images/member/demo03.jpg','胡蘿蔔蛋糕的核桃很香，乳酪奶油也不膩，家人都很喜歡。',1,'張雅筑',NOW() - INTERVAL 13 DAY),
-       (9,'admin/upload/images/member/demo04.jpg','焦糖巧克力杯要挖到最底下一起吃，層次很豐富。',1,'黃子軒',NOW() - INTERVAL 8 DAY),
-       (10,'admin/upload/images/member/demo05.jpg','聊天室回覆很快，訂購過程很順利。',0,'吳佳穎',NOW() - INTERVAL 1 DAY),
-       (6,'admin/upload/images/member/demo01.jpg','第二次回購了，希望之後會有更多口味！',0,'林小晴',NOW() - INTERVAL 3 HOUR);
+VALUES (1,'admin/upload/images/member/demo01.jpg','可麗露外殼很脆，裡面濕潤又不會太甜，配奶茶剛剛好。',1,'林小晴',NOW() - INTERVAL 33 DAY),
+       (2,'admin/upload/images/member/demo02.jpg','馬卡龍禮盒的顏色很漂亮，帶去聚會大家都搶著拍照。',1,'陳柏宇',NOW() - INTERVAL 21 DAY),
+       (3,'admin/upload/images/member/demo03.jpg','胡蘿蔔蛋糕的核桃很香，乳酪奶油也不膩，家人都很喜歡。',1,'張雅筑',NOW() - INTERVAL 13 DAY),
+       (4,'admin/upload/images/member/demo04.jpg','焦糖巧克力杯要挖到最底下一起吃，層次很豐富。',1,'黃子軒',NOW() - INTERVAL 8 DAY),
+       (5,'admin/upload/images/member/demo05.jpg','聊天室回覆很快，訂購過程很順利。',0,'吳佳穎',NOW() - INTERVAL 1 DAY),
+       (1,'admin/upload/images/member/demo01.jpg','第二次回購了，希望之後會有更多口味！',0,'林小晴',NOW() - INTERVAL 3 HOUR);
 
 -- 操作紀錄 --
 CREATE TABLE edit_log(
@@ -541,9 +517,6 @@ LOG_CONTENT LONGTEXT COMMENT '操作紀錄內容',
 LOG_CREATE_BY VARCHAR(50) COMMENT '操作紀錄創建人',
 LOG_CREATE_TIME DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '操作紀錄創建時間'
 ) COMMENT='操作紀錄';
-INSERT INTO edit_log(LOG_IP,LOG_URL,LOG_TYPE,LOG_METHOD,LOG_HTTP_STATUS_CODE,LOG_CONTENT,LOG_CREATE_BY)
-VALUES ('0:0:0:0:0:0:0:1','/form/sendForm','employee','POST',200,'{"mem_name":["傅勝宏"],"form_content":["我想購買 怎麼聯繫您們"]}',"傅勝宏"),
-	   ('0:0:0:0:0:0:0:1','/form/sendForm','member','POST',200,'{"mem_name":["傅勝宏"],"form_content":["我想購買 怎麼聯繫您們"]}',"傅勝宏");
 
 -- 後台設定 --
 CREATE TABLE system_setting(
@@ -628,7 +601,7 @@ CREATE TABLE ticket_type (
 ) COMMENT='票種資料表';
 -- 剩餘票數已經扣掉下面的示範訂單
 INSERT INTO ticket_type (TICKET_ID, TYPE_NAME, TYPE_PRICE, TYPE_QUANTITY, TYPE_REMAINING)
-VALUES (1, '搖滾區', 3200, 100, 98),(1, '看台區', 1800, 300, 297),(1, '一般票', 350, 250, 249),(1, '免費票', 0, 500, 500),
+VALUES (1, '搖滾區', 3200, 100, 100),(1, '看台區', 1800, 300, 297),(1, '一般票', 350, 250, 250),(1, '免費票', 0, 500, 500),
        (2, '搖滾區', 3200, 100, 96),(2, '看台區', 1800, 300, 300),(2, '一般票', 350, 250, 246),(2, '免費票', 0, 500, 500),
        (3, '搖滾區', 3200, 100, 100),(3, '看台區', 1800, 300, 300),(3, '一般票', 350, 250, 250),(3, '免費票', 0, 500, 500);
 
@@ -648,9 +621,7 @@ CREATE TABLE ticket_order (
     CONSTRAINT ticket_order_ticket_type_FK FOREIGN KEY (TYPE_ID) REFERENCES ticket_type(TYPE_ID)
 ) COMMENT='訂單資料表';
 INSERT INTO ticket_order (MEM_ID, TYPE_ID, TICKET_ORD_QUANTITY, TICKET_ORD_STATUS, TICKET_ORD_AMOUNT, TICKET_ORD_TIME, TICKET_ORD_EXPIRE, TICKET_ORD_PAY_TIME)
-VALUES (1, 1, 2, 1, 6400, NOW(), NOW() + INTERVAL 15 MINUTE, NOW()),
-       (2, 3, 1, 0, 350, NOW(), NOW() + INTERVAL 15 MINUTE, NULL),
-       (6, 2, 3, 1, 5400, NOW() - INTERVAL 1 HOUR, NOW() - INTERVAL 45 MINUTE, NOW() - INTERVAL 55 MINUTE),
-       (7, 5, 4, 1, 12800, NOW() - INTERVAL 30 DAY, NOW() - INTERVAL 30 DAY + INTERVAL 15 MINUTE, NOW() - INTERVAL 30 DAY + INTERVAL 5 MINUTE),
-       (8, 7, 4, 1, 1400, NOW() - INTERVAL 28 DAY, NOW() - INTERVAL 28 DAY + INTERVAL 15 MINUTE, NOW() - INTERVAL 28 DAY + INTERVAL 3 MINUTE),
-       (9, 6, 2, 2, 3600, NOW() - INTERVAL 27 DAY, NOW() - INTERVAL 27 DAY + INTERVAL 15 MINUTE, NULL);
+VALUES (1, 2, 3, 1, 5400, NOW() - INTERVAL 1 HOUR, NOW() - INTERVAL 45 MINUTE, NOW() - INTERVAL 55 MINUTE),
+       (2, 5, 4, 1, 12800, NOW() - INTERVAL 30 DAY, NOW() - INTERVAL 30 DAY + INTERVAL 15 MINUTE, NOW() - INTERVAL 30 DAY + INTERVAL 5 MINUTE),
+       (3, 7, 4, 1, 1400, NOW() - INTERVAL 28 DAY, NOW() - INTERVAL 28 DAY + INTERVAL 15 MINUTE, NOW() - INTERVAL 28 DAY + INTERVAL 3 MINUTE),
+       (4, 6, 2, 2, 3600, NOW() - INTERVAL 27 DAY, NOW() - INTERVAL 27 DAY + INTERVAL 15 MINUTE, NULL);

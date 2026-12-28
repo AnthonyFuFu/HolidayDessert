@@ -5,10 +5,6 @@ server:
   max-http-request-header-size: "16KB"
 
 spring:
-  # 本機的密碼放在 application-secret.yml（不會進 git，範例見 application-secret.example.yml）；正式環境使用環境變數
-  config:
-    import: "optional:file:./application-secret.yml"
-
   profiles:
     active: mac
     #active: prod,kafka
@@ -176,6 +172,9 @@ spring:
     activate:
       on-profile: local
 
+  datasource:
+    password: "123456"
+
   data:
     redis:
       password: ""
@@ -203,6 +202,9 @@ spring:
   config:
     activate:
       on-profile: r5-2600-windows
+
+  datasource:
+    password: cga103g4
 
   data:
     redis:
@@ -232,6 +234,9 @@ spring:
     activate:
       on-profile: r5-2600-wsl
 
+  datasource:
+    password: cga103g4
+
 web:
   path: http://localhost:8080/
 
@@ -256,6 +261,9 @@ spring:
     activate:
       on-profile: i5-10400f-windows
 
+  datasource:
+    password: sa4850869
+
   data:
     redis:
       password: 123456
@@ -277,6 +285,9 @@ spring:
     activate:
       on-profile: hx370-windows
 
+  datasource:
+    password: sa4850869
+
   data:
     redis:
       password: ""
@@ -296,6 +307,9 @@ spring:
   config:
     activate:
       on-profile: mac
+
+  datasource:
+    password: sa4850869
 
   data:
     redis:

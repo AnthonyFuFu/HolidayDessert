@@ -69,7 +69,6 @@ jobs:
         # 不受 application.yml 預設 profile（各開發機切換用）影響
         env:
           SPRING_PROFILES_ACTIVE: local
-          SPRING_DATASOURCE_PASSWORD: "123456"
         run: ./mvnw -B verify -Dtest='!TicketSeckillIntegrationTest'
 
       # 執行結果頁（Actions → 該次執行 → Summary）會列出覆蓋率，完整報告可在同一頁下方下載

@@ -57,7 +57,7 @@ public class CommonService {
 	private static final int GCM_TAG_BITS = 128;
 	private static final SecureRandom RANDOM = new SecureRandom();
 
-	/** 寄件帳號與應用程式密碼，由環境變數 APP_MAIL_USERNAME、APP_MAIL_PASSWORD 或 application-secret.yml 提供 */
+	/** 寄件帳號與應用程式密碼，由環境變數 APP_MAIL_USERNAME、APP_MAIL_PASSWORD 提供 */
 	@Value("${app.mail.username:}")
 	private String mailUsername;
 
