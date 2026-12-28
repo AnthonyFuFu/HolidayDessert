@@ -104,8 +104,7 @@ $(function() {
 
 	function addImage() {
 		if (checkImage() == true){
-			let pdImg = $("#pdImg");
-			pdImg.attr('src', URL.createObjectURL(this.files[0]));
+			showPicture("#preview", this.files[0]);
 		}
 	};
 	

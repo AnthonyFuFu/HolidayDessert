@@ -101,8 +101,7 @@ $(function() {
 
 	function addImage() {
 		if (checkImage() == true){
-			let newsImg = $("#newsImg");
-			newsImg.attr('src', URL.createObjectURL(this.files[0]));
+			showPicture("#preview", this.files[0]);
 		}
 	};
 	

@@ -1,5 +1,5 @@
 <div v-cloak class="hc">
-    <button v-if="!site.chatOpen" type="button" class="hc-open" :aria-label="unread ? '線上客服，' + unread + ' 則新訊息' : '線上客服'" @click="open"><i class="material-icons">chat</i><span v-if="unread" class="hc-unread">{{ unread }}</span></button>
+    <button v-if="!site.chatOpen" type="button" class="hc-open" :aria-label="unread ? '線上客服，' + unread + ' 則新訊息' : '線上客服'" @click="open"><i class="material-icons">sms</i><span v-if="unread" class="hc-unread">{{ unread }}</span></button>
     <section v-else class="hc-window" aria-label="線上客服" @keydown.esc="close">
         <div class="hc-head">
             <div>線上客服<span v-if="empName">　{{ empName }}</span><small :class="{ on: connected }">{{ connected ? '已連線' : '連線中，請稍候' }}</small></div>

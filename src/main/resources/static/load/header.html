@@ -33,7 +33,7 @@
                     <button type="button" class="hd-menu-link" @click="signOut"><i class="material-icons" aria-hidden="true">logout</i>登出</button>
                 </div>
             </div>
-            <button v-else-if="site.ready" type="button" class="hd-login" aria-label="登入" @click="login"><i class="material-icons" aria-hidden="true">person</i><span>登入</span></button>
+            <button v-else-if="site.ready" type="button" class="hd-login" @click="login">登入</button>
         </div>
     </div>
     <div v-if="searching" class="hd-search">
@@ -80,7 +80,7 @@
                             { name: '留言給我們', to: '/index#contactForm' },
                             { name: '(03)4782389', icon: 'call', href: 'tel:034782389' },
                             { name: 'holidaydessert@gmail.com', icon: 'mail', href: 'mailto:holidaydessert@gmail.com' },
-                            { name: '門市地圖', icon: 'place', href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('桃園市平鎮區建銘路一段5號'), blank: true }
+                            { name: '門市地圖', icon: 'place', href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('桃園市楊梅區甡甡路'), blank: true }
                         ]
                     }
                 ]

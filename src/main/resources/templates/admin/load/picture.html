@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- 固定比例的圖片框：完整顯示原圖不變形，留白處以同一張圖的模糊背景補滿；src 沒有值時顯示 hint -->
+<div th:fragment="frame(src, alt, hint)" class="pic-frame" th:with="has=${src != null and src != '' and src != 'null'}" th:classappend="${has} ? '' : 'is-empty'">
+	<img class="pic-blur" alt="" aria-hidden="true" th:src="${has} ? @{~/{p}(p=${src})}">
+	<img class="pic-main" th:alt="${alt}" th:src="${has} ? @{~/{p}(p=${src})}">
+	<div class="pic-empty"><i class="material-icons">add_a_photo</i><span th:text="${hint}"></span></div>
+</div>
+</body>
+</html>

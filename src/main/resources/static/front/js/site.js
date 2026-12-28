@@ -57,7 +57,7 @@ const Site = (function () {
     }
 
     function imageUrl(picture) {
-        return picture ? '/' + picture : '/front/images/carousel-images1.jpg'
+        return picture ? '/' + picture : '/front/images/no-image.svg'
     }
 
     function signedOut() {
@@ -132,9 +132,6 @@ const Site = (function () {
     $(function () {
         $('<div id="chat">').appendTo('body').load('/load/chat.html')
         // 首頁輪播會複製商品卡，複製出來的按鈕沒有 Vue 事件，所以統一在這裡處理
-        $(document).on('click', '[data-add-cart]', function () {
-            addToCart(Number($(this).attr('data-add-cart')))
-        })
         // 網址的 # 目標（聯絡表單、消息、說明）是後來才載入的，等它出現再捲動
         const target = location.hash.slice(1)
         let tries = 30

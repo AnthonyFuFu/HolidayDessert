@@ -204,3 +204,186 @@ body:has(.navbar .dropdown.open) #adminToasts {
 		text-align: center;
 	}
 }
+
+/* 圖片框：固定比例，完整顯示原圖（templates/admin/load/picture.html、admin-tools.js） */
+.pic-frame {
+	position: relative;
+	overflow: hidden;
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	background: #f6f1e9;
+}
+
+.pic-frame img {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.pic-frame .pic-main {
+	object-fit: contain;
+}
+
+.pic-frame .pic-blur {
+	object-fit: cover;
+	filter: blur(18px) brightness(1.08);
+	opacity: .55;
+	transform: scale(1.15);
+}
+
+.pic-empty {
+	display: none;
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	color: #8d7f6a;
+	font-size: 13px;
+}
+
+.pic-empty i {
+	color: #c9baa2;
+	font-size: 40px;
+}
+
+.pic-frame.is-empty img {
+	display: none;
+}
+
+.pic-frame.is-empty .pic-empty {
+	display: flex;
+}
+
+/* 表格裡的小圖 */
+.pic-thumb {
+	width: 96px;
+	border-radius: 6px;
+}
+
+.pic-thumb .pic-empty i {
+	font-size: 26px;
+}
+
+.pic-frame.wide,
+.wide .pic-frame {
+	aspect-ratio: 2 / 1;
+}
+
+.pic-frame.square,
+.square .pic-frame {
+	aspect-ratio: 1;
+}
+
+.pic-thumb.square {
+	width: 72px;
+}
+
+.pic-thumb.wide {
+	width: 128px;
+}
+
+/* 上傳頁的預覽 */
+.pic-preview {
+	width: 100%;
+	max-width: 420px;
+	margin: 14px 0 20px;
+	overflow: hidden;
+	border-radius: 8px;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, .2);
+}
+
+.pic-preview.square {
+	max-width: 200px;
+}
+
+/* 圖片一覽 */
+.pic-grid {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+.pic-grid::before,
+.pic-grid::after {
+	display: none;
+}
+
+.pic-grid .pic-card {
+	position: relative;
+	overflow: hidden;
+	margin-bottom: 24px;
+	border-radius: 8px;
+}
+
+.pic-info {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px 16px;
+}
+
+.pic-info > div {
+	min-width: 0;
+}
+
+.pic-info h5 {
+	overflow: hidden;
+	margin: 0 0 4px;
+	font-size: 15px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.pic-info small {
+	color: #777;
+}
+
+.pic-info .btn {
+	flex: none;
+}
+
+.pic-info .btn-block {
+	flex: 1;
+}
+
+.pic-card .btn-close {
+	top: 10px;
+	right: 10px;
+	cursor: pointer;
+}
+
+.pic-card .carousel-indicators {
+	bottom: 4px;
+}
+
+.pic-add {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: calc(100% - 24px);
+	min-height: 200px;
+	border: 2px dashed #d9ccb6;
+	background: #fcfaf6;
+	box-shadow: none;
+	color: #8d7f6a;
+}
+
+.pic-add:hover,
+.pic-add:focus {
+	border-color: #c9a35f;
+	color: #6d5a37;
+	text-decoration: none;
+}
+
+.pic-add i {
+	font-size: 40px;
+}

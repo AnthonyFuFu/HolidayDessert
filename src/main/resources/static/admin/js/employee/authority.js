@@ -59,11 +59,7 @@ $(function() {
 				searching: false,
 				orderable: false,
 				render: function(data, type, row, meta) {
-					if (row.EMP_PICTURE != '' && row.EMP_PICTURE != null) {
-						return "<div class=\"preview\"><img class=\"empImg\" src='" + httpUrl + row.EMP_PICTURE + "' /></div>";
-					} else {
-						return "<div class=\"preview\"><img class=\"empImg\"><span class=\"text\">預覽圖</span></div>"
-					}
+					return pictureThumb(row.EMP_PICTURE, 'square');
 				}
 			},
 			{
@@ -95,11 +91,7 @@ $(function() {
         	{
             	data: "EMP_PICTURE",
             	render: function(data, type, row, meta) {
-                	if (row.EMP_PICTURE != '' && row.EMP_PICTURE != null) {
-                    	return "<div class=\"preview\"><img class=\"empImg\" src='" + httpUrl + row.EMP_PICTURE + "' /></div>";
-                	} else {
-                    	return "<div class=\"preview\"><img class=\"empImg\"><span class=\"text\">預覽圖</span></div>";
-                	}
+                	return pictureThumb(row.EMP_PICTURE, 'square');
             	}
         	},
         	{ data: "AUTH_LIST" }

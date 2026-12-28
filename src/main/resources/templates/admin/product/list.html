@@ -102,43 +102,37 @@
                                         </div>
                                         
 										<div role="tabpanel" class="tab-pane fade" id="product_pic_animation">
-											<div class="row">
-												<!-- With Captions -->
+											<div class="row pic-grid">
 												<div class="col-lg-4 col-md-4 col-sm-6 col-xs-12" th:each="product : ${productList}">
-													<div class="card">
-														<div class="body">
-															<div th:id="'productPic_'+${product.PD_ID}" class="carousel slide" data-ride="carousel">
-																<!-- Indicators -->
-																<ol class="carousel-indicators">
-																	<li th:each="productPic, iterStat : ${product.productPicList}" th:data-target="'#productPic_'+${product.PD_ID}" th:data-slide-to="${iterStat.index}" th:class="${iterStat.index == 0} ? 'active'"></li>
-																</ol>
-																<div class="carousel-inner" role="listbox">
-																	<div th:if="${product.productPicList}" class="item" th:each="productPic, iterStat : ${product.productPicList}" th:classappend="${iterStat.index == 0} ? 'active'">
-																		<img th:if="${productPic.PD_PICTURE}" th:src="@{|@{~}/${productPic.PD_PICTURE}|}">
-																		<img th:unless="${productPic.PD_PICTURE}" src="http://placehold.it/500x300" class="img-responsive">
-																		<div class="carousel-caption">
-																			<h5 th:text="${product.PD_NAME}"></h5>
-																		</div>
-																	</div>
-																	<div th:unless="${product.productPicList}">
-																		<img src="http://placehold.it/500x300" class="img-responsive">
-																	</div>
+													<div class="card pic-card" th:with="pictures=${product.productPicList}, total=${pictures == null ? 0 : #lists.size(pictures)}">
+														<th:block th:if="${total == 0}"><div th:replace="~{admin/load/picture :: frame(null, '', '還沒有圖片')}"></div></th:block>
+														<div th:if="${total > 0}" th:id="'productPic_'+${product.PD_ID}" class="carousel slide" data-ride="carousel" data-interval="false">
+															<ol class="carousel-indicators" th:if="${total > 1}">
+																<li th:each="picture, iterStat : ${pictures}" th:data-target="'#productPic_'+${product.PD_ID}" th:data-slide-to="${iterStat.index}" th:class="${iterStat.index == 0} ? 'active'"></li>
+															</ol>
+															<div class="carousel-inner" role="listbox">
+																<div class="item" th:each="picture, iterStat : ${pictures}" th:classappend="${iterStat.index == 0} ? 'active'">
+																	<div th:replace="~{admin/load/picture :: frame(${picture.PD_PICTURE}, ${product.PD_NAME}, '還沒有圖片')}"></div>
 																</div>
-																<a class="btn btn-default waves-effect btn-block" th:href="'/admin/product/editProductPic?pdId='+${product.PD_ID}">修改</a>
-																<!-- Controls -->
-																<a class="left carousel-control" th:href="'#productPic_'+${product.PD_ID}" role="button" data-slide="prev">
-																	<span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span>
-																	<span class="sr-only">Previous</span>
-																</a>
-																<a class="right carousel-control" th:href="'#productPic_'+${product.PD_ID}" role="button" data-slide="next">
-																	<span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
-																	<span class="sr-only">Next</span>
-																</a>
 															</div>
+															<a class="left carousel-control" th:if="${total > 1}" th:href="'#productPic_'+${product.PD_ID}" role="button" data-slide="prev">
+																<span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span>
+																<span class="sr-only">上一張</span>
+															</a>
+															<a class="right carousel-control" th:if="${total > 1}" th:href="'#productPic_'+${product.PD_ID}" role="button" data-slide="next">
+																<span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
+																<span class="sr-only">下一張</span>
+															</a>
+														</div>
+														<div class="pic-info">
+															<div>
+																<h5 th:text="${product.PD_NAME}"></h5>
+																<small th:text="${total} + ' 張圖片'"></small>
+															</div>
+															<a class="btn btn-default waves-effect" th:href="'/admin/product/editProductPic?pdId='+${product.PD_ID}">編輯圖片</a>
 														</div>
 													</div>
 												</div>
-												<!-- #END# With Captions -->
 											</div>
 										</div>
                                     </div>

@@ -1,3 +1,29 @@
+// 圖片框（樣式在 admin-tools.css 的 .pic-frame）
+function pictureThumb(picture, shape) {
+	const image = picture ? $('<img class="pic-main" alt="">').attr('src', '/' + picture) : ''
+	return $('<div class="pic-frame pic-thumb">').addClass(shape).toggleClass('is-empty', !picture)
+		.append(image, '<div class="pic-empty"><i class="material-icons">image</i></div>')[0].outerHTML
+}
+
+function showPicture(frame, file) {
+	$(frame).find('.pic-blur, .pic-main').attr('src', URL.createObjectURL(file))
+	$(frame).find('.pic-frame').removeClass('is-empty')
+}
+
+// 檔案不存在時改為沒有圖片的樣子
+document.addEventListener('error', function (event) {
+	if (event.target.matches && event.target.matches('.pic-frame img')) {
+		event.target.parentElement.classList.add('is-empty')
+	}
+}, true)
+$(function () {
+	$('.pic-frame .pic-main[src]').each(function () {
+		if (this.complete && !this.naturalWidth) {
+			$(this).parent().addClass('is-empty')
+		}
+	})
+})
+
 // 後台每一頁共用：訊息提醒、待辦事項、搜尋與設定
 const AdminTools = (function () {
 	const POLL_MS = 10000;

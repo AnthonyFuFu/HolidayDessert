@@ -218,22 +218,18 @@
 .hd-header .hd-login {
     display: flex;
     align-items: center;
-    height: 38px;
-    margin-left: 6px;
-    padding: 0 22px;
-    border-radius: 19px;
+    justify-content: center;
+    width: 100px;
+    height: 48px;
+    margin-left: 12px;
+    border-radius: 30px;
     background: #FFBD5B;
-    color: #201E2D;
-    font-weight: bold;
+    color: #fff;
     white-space: nowrap;
 }
 
 .hd-header .hd-login:hover {
     background: #ffcf87;
-}
-
-.hd-login .material-icons {
-    display: none;
 }
 
 .hd-header .hd-account {
@@ -500,21 +496,10 @@
     }
 
     .hd-header .hd-login {
-        width: 40px;
-        height: 40px;
-        justify-content: center;
-        margin: 0;
-        padding: 0;
-        background: none;
-        color: #FFBD5B;
-    }
-
-    .hd-login .material-icons {
-        display: block;
-    }
-
-    .hd-login span {
-        display: none;
+        width: 70px;
+        height: 38px;
+        margin-left: 4px;
+        font-size: 1.4rem;
     }
 
     .hd-header .hd-account {
@@ -534,6 +519,23 @@
 
     .hd-tools .hd-news.right {
         left: 8px;
+    }
+}
+
+@media (max-width: 360px) {
+    .hd-logo {
+        width: 86px;
+        margin-left: 0;
+    }
+
+    .hd-header .hd-burger,
+    .hd-header .hd-tool {
+        width: 34px;
+    }
+
+    .hd-header .hd-login {
+        width: 60px;
+        margin-left: 2px;
     }
 }
 

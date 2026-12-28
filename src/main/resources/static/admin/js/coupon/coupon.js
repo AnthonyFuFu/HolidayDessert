@@ -77,11 +77,7 @@ $(function() {
 				searching: false,
 				orderable: false,
 				render: function(data, type, row, meta) {
-					if (row.CP_PICTURE != '' && row.CP_PICTURE != null) {
-						return "<div class=\"preview\"><img class=\"couponImg\" src='" + httpUrl + row.CP_PICTURE + "' /></div>";
-					} else {
-						return "<div class=\"preview\"><img class=\"couponImg\"><span class=\"text\">預覽圖</span></div>"
-					}
+					return pictureThumb(row.CP_PICTURE, 'wide');
 				}
 			},
 			{
@@ -102,11 +98,7 @@ $(function() {
         	{
             	data: "CP_PICTURE",
             	render: function(data, type, row, meta) {
-                	if (row.CP_PICTURE != '' && row.CP_PICTURE != null) {
-                    	return "<div class=\"preview\"><img class=\"couponImg\" src='" + httpUrl + row.CP_PICTURE + "' /></div>";
-                	} else {
-                    	return "<div class=\"preview\"><img class=\"couponImg\"><span class=\"text\">預覽圖</span></div>";
-                	}
+                	return pictureThumb(row.CP_PICTURE, 'wide');
             	}
         	},
         	{
@@ -218,8 +210,7 @@ $(function() {
 
 	function addimage() {
 		if (checkImage() == true){
-			let couponImg = $("#couponImg");
-			couponImg.attr('src', URL.createObjectURL(this.files[0]));
+			showPicture("#preview", this.files[0]);
 		}
 	};
 	

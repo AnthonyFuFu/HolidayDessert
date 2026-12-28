@@ -174,11 +174,8 @@
 										<label class="upload-file" for="imageFile"> 上傳圖片</label>
                                     	<input type="file" id="imageFile" name="imageFile" />
                                     	
-										<div id="preview" th:if="*{empPicture} !=null and *{empPicture} != '' " class="form-group">
-											<img id="empImg" th:src="@{|@{~}/*{empPicture}|}" style="height:110px;width:90px;" >
-										</div>
-										<div id="preview" th:if="*{empPicture} eq null or *{empPicture} eq '' " class="form-group">
-											<img id="empImg"><span class="text">預覽圖</span>
+										<div id="preview" class="pic-preview square">
+											<div th:replace="~{admin/load/picture :: frame(*{empPicture}, '員工照片', '選擇圖片後會顯示在這裡')}"></div>
 										</div>
 										<input type="hidden" id="originalImage" name="originalImage" th:value="*{empImage}" th:if="*{empImage}!=null"/>
                                     </div>

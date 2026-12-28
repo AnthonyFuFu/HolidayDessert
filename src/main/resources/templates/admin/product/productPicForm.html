@@ -105,17 +105,8 @@
 									<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 										<label class="upload-file" for="imageFile"> 上傳圖片</label>
                                     	<input type="file" id="imageFile" name="imageFile" />
-										<div class="card">
-											<div class="body">
-												<div th:id="*{pdPicId}" class="carousel slide" data-ride="carousel">
-													<div class="carousel-inner" role="listbox">
-														<div id="preview" class="item active">
-															<img id="pdImg" th:if="*{pdPicture} != 'null' and *{pdPicture} != null" th:src="@{|@{~}/*{pdPicture}|}">
-															<img id="pdImg" th:if="*{pdPicture} == 'null' or *{pdPicture} == null" src="http://placehold.it/500x300" class="img-responsive">
-														</div>
-													</div>
-												</div>
-											</div>
+										<div id="preview" class="pic-preview">
+											<div th:replace="~{admin/load/picture :: frame(*{pdPicture}, '商品圖片', '選擇圖片後會顯示在這裡')}"></div>
 										</div>
 										<input type="hidden" id="originalImage" name="originalImage" th:value="*{pdImage}" th:if="*{pdImage}!=null"/>
 									</div>

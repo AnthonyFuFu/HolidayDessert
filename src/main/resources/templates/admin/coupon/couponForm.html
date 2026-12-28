@@ -98,11 +98,8 @@
 										<label class="upload-file" for="imageFile"> 上傳圖片</label>
                                     	<input type="file" id="imageFile" name="imageFile" />
                                     	
-										<div id="preview" th:if="*{cpPicture} !=null and *{cpPicture} != '' " class="form-group">
-											<img id="couponImg" th:src="@{|@{~}/*{cpPicture}|}">
-										</div>
-										<div id="preview" th:if="*{cpPicture} eq null or *{cpPicture} eq '' " class="form-group">
-											<img id="couponImg"><span class="couponText">預覽圖</span>
+										<div id="preview" class="pic-preview wide">
+											<div th:replace="~{admin/load/picture :: frame(*{cpPicture}, '優惠券圖片', '選擇圖片後會顯示在這裡')}"></div>
 										</div>
 										<input type="hidden" id="originalImage" name="originalImage" th:value="*{cpImage}" th:if="*{cpImage}!=null"/>
                                     </div>

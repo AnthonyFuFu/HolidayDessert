@@ -58,7 +58,7 @@
                 <div class="white-inside">
                     <div class="white-left">
                         <img v-if="mainProductList[activeIndex] && mainProductList[activeIndex].PD_PICTURE" :src="'/'+mainProductList[activeIndex].PD_PICTURE" :alt="mainProductList[activeIndex].PD_NAME" />
-                        <img v-else src="/front/images/dessert1.jpg" />
+                        <img v-else src="/front/images/no-image.svg" alt="尚無圖片" />
                     </div>
                     <div class="white-right">
                         <div class="white-right-top">
@@ -69,7 +69,6 @@
                             <div class="white-right-description">
                                 <li v-for="(description, index) in split(mainProductList[activeIndex].PD_DESCRIPTION)" :key="index" >{{description}}</li>
                             </div>
-                            <button type="button" class="hs-add" :data-add-cart="mainProductList[activeIndex].PD_ID"><i class="material-icons">add_shopping_cart</i>加入購物車</button>
                         </div>
                     </div>
                 </div>
@@ -82,13 +81,12 @@
                 <div v-for="popular in popularList" class="popular-item item">
                     <div class="popular-images">
                     	<img v-if="popular.PD_PICTURE" :src="'/'+popular.PD_PICTURE" :alt="popular.PD_NAME" />
-                    	<img v-else src="/front/images/carousel-images1.jpg" />
+                    	<img v-else src="/front/images/no-image.svg" alt="尚無圖片" />
                     </div>
                     <div class="popular-info">
-                        <div class="popular-name">{{popular.PD_NAME}}</div>
+                        <div class="popular-name"><a class="product-link" :href="'/products.html?q=' + encodeURIComponent(popular.PD_NAME)">{{popular.PD_NAME}}</a></div>
                         <div class="popular-price">${{popular.PD_PRICE}}</div>
                     </div>
-                    <button type="button" class="hs-add" :data-add-cart="popular.PD_ID"><i class="material-icons">add_shopping_cart</i>加入購物車</button>
                 </div>
             </div>
         </div>
@@ -100,13 +98,12 @@
                 <div v-for="newArrival in newArrivalList" class="new-arrival-item">
                     <div class="new-arrival-images">
                     	<img v-if="newArrival.PD_PICTURE" :src="'/'+newArrival.PD_PICTURE" :alt="newArrival.PD_NAME" />
-                    	<img v-else src="/front/images/carousel-images1.jpg" />
+                    	<img v-else src="/front/images/no-image.svg" alt="尚無圖片" />
                     </div>
                     <div class="new-arrival-info">
-                        <div class="new-arrival-name">{{newArrival.PD_NAME}}</div>
+                        <div class="new-arrival-name"><a class="product-link" :href="'/products.html?q=' + encodeURIComponent(newArrival.PD_NAME)">{{newArrival.PD_NAME}}</a></div>
                         <div class="new-arrival-price">${{newArrival.PD_PRICE}}</div>
                     </div>
-                    <button type="button" class="hs-add" :data-add-cart="newArrival.PD_ID"><i class="material-icons">add_shopping_cart</i>加入購物車</button>
                 </div>
             </div>
         </div>
@@ -119,7 +116,7 @@
                     <div class="commenter">
                         <div class="commenter-images">
                     		<img v-if="comment.CMT_PICTURE" :src="'/' + comment.CMT_PICTURE" :alt="comment.CMT_CONTENT" />
-                    		<img v-else src="/front/images/carousel-images1.jpg" />
+                    		<img v-else src="/front/images/no-avatar.svg" alt="" />
                         </div>
                         <div class="commenter-details">
                             <div class="commenter-name">{{comment.CMT_CREATE_BY}}</div>

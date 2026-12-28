@@ -56,23 +56,18 @@
                             </ul>
 						</div>
 						<div class="body">
-							<div class="row clearfix">
+							<div class="row clearfix pic-grid">
 								<div class="col-lg-4 col-md-4 col-sm-6 col-xs-12" th:each="productPic : ${productPicList}">
-									<div class="card">
-										<div class="body">
-											<div><img class="btn-close" th:data-id="${productPic.PD_PIC_ID}" th:src="@{/admin/upload/btn_close_m.png}" /></div>
-											<div th:id="'productPic_'+${productPic.PD_PIC_ID}" class="carousel slide" data-ride="carousel">
-												<!-- Wrapper for slides -->
-												<div class="carousel-inner" role="listbox">
-													<div class="item active">
-														<img th:if="${productPic.PD_PICTURE}" th:src="@{|@{~}/${productPic.PD_PICTURE}|}">
-														<img th:unless="${productPic.PD_PICTURE}" src="http://placehold.it/500x300" class="img-responsive">
-													</div>
-												</div>
-												<a class="btn btn-default waves-effect btn-block" th:href="'/admin/product/updateProductPic?pdPicId='+${productPic.PD_PIC_ID}">修改商品圖片</a>
-											</div>
+									<div class="card pic-card">
+										<img class="btn-close" alt="刪除圖片" th:data-id="${productPic.PD_PIC_ID}" th:src="@{/admin/upload/btn_close_m.png}" />
+										<div th:replace="~{admin/load/picture :: frame(${productPic.PD_PICTURE}, '', '還沒有圖片')}"></div>
+										<div class="pic-info">
+											<a class="btn btn-default waves-effect btn-block" th:href="'/admin/product/updateProductPic?pdPicId='+${productPic.PD_PIC_ID}">更換這張圖片</a>
 										</div>
 									</div>
+								</div>
+								<div class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
+									<a class="card pic-card pic-add" th:href="'/admin/product/addProductPic?pdId='+${product.pdId}"><i class="material-icons">add_a_photo</i><span>新增圖片</span></a>
 								</div>
 							</div>
 						</div>

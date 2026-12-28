@@ -56,23 +56,18 @@
                             </ul>
 						</div>
 						<div class="body">
-							<div class="row clearfix">
+							<div class="row clearfix pic-grid">
 								<div class="col-lg-4 col-md-4 col-sm-6 col-xs-12" th:each="banner : ${bannerList}">
-									<div class="card">
-										<div class="body">
-											<div><img class="btn-close" th:data-id="${banner.BAN_ID}" th:src="@{/admin/upload/btn_close_m.png}" /></div>
-											<div th:id="'banner_'+${banner.BAN_ID}" class="carousel slide" data-ride="carousel">
-												<!-- Wrapper for slides -->
-												<div class="carousel-inner" role="listbox">
-													<div class="item active">
-														<img th:if="${banner.BAN_PICTURE}" th:src="@{|@{~}/${banner.BAN_PICTURE}|}">
-														<img th:unless="${banner.BAN_PICTURE}" src="http://placehold.it/500x300" class="img-responsive">
-													</div>
-												</div>
-												<a class="btn btn-default waves-effect btn-block" th:href="'/admin/news/updateBanner?banId='+${banner.BAN_ID}">修改最新消息圖片</a>
-											</div>
+									<div class="card pic-card">
+										<img class="btn-close" alt="刪除圖片" th:data-id="${banner.BAN_ID}" th:src="@{/admin/upload/btn_close_m.png}" />
+										<div th:replace="~{admin/load/picture :: frame(${banner.BAN_PICTURE}, '', '還沒有圖片')}"></div>
+										<div class="pic-info">
+											<a class="btn btn-default waves-effect btn-block" th:href="'/admin/news/updateBanner?banId='+${banner.BAN_ID}">更換這張圖片</a>
 										</div>
 									</div>
+								</div>
+								<div class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
+									<a class="card pic-card pic-add" th:href="'/admin/news/addBanner?newsId='+${news.newsId}"><i class="material-icons">add_a_photo</i><span>新增圖片</span></a>
 								</div>
 							</div>
 						</div>

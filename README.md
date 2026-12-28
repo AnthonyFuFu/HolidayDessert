@@ -214,8 +214,6 @@ src/main/resources/
 └── templates/           # Thymeleaf 樣板（admin、front）
 
 holiday_dessert分大小寫.sql  # 資料庫建表與範例資料（唯一的建表來源）
-holiday_dessert_移除網址前綴.sql  # 舊資料庫更新選單與圖片路徑
-holiday_dessert_後台設定.sql  # 舊資料庫新增後台設定表
 ```
 
 ---
@@ -247,9 +245,7 @@ spring:
 
 資料庫請執行 [holiday_dessert分大小寫.sql](holiday_dessert分大小寫.sql) 初始化；可以重複執行，但會清空原本的資料。
 
-網址拿掉 `/holidayDessert` 之前就建立的資料庫，若要保留資料，改執行 [holiday_dessert_移除網址前綴.sql](holiday_dessert_移除網址前綴.sql) 更新選單與圖片路徑。
-
-既有的資料庫沒有 `system_setting` 時，執行 [holiday_dessert_後台設定.sql](holiday_dessert_後台設定.sql) 新增這張表，不會動到其他資料。
+內容包含示範會員、商品、訂單、留言與最新消息，日期都以執行當天推算。示範會員是 `demo01`～`demo05`，密碼 `demo1234`。
 
 > ⚠️ 此腳本會先 `DROP` 所有資料表再重建，執行後既有資料會被清除。
 
