@@ -3,8 +3,6 @@ package com.holidaydessert.utils;
 import java.util.stream.Collectors;
 
 import org.springframework.context.support.DefaultMessageSourceResolvable;
-import org.springframework.core.Ordered;
-import org.springframework.core.annotation.Order;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -13,9 +11,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.holidaydessert.model.ApiReturnObject;
 import com.holidaydessert.service.ShopException;
 
-/** 把可以顯示給使用者看的錯誤轉成 JSON；排在處理所有例外的 ExceptionHandlerAdvice 之前 */
+/** 把可以顯示給使用者看的錯誤轉成 JSON。其他錯誤（例如找不到頁面）由 Spring Boot 顯示 templates/error.html */
 @RestControllerAdvice
-@Order(Ordered.HIGHEST_PRECEDENCE)
 public class ApiExceptionAdvice {
 
 	@ExceptionHandler

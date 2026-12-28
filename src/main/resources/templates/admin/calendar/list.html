@@ -62,7 +62,7 @@
                                     <div class="tab-content">
                                         <div role="tabpanel" class="tab-pane fade in active" id="schedule">
                                             <div class="schedule-bar">
-                                                <button id="addEvent" class="btn btn-primary waves-effect" type="button"><i class="material-icons">add</i><span>新增行程</span></button>
+                                                <button id="addEvent" class="btn btn-primary waves-effect" type="button"><i class="material-icons">add</i><span th:text="${employeeSession.empId} ? '新增行程／排休' : '新增行程'">新增行程</span></button>
                                                 <span class="col-grey">點日期可以新增，點行程可以查看內容</span>
                                             </div>
                                             <div id="calendar"></div>

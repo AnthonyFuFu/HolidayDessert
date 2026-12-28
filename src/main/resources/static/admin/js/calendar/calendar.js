@@ -221,7 +221,7 @@ $(function () {
 			.sort((a, b) => (b.status === 'PENDING') - (a.status === 'PENDING') || a.start.localeCompare(b.start));
 		const pending = leaves.filter(event => event.status === 'PENDING').length;
 		$('#pendingCount').text(pending).prop('hidden', !pending);
-		$('#reviewList').html(leaves.map(reviewItem).join('') || '<li class="review-empty">目前沒有假單</li>');
+		$('#reviewList').html(leaves.map(reviewItem).join('') || '<li class="review-empty">目前沒有假單。員工按「新增行程／排休」並選擇「排休」送出後，會出現在這裡。</li>');
 	}
 
 	function reviewItem(event) {

@@ -150,6 +150,54 @@ button.verification-submit:disabled {
     color: #FFBD5B;
 }
 
+/* 找不到頁面 */
+.error-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.error-status {
+    color: #FFBD5B;
+    font-size: 72px;
+    font-weight: bold;
+    line-height: 1;
+}
+
+.error-area h1 {
+    margin: 20px 0 0;
+    font-size: 1.3em;
+    font-weight: normal;
+}
+
+.error-area p {
+    margin: 12px 0 30px;
+    font-size: 0.8em;
+    font-weight: lighter;
+}
+
+.error-link {
+    width: 180px;
+    border-radius: 43px;
+    background: white;
+    color: #201E2D;
+    line-height: 36px;
+    font-size: 0.8em;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.error-link:hover {
+    background: #FFBD5B;
+}
+
+.error-more {
+    margin-top: 20px;
+    color: white;
+    font-size: 0.8em;
+}
+
 @media only screen and (max-width: 1024px) {}
 
 @media only screen and (max-width: 768px) {
