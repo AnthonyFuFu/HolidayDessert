@@ -2,6 +2,28 @@
 
 甜點電商、後台管理與搶票系統。Java 17、Spring Boot 3.5、MySQL、Redis。功能與搶票設計見 `README.md`。Vue 版前台是另一個專案 `holiday-dessert`（全小寫）。
 
+## 開發憲法
+
+- Controller 只處理 HTTP，Service 負責規則與交易，Repository／Dao 只存取資料。一個類別只做其中一件事。
+- 前台是多頁網站（MPA）的靜態 HTML 加 Vue 2，後台是 Thymeleaf 伺服器渲染；不引入前端打包工具。
+- 金額、庫存、權限只相信後端算出來的結果。
+- 每個會讀取資料的畫面都要處理四種狀態：載入中、沒有資料、失敗、成功。四種都要實際看過。
+- 規範互相衝突時的順序：安全與資料正確、使用者能不能用（含無障礙）、效能、寫法一致。
+- 先用最簡單的做法。同樣的東西出現第二次才抽共用，真的有多種做法才用設計模式。
+- 新寫的程式必須符合規範。各份規範最後的「尚未達到」是舊程式的落差：改到那裡時提出來，由使用者決定要不要一起改；補好後刪掉那一行。
+
+各主題的規範，改到相關檔案時會自動載入；設計新功能前，先讀相關的幾份：
+
+- `.claude/rules/architecture.md`：系統設計：分層與高併發
+- `.claude/rules/api-design.md`：API 設計
+- `.claude/rules/data-access.md`：資料存取與資料庫
+- `.claude/rules/error-handling.md`：錯誤處理與紀錄
+- `.claude/rules/security.md`：安全設計
+- `.claude/rules/frontend.md`：前台與後台：版型、元件與渲染方式
+- `.claude/rules/ui-quality.md`：響應式設計與無障礙設計
+- `.claude/rules/seo.md`：SEO 與 Meta 管理
+- `.claude/rules/testing.md`：測試
+
 ## 指令
 
 - 啟動：`./mvnw spring-boot:run -Dspring-boot.run.profiles=<profile>`，前台 http://localhost:8080/index.html ，後台 `/admin/index`
@@ -17,33 +39,6 @@
 - **拉下來就要能跑**：這是面試展示專案。不要移除 `application.yml` 各開發機 profile 的密碼與路徑，也不要更改預設的 `spring.profiles.active`；要動先問。
 - **範例程式要保留**：Jasypt、Kafka、AES、OpenAI、OCR、PDF、S3、OpenSearch、高併發練習與它們的測試頁都是參考用的，看起來沒人呼叫也不能刪。
 - 正式環境的密碼與金鑰只能由環境變數提供，不能寫進 Git 或顯示在輸出裡。
-
-## 與 Vue 專案同步
-
-- 前台功能要兩邊一起改：這裡的 `static/` 頁面與 `front/js/site.js`，對應 Vue 專案的 `src/views/` 與 `src/store/site.js`。
-- `front/css/` 的 `header`、`chat`、`shop`、`index`、`login` 五個檔案與 Vue 的 `src/css/` 內容相同（`index`、`login` 只差換行格式），改一邊就要改另一邊。
-- 改 API 路徑時，同步更新 Vue 的 `src/constants/Env.js`。
-- 這裡的前台是 Vue 2，沒有打包，網址帶 `.html`；Vue 專案是 Vue 3，不能直接複製元件。
-
-## 程式慣例
-
-- 前後端傳遞的資料放 `dto/`，優先用 `record`；`model/` 只放資料表實體，表單不要直接綁到實體。
-- 新的 API 參考 `RecipientController`：以 HTTP 方法區分動作、`@Valid` 檢查輸入、回傳 `ApiReturnObject`。
-- 要給使用者看的錯誤丟 `ShopException`，由 `ApiExceptionAdvice` 轉成 JSON。
-- 會員身分一律用 `CurrentMember.requireId`，員工用 `AdminSession.requireEmployee`；不要相信前端傳來的會員或員工 ID。
-- **新增後台功能**要同時改 `AdminAuthInterceptor.FUNCTIONS` 與 SQL 的 `emp_function`；只改一邊，任何登入的員工都能使用。
-- 會修改資料的網址不接受 `GET`。這裡沒有 CSRF Token，靠 CORS 允許清單阻擋。
-- 搶票的扣票與配位只在 Redis Lua Script 完成（`TicketConstant`），不要拆成多個 Redis 指令，會超賣。
-
-## 資料庫
-
-- 建表與示範資料只有上面那一份 SQL；`ddl-auto` 是 `none`，新增欄位要自己寫進去。
-- MySQL 在 Linux 上會區分資料表名稱的大小寫，要與檔案一致。
-
-## 畫面與測試
-
-- 改畫面要在 1440、768、375 寬度各看一次，確認對齊且沒有橫向捲動；介面不新增 emoji。
-- 新增核心類別時，加進 `pom.xml` 的 JaCoCo 清單（行覆蓋率至少 70%）。
 
 ## 發布
 
