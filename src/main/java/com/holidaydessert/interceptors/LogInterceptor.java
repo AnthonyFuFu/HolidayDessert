@@ -7,8 +7,8 @@ import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.holidaydessert.model.EditLog;
 import com.holidaydessert.model.Employee;
 import com.holidaydessert.utils.CommonUtil;
@@ -143,7 +143,7 @@ public class LogInterceptor implements HandlerInterceptor {
 		safeParameterMap.remove("confirmPassword");
 		try {
 			return objectMapper.writeValueAsString(safeParameterMap);
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			log.warn("Request parameter 轉 JSON 失敗", e);
 			return "{}";
 		}

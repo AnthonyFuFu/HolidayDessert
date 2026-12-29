@@ -15,8 +15,9 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -56,11 +57,11 @@ public class S3MultipartForwardService {
 			JsonNode initJson = parseAndCheckSuccess(initBody, "初始化分片上傳");
 
 			JsonNode uploadIdNode = initJson.path("result").path("uploadId");
-			if (uploadIdNode.isMissingNode() || uploadIdNode.asText().isBlank()) {
+			if (uploadIdNode.isMissingNode() || uploadIdNode.asString().isBlank()) {
 				throw new IllegalStateException("目標服務初始化成功，但沒有回傳 uploadId：" + initBody);
 			}
 
-			uploadId = uploadIdNode.asText();
+			uploadId = uploadIdNode.asString();
 
 			// 第 2 步：逐片傳送；記憶體中只保留目前這一片
 			int partNumber = 1;
@@ -99,7 +100,7 @@ public class S3MultipartForwardService {
 			log.info("檔案分片轉送完成: key={}, uploadId={}", key, uploadId);
 
 			// 目標服務有回傳 key 時使用目標服務的結果，否則回傳初始化時使用的 key
-			return keyNode.isMissingNode() || keyNode.asText().isBlank() ? key : keyNode.asText();
+			return keyNode.isMissingNode() || keyNode.asString().isBlank() ? key : keyNode.asString();
 
 		} catch (Exception e) {
 			if (uploadId != null) {
@@ -127,7 +128,7 @@ public class S3MultipartForwardService {
 
 		try {
 			return objectMapper.readTree(body);
-		} catch (IOException e) {
+		} catch (JacksonException e) {
 			throw new IllegalStateException(action + "回應不是有效 JSON：" + body, e);
 		}
 	}
@@ -144,7 +145,7 @@ public class S3MultipartForwardService {
 			if (code != 200) {
 				throw new IllegalStateException(action + "失敗，回應：" + body);
 			}
-		} catch (IOException e) {
+		} catch (JacksonException e) {
 			throw new IllegalStateException(action + "失敗，回應不是有效 JSON：" + body, e);
 		}
 	}

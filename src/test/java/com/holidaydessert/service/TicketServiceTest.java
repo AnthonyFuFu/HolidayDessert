@@ -45,7 +45,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.holidaydessert.constant.TicketConstant;
 import com.holidaydessert.constant.TicketVenue;
 import com.holidaydessert.kafka.TicketOrderProducer;
@@ -97,7 +97,7 @@ class TicketServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		ticketService = new TicketService(stringRedisTemplate, redisLockUtil, ticketTypeRepository, ticketOrderService, ticketTypeService, ticketRepository, ticketOrderRepository, redisTemplate, new ObjectMapper().findAndRegisterModules());
+		ticketService = new TicketService(stringRedisTemplate, redisLockUtil, ticketTypeRepository, ticketOrderService, ticketTypeService, ticketRepository, ticketOrderRepository, redisTemplate, new ObjectMapper());
 		lenient().when(stringRedisTemplate.opsForValue()).thenReturn(values);
 		lenient().when(stringRedisTemplate.opsForHash()).thenReturn(hashes);
 		lenient().when(stringRedisTemplate.opsForList()).thenReturn(lists);

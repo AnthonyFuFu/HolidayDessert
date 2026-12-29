@@ -1,8 +1,11 @@
 # cd to path
-cd C:\kafka (kafka_2.12-2.8.0)
+# 下載 kafka_2.13-4.4.0.tgz：https://kafka.apache.org/community/downloads/
+# Kafka 4 起不再使用 ZooKeeper，需要 Java 17 以上
+cd C:\kafka (kafka_2.13-4.4.0)
 
-# Start the ZooKeeper service on windows
-.\bin\windows\zookeeper-server-start.bat .\config\zookeeper.properties
+# 只有第一次要做：產生叢集 ID，再用它初始化資料夾
+.\bin\windows\kafka-storage.bat random-uuid
+.\bin\windows\kafka-storage.bat format --standalone -t <上一行印出的ID> -c .\config\server.properties
 
 # Start the Kafka server on windows
 .\bin\windows\kafka-server-start.bat .\config\server.properties

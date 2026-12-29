@@ -1,6 +1,6 @@
 # 假日甜點 HolidayDessert（後端、Java 版前台與後台）
 
-甜點電商、後台管理與搶票系統。Java 17、Spring Boot 3.5、MySQL、Redis。功能與搶票設計見 `README.md`。Vue 版前台是另一個專案 `holiday-dessert`（全小寫）。
+甜點電商、後台管理與搶票系統。Java 17、Spring Boot 4.2、MySQL、Redis。功能與搶票設計見 `README.md`。Vue 版前台是另一個專案 `holiday-dessert`（全小寫）。
 
 ## 開發憲法
 

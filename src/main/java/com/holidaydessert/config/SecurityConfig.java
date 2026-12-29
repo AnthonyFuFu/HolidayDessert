@@ -34,7 +34,7 @@ import org.springframework.security.web.authentication.AuthenticationFailureHand
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.holidaydessert.constant.AllowedOrigin;
 import com.holidaydessert.constant.FrontSession;
 import com.holidaydessert.filter.OAuth2LoginOriginFilter;

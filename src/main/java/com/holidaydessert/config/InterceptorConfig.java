@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.holidaydessert.interceptors.AdminAuthInterceptor;
 import com.holidaydessert.interceptors.LogInterceptor;
 import com.holidaydessert.service.AuthorityService;

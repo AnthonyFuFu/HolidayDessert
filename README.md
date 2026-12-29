@@ -2,10 +2,10 @@
 
 # 🍰 HolidayDessert（假日甜點）
 
-以 Spring Boot 3 打造的甜點電商暨會員票券管理系統，包含前台購物網站與後台管理系統，並整合 Redis、Kafka、WebSocket、全文搜尋、AI 與 OCR 等周邊服務。
+以 Spring Boot 4 打造的甜點電商暨會員票券管理系統，包含前台購物網站與後台管理系統，並整合 Redis、Kafka、WebSocket、全文搜尋、AI 與 OCR 等周邊服務。
 
 [![Java](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.1-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)](https://redis.io/)
 [![Kafka](https://img.shields.io/badge/Kafka-Messaging-231F20?logo=apachekafka&logoColor=white)](https://kafka.apache.org/)
@@ -43,7 +43,7 @@ HolidayDessert 是一套以甜點電商為情境的全端練習／實戰專案�
 
 | 分類 | 技術 |
 | --- | --- |
-| 🧑‍💻 語言／框架 | Java 17、Spring Boot 3.5.16 |
+| 🧑‍💻 語言／框架 | Java 17、Spring Boot 4.2.1 |
 | 🌐 Web／模板 | Spring MVC、Thymeleaf、WebSocket（STOMP + SockJS） |
 | 🗄️ 資料存取 | Spring Data JPA、Spring JDBC、MySQL 8 / MariaDB、HikariCP |
 | ⚡ 快取／訊息 | Redis（Lua Script、分散式鎖）、Apache Kafka、Confluent Avro Serializer |
@@ -270,6 +270,18 @@ spring:
 ```
 
 應用程式預設監聽 `8080` 埠，沒有 Context Path，網址直接從網域根目錄開始。
+
+### 另外安裝的軟體
+
+一般功能只需要 MySQL 與 Redis；其他是範例功能才需要。以下是實際測試過的版本，都能從官方網站下載：
+
+| 軟體 | 測試版本 | 用途 | 下載 |
+| --- | --- | --- | --- |
+| MySQL | 8.0 | 資料庫 | [dev.mysql.com](https://dev.mysql.com/downloads/mysql/) |
+| Redis | 7 | 快取、搶票 | [redis.io](https://redis.io/downloads/) |
+| Kafka | 4.4.0 | 搶票訂單非同步寫入（`kafka` profile），啟動方式見 [kafka.txt](kafka.txt) | [kafka.apache.org](https://kafka.apache.org/community/downloads/) |
+| OpenSearch | 2.19.9 | 會員全文搜尋 | [opensearch.org](https://opensearch.org/downloads/) |
+| Tesseract | 5.5 | 圖片轉文字。Windows 已內建在套件；macOS 執行 `brew install tesseract`；Docker 映像檔已包含 | [tesseract-ocr.github.io](https://tesseract-ocr.github.io/) |
 
 ---
 

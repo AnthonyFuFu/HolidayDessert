@@ -9,6 +9,11 @@ spring:
     active: mac
     #active: prod,kafka
 
+  # JSON：前端沒傳 boolean、int 時視為 false、0（Jackson 3 預設會回 400）
+  jackson:
+    deserialization:
+      fail-on-null-for-primitives: false
+
   # Spring Web config
   servlet:
     multipart:

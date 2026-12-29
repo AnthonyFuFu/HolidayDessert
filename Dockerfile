@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# HolidayDessert 正式環境 Image（Spring Boot 3 / Java 17）
+# HolidayDessert 正式環境 Image（Spring Boot 4 / Java 17）
 #
 #   docker build -t holiday-dessert-backend .
 #
@@ -7,7 +7,7 @@
 # （對照 ApplicationDelivery 的 configmap.yaml 與 secret 範例）。
 
 # ---- 建置 ----
-FROM eclipse-temurin:17-jdk-jammy AS build
+FROM eclipse-temurin:17-jdk-resolute AS build
 WORKDIR /src
 
 # 先下載相依套件，pom.xml 沒變時可重用這一層快取
@@ -25,16 +25,18 @@ RUN ./mvnw -B -q package -DskipTests -Dmaven.source.skip=true \
  && cp "$jar_file" /src/app.jar
 
 # ---- 執行 ----
-# 使用 Ubuntu 22.04（jammy）：其 Tesseract 為 4.1，與 Tess4J 4.5.x 相容
-FROM eclipse-temurin:17-jre-jammy AS runtime
+# 使用 Ubuntu 26.04（resolute）：Tess4J 5.23 需要 Tesseract 5.5 與 Leptonica 1.86 以上
+FROM eclipse-temurin:17-jre-resolute AS runtime
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# Tesseract OCR 原生函式庫；Tess4J 透過 JNA 載入 libtesseract.so 與 liblept.so
+# Tesseract OCR 原生函式庫；Tess4J 透過 JNA 載入 libtesseract.so 與 libleptonica.so
+# apt-get upgrade 會補上基底映像檔發布後才修正的系統套件；pebble 是基底附帶、用不到的程式
 RUN apt-get update \
- && apt-get install -y --no-install-recommends tesseract-ocr=4.1.* \
- && rm -rf /var/lib/apt/lists/* \
- && ln -sf "$(find /usr/lib -name 'libtesseract.so.4' | head -n 1)" /usr/lib/libtesseract.so \
- && ln -sf "$(find /usr/lib -name 'liblept.so.5' | head -n 1)" /usr/lib/liblept.so
+ && apt-get upgrade -y \
+ && apt-get install -y --no-install-recommends tesseract-ocr=5.5.* \
+ && rm -rf /var/lib/apt/lists/* /usr/bin/pebble \
+ && ln -sf "$(find /usr/lib -name 'libtesseract.so.5' | head -n 1)" /usr/lib/libtesseract.so \
+ && ln -sf "$(find /usr/lib -name 'libleptonica.so.6' | head -n 1)" /usr/lib/libleptonica.so
 
 WORKDIR /app
 

@@ -15,7 +15,7 @@ import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
-import org.springframework.kafka.support.serializer.JsonDeserializer;
+import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 import org.springframework.util.backoff.FixedBackOff;
 
 import com.holidaydessert.model.Member;
@@ -60,11 +60,11 @@ public class KafkaConsumerConfig {
 		config.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
 		config.put(ConsumerConfig.GROUP_ID_CONFIG, GROUP_2);
 		config.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-		config.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
-		config.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
+		config.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JacksonJsonDeserializer.class);
+		config.put(JacksonJsonDeserializer.TRUSTED_PACKAGES, "*");
 
 		// use ErrorHandlingDeserializer
-		ErrorHandlingDeserializer<Member> errorHandlingDeserializer = new ErrorHandlingDeserializer<>(new JsonDeserializer<>(Member.class));
+		ErrorHandlingDeserializer<Member> errorHandlingDeserializer = new ErrorHandlingDeserializer<>(new JacksonJsonDeserializer<>(Member.class));
 		return new DefaultKafkaConsumerFactory<>(config, new StringDeserializer(), errorHandlingDeserializer);
 	}
 	// @Bean(name = "memberKafkaListenerFactory") //會自動配置Bean 要與方法名稱要一樣才不用寫(name ="memberKafkaListenerFactory")

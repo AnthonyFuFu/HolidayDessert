@@ -23,7 +23,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.holidaydessert.constant.SortFieldsConstant;
 import com.holidaydessert.constant.TicketConstant;
 import com.holidaydessert.constant.TicketVenue;
