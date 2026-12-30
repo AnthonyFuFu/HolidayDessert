@@ -7,7 +7,7 @@ import java.time.format.DateTimeFormatter;
 import org.springframework.stereotype.Component;
 
 import lombok.extern.slf4j.Slf4j;
-//import org.springframework.web.client.RestTemplate;
+//import org.springframework.web.client.RestClient;
 
 @Component
 @Slf4j
@@ -20,8 +20,7 @@ public class RunSchedule {
     public void run() {
 		log.info("排程 Start time is {}", LocalTime.now().format(TIME_FORMAT));
 
-//        RestTemplate restTemplate = new RestTemplate();
-//        String response = restTemplate.getForObject(apiUrl, String.class);
+//        String response = RestClient.create().get().uri(apiUrl).retrieve().body(String.class);
 //        log.info("API response: " + response);
         
         log.info("排程 End time is {}", LocalTime.now().format(TIME_FORMAT));

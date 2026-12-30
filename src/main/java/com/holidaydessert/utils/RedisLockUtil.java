@@ -1,7 +1,7 @@
 package com.holidaydessert.utils;
 
+import java.time.Duration;
 import java.util.Collections;
-import java.util.concurrent.TimeUnit;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -23,7 +23,7 @@ public class RedisLockUtil {
 	public boolean lock(String key, String value, long expireSeconds) {
 	    return Boolean.TRUE.equals(
 	        stringRedisTemplate.opsForValue()
-	            .setIfAbsent(key, value, expireSeconds, TimeUnit.SECONDS)
+	            .setIfAbsent(key, value, Duration.ofSeconds(expireSeconds))
 	    );
 	}
     

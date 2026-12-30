@@ -20,7 +20,6 @@ import com.holidaydessert.dto.TicketForm;
 import com.holidaydessert.dto.TicketZoneForm;
 import com.holidaydessert.model.ApiReturnObject;
 import com.holidaydessert.model.Ticket;
-import com.holidaydessert.model.TicketType;
 import com.holidaydessert.service.TicketOrderService;
 import com.holidaydessert.service.TicketService;
 import com.holidaydessert.service.TicketSimulateService;

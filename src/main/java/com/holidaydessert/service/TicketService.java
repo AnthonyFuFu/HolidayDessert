@@ -1,5 +1,6 @@
 package com.holidaydessert.service;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -9,7 +10,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -101,14 +101,14 @@ public class TicketService {
                 infoMap.put(TicketConstant.FIELD_SALE_START,           ticket.getTicketSaleStart().toString());
                 infoMap.put(TicketConstant.FIELD_SALE_END,             ticket.getTicketSaleEnd().toString());
                 stringRedisTemplate.opsForHash().putAll(infoKey, infoMap);
-                stringRedisTemplate.expire(infoKey, TicketConstant.REDIS_TTL_HOURS, TimeUnit.HOURS);
+                stringRedisTemplate.expire(infoKey, Duration.ofHours(TicketConstant.REDIS_TTL_HOURS));
 
                 // ─── 第二層：剩餘數（String，高頻原子操作） ─────────
                 String remainingKey = String.format(TicketConstant.TICKET_REMAINING_KEY, typeId);
                 Boolean isNew = stringRedisTemplate.opsForValue().setIfAbsent(remainingKey, String.valueOf(type.getTypeRemaining())); // ✅ 已存在則跳過
 
                 if (Boolean.TRUE.equals(isNew)) {
-                    stringRedisTemplate.expire(remainingKey, TicketConstant.REDIS_TTL_HOURS, TimeUnit.HOURS);
+                    stringRedisTemplate.expire(remainingKey, Duration.ofHours(TicketConstant.REDIS_TTL_HOURS));
                     LOCAL_REMAINING.put(typeId, new AtomicInteger(type.getTypeRemaining()));
                     buildSeatPool(type);
                     log.info("[Init] ✅ 新建 typeId={} remaining={}", typeId, type.getTypeRemaining());
@@ -145,7 +145,7 @@ public class TicketService {
         List<String> seats = ticketTypeService.availableSeats(type);
         if (!seats.isEmpty()) {
             stringRedisTemplate.opsForList().rightPushAll(seatsKey, seats);
-            stringRedisTemplate.expire(seatsKey, TicketConstant.REDIS_TTL_HOURS, TimeUnit.HOURS);
+            stringRedisTemplate.expire(seatsKey, Duration.ofHours(TicketConstant.REDIS_TTL_HOURS));
         }
         log.info("[Init] 🪑 座位池建立 typeId={} seats={}", type.getTypeId(), seats.size());
     }

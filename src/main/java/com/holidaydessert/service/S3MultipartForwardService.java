@@ -2,16 +2,13 @@ package com.holidaydessert.service;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.util.UUID;
 
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -29,7 +26,7 @@ public class S3MultipartForwardService {
 
 	private static final int CHUNK_SIZE = 20 * 1024 * 1024;
 
-	private final RestTemplate restTemplate;
+	private final RestClient restClient;
 
 	private final ObjectMapper objectMapper;
 	
@@ -48,12 +45,12 @@ public class S3MultipartForwardService {
 
 		try {
 			// 第 1 步：初始化目標服務的 multipart upload
-			String initUrl = UriComponentsBuilder.fromUriString(targetBaseUrl + "/multipart/init")
+			URI initUrl = UriComponentsBuilder.fromUriString(targetBaseUrl + "/multipart/init")
 					.queryParam("key", key)
 					.queryParam("contentType", file.getContentType() == null ? MediaType.APPLICATION_OCTET_STREAM_VALUE : file.getContentType())
-					.build().encode().toUriString();
+					.build().encode().toUri();
 
-			String initBody = postForBody(initUrl, null);
+			String initBody = postForBody(initUrl);
 			JsonNode initJson = parseAndCheckSuccess(initBody, "初始化分片上傳");
 
 			JsonNode uploadIdNode = initJson.path("result").path("uploadId");
@@ -70,18 +67,16 @@ public class S3MultipartForwardService {
 				byte[] chunk;
 
 				while ((chunk = inputStream.readNBytes(CHUNK_SIZE)).length > 0) {
-					String partUrl = UriComponentsBuilder.fromUriString(targetBaseUrl + "/multipart/part")
+					URI partUrl = UriComponentsBuilder.fromUriString(targetBaseUrl + "/multipart/part")
 							.queryParam("uploadId", uploadId).queryParam("partNumber", partNumber).build().encode()
-							.toUriString();
+							.toUri();
 
-					HttpHeaders headers = new HttpHeaders();
-					headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+					String partBody = restClient.post().uri(partUrl)
+							.contentType(MediaType.APPLICATION_OCTET_STREAM)
+							.body(chunk)
+							.retrieve().body(String.class);
 
-					HttpEntity<byte[]> request = new HttpEntity<>(chunk, headers);
-
-					ResponseEntity<String> response = restTemplate.exchange(partUrl, HttpMethod.POST, request, String.class);
-
-					checkSuccess(response.getBody(), "上傳分片 " + partNumber);
+					checkSuccess(partBody, "上傳分片 " + partNumber);
 
 					log.info("檔案分片轉送成功: key={}, partNumber={}, size={}", key, partNumber, chunk.length);
 
@@ -90,9 +85,9 @@ public class S3MultipartForwardService {
 			}
 
 			// 第 3 步：請目標服務組裝分片
-			String completeUrl = UriComponentsBuilder.fromUriString(targetBaseUrl + "/multipart/complete").queryParam("uploadId", uploadId).build().encode().toUriString();
+			URI completeUrl = UriComponentsBuilder.fromUriString(targetBaseUrl + "/multipart/complete").queryParam("uploadId", uploadId).build().encode().toUri();
 
-			String completeBody = postForBody(completeUrl, null);
+			String completeBody = postForBody(completeUrl);
 			JsonNode completeJson = parseAndCheckSuccess(completeBody, "完成分片上傳");
 
 			JsonNode keyNode = completeJson.path("result").path("key");
@@ -117,10 +112,8 @@ public class S3MultipartForwardService {
 		}
 	}
 
-	private String postForBody(String url, HttpEntity<?> request) {
-		ResponseEntity<String> response = request == null ? restTemplate.postForEntity(url, null, String.class) : restTemplate.exchange(url, HttpMethod.POST, request, String.class);
-
-		return response.getBody();
+	private String postForBody(URI url) {
+		return restClient.post().uri(url).retrieve().body(String.class);
 	}
 
 	private JsonNode parseAndCheckSuccess(String body, String action) {
@@ -153,8 +146,8 @@ public class S3MultipartForwardService {
 	private void abortQuietly(String uploadId) {
 		try {
 			String targetBaseUrl = "http://localhost:8081/api/s3"; // 目標服務的 URL
-			String abortUrl = UriComponentsBuilder.fromUriString(targetBaseUrl + "/multipart/abort").queryParam("uploadId", uploadId).build().encode().toUriString();
-			postForBody(abortUrl, null);
+			URI abortUrl = UriComponentsBuilder.fromUriString(targetBaseUrl + "/multipart/abort").queryParam("uploadId", uploadId).build().encode().toUri();
+			postForBody(abortUrl);
 
 		} catch (Exception abortException) {
 			log.warn("嘗試中止目標服務的 multipart upload 失敗: uploadId={}", uploadId, abortException);

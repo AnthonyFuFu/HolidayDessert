@@ -35,7 +35,7 @@ HolidayDessert 是一套以甜點電商為情境的全端練習／實戰專案�
 - 🛍️ **前台（front）**：商品瀏覽、購物車、下單結帳、會員註冊登入（含 Google OAuth2）、優惠券、行銷活動、即時客服聊天室、最新消息與留言互動。
 - 🗂️ **後台（admin）**：營運儀表板、員工／部門、商品、訂單、會員、優惠券／促銷活動、行事曆、公司資訊、最新消息與票務活動管理。
 - 🎫 **搶票系統**：場地模板自動產生分區與座位、Redis 預熱、四層防護高併發搶票、電腦自動配位、Kafka 非同步建立訂單，並內建後台壓力測試工具。
-- 🔌 **周邊整合**：OpenSearch 全文搜尋、AWS S3 分片上傳、Azure OpenAI（文字生成／圖像辨識）、Tesseract OCR、PDF／Excel 報表產製、Jasypt 敏感資料加解密。
+- 🔌 **周邊整合**：OpenSearch 全文搜尋、AWS S3 分片上傳、Azure OpenAI（文字生成／圖像辨識）、Tesseract OCR、PDF 報表產製、Jasypt 敏感資料加解密。
 
 ---
 
@@ -50,9 +50,9 @@ HolidayDessert 是一套以甜點電商為情境的全端練習／實戰專案�
 | 🧵 併發控制 | JUC（`Semaphore`、`AtomicInteger`、`ConcurrentHashMap`）、`@Async` 執行緒池 |
 | 🔍 搜尋引擎 | OpenSearch（搭配 Logstash 同步 `index_member`） |
 | ☁️ 雲端儲存 | AWS SDK v2（S3 Multipart Upload） |
-| 🔐 安全性 | Spring Security、JWT（`jjwt` / `java-jwt`）、OAuth2 Client（Google 登入）、Jasypt |
+| 🔐 安全性 | Spring Security、JWT（`jjwt`）、OAuth2 Client（Google 登入）、Jasypt |
 | 🤖 AI／影像 | Azure OpenAI（Chat）、Azure AI Vision（Image Analysis）、Tess4J（OCR） |
-| 📄 文件產製 | iTextPDF、Apache POI、JExcelAPI |
+| 📄 文件產製 | iTextPDF |
 | 📘 API 文件 | springdoc-openapi（Swagger UI） |
 | 🧰 建置／部署 | Maven（`mvnw`）、Docker / Docker Compose、GitHub Actions、GHCR |
 
